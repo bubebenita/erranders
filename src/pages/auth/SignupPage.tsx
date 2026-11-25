@@ -12,6 +12,7 @@ export default function SignupPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<UserRole>('customer')
+  const [alsoTasker, setAlsoTasker] = useState(false)
   const [error, setError] = useState('')
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -19,7 +20,8 @@ export default function SignupPage() {
     setError('')
 
     try {
-      register(name, email, role)
+      const additionalRoles = alsoTasker ? [role === 'customer' ? 'tasker' : 'customer'] : []
+      register(name, email, role, additionalRoles)
       navigate(getDashboardPath(role))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.')
@@ -87,6 +89,13 @@ export default function SignupPage() {
                 <option value="business">Business owner</option>
               </select>
             </div>
+
+            {(role === 'customer' || role === 'tasker') && (
+              <label className="flex items-start gap-3 rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] p-4 text-sm">
+                <input type="checkbox" checked={alsoTasker} onChange={(event) => setAlsoTasker(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#31545A]" />
+                <span><strong className="block">Use one account as both a customer and tasker</strong><span className="mt-1 block text-xs leading-5 text-[#737B73]">Request help when you need it and offer services to other students without creating another account.</span></span>
+              </label>
+            )}
 
             {error && (
               <p role="alert" className="text-sm text-red-600">
