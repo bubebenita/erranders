@@ -143,7 +143,7 @@ export default function BusinessVerification() {
       if (selected?.userId) {
         localStorage.setItem(businessVerificationStatusKey, status)
         const records = getBusinesses()
-        saveBusinesses(records.map((record) => record.ownerId === selected.userId ? { ...record, reviewStatus: status, verified: status === 'Approved' } : record))
+        saveBusinesses(records.map((record) => record.ownerId === selected.userId ? { ...record, reviewStatus: status, verified: status === 'Approved', featured: status === 'Rejected' ? false : record.featured, promotionRequested: status === 'Rejected' ? false : record.promotionRequested } : record))
       }
     } catch {
       // Keep the current admin session usable if demo storage is unavailable.
