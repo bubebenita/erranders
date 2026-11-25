@@ -28,6 +28,7 @@ interface TaskerApplication {
   status: ApplicationStatus
   userId?: string
   isVerifiedTasker?: boolean
+  idPhotoDataUrl?: string
 }
 
 const initialApplications: TaskerApplication[] = [
