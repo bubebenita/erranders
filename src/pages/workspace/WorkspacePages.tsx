@@ -361,3 +361,99 @@ export function TaskerVerificationApplicationPage() {
     </DashboardLayout>
   )
 }
+
+
+type BusinessApplicationStatus = 'Pending' | 'Approved' | 'Rejected'
+type BusinessVerificationApplication = {
+  id: number
+  name: string
+  owner: string
+  email: string
+  type: 'Product Vendor' | 'Service Provider' | 'Hybrid'
+  description: string
+  location: string
+  coverage: string[]
+  submitted: string
+  status: BusinessApplicationStatus
+}
+
+const businessApplicationKey = 'erranders-demo-business-application'
+const businessVerificationStatusKey = 'erranders-demo-business-verification-status'
+
+function readBusinessApplication(): BusinessVerificationApplication | null {
+  try {
+    const value = localStorage.getItem(businessApplicationKey)
+    return value ? JSON.parse(value) as BusinessVerificationApplication : null
+  } catch {
+    return null
+  }
+}
+
+export function BusinessVerificationApplicationPage() {
+  const { user } = useAuth()
+  const [existing, setExisting] = useState<BusinessVerificationApplication | null>(readBusinessApplication)
+  const [businessName, setBusinessName] = useState('')
+  const [type, setType] = useState<BusinessVerificationApplication['type']>('Product Vendor')
+  const [description, setDescription] = useState('')
+  const [location, setLocation] = useState('Eziobodo')
+  const [coverage, setCoverage] = useState<string[]>([])
+  const [error, setError] = useState('')
+
+  const areas = ['Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Inside School', 'Owerri']
+  const toggleArea = (area: string) => setCoverage((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!businessName.trim() || !description.trim() || coverage.length === 0) {
+      setError('Add your business name, description and at least one service area.')
+      return
+    }
+    const application: BusinessVerificationApplication = {
+      id: Date.now(),
+      name: businessName.trim(),
+      owner: user?.name || 'Demo Business Owner',
+      email: user?.email || 'business@erranders.demo',
+      type,
+      description: description.trim(),
+      location,
+      coverage,
+      submitted: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      status: 'Pending',
+    }
+    localStorage.setItem(businessApplicationKey, JSON.stringify(application))
+    localStorage.setItem(businessVerificationStatusKey, 'Pending')
+    setExisting(application)
+    setError('')
+  }
+
+  return (
+    <DashboardLayout title="Business verification" description="Submit your business details for administrator review.">
+      <div className="mx-auto max-w-3xl space-y-5">
+        <DemoNotice>Your application is stored in this browser for the demo. Document checks, contact verification and admin review are not connected to a live service.</DemoNotice>
+        {existing ? (
+          <section className="rounded-2xl border border-[#DFE2D9] bg-white p-6 sm:p-8">
+            <div className="flex items-start gap-4"><div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><Store size={23} /></div><div><h2 className="font-semibold">Business application submitted</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Your storefront must be approved before it can be listed publicly.</p><span className={'mt-4 inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + (existing.status === 'Approved' ? 'bg-green-50 text-green-700' : existing.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')}>{existing.status}</span></div></div>
+            <div className="mt-6 grid gap-4 border-t border-[#EEF0EA] pt-5 sm:grid-cols-2"><div><p className="text-xs text-[#858C83]">Business name</p><p className="mt-1 text-sm font-semibold">{existing.name}</p></div><div><p className="text-xs text-[#858C83]">Business type</p><p className="mt-1 text-sm font-semibold">{existing.type}</p></div><div><p className="text-xs text-[#858C83]">Owner</p><p className="mt-1 text-sm font-semibold">{existing.owner}</p></div><div><p className="text-xs text-[#858C83]">Primary location</p><p className="mt-1 text-sm font-semibold">{existing.location}</p></div><div className="sm:col-span-2"><p className="text-xs text-[#858C83]">Service coverage</p><p className="mt-1 text-sm font-semibold">{existing.coverage.join(', ')}</p></div></div>
+            {existing.status === 'Approved' && <p className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-700">Your business is approved in this demo.</p>}
+            {existing.status === 'Rejected' && <p className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">Your application was rejected. Contact the platform administrator for clarification before resubmitting.</p>}
+            <Link to="/business/storefront" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white">Manage storefront <ArrowRight size={16} /></Link>
+          </section>
+        ) : (
+          <form onSubmit={submit} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8">
+            <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">Business onboarding</p><h2 className="mt-2 text-xl font-semibold">Tell us about your business</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Accurate details help the Erranders team review your business before it appears in the marketplace.</p></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Business name</span><input required maxLength={80} value={businessName} onChange={(event) => setBusinessName(event.target.value)} placeholder="Your registered or trading name" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+              <label className="block"><span className="mb-2 block text-sm font-semibold">Business type</span><select value={type} onChange={(event) => setType(event.target.value as BusinessVerificationApplication['type'])} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]"><option>Product Vendor</option><option>Service Provider</option><option>Hybrid</option></select></label>
+              <label className="block"><span className="mb-2 block text-sm font-semibold">Primary location</span><select value={location} onChange={(event) => setLocation(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]">{areas.map((area) => <option key={area}>{area}</option>)}</select></label>
+              <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">What does your business offer?</span><textarea required rows={4} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe your products or services..." className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+            </div>
+            <fieldset className="mt-6"><legend className="text-sm font-semibold">Areas you serve</legend><div className="mt-3 grid gap-2 sm:grid-cols-2">{areas.map((area) => <label key={area} className="flex items-center gap-3 rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm"><input type="checkbox" checked={coverage.includes(area)} onChange={() => toggleArea(area)} className="h-4 w-4 accent-[#31545A]" />{area}</label>)}</div></fieldset>
+            <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">Review requirements</h3><p className="mt-2 text-xs leading-5 text-[#65705F]">The platform team reviews your business details, contact information and service coverage. Approval is required before your storefront is made public.</p></div>
+            {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+            <button type="submit" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white">Submit for review <ArrowRight size={16} /></button>
+          </form>
+        )}
+      </div>
+    </DashboardLayout>
+  )
+}
