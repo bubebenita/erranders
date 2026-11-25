@@ -182,7 +182,7 @@ export function TaskerOpportunitiesPage() {
   const [search, setSearch] = useState('')
   const [proposal, setProposal] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<Record<string, string>>({})
-  const trust = readList<{ userId: string; studentStatus: string; isVerifiedTasker: boolean }>(STORAGE.taskerTrust).find((item) => item.userId === user?.id)
+  const trust = readList<{ userId: string; studentStatus: string; isVerifiedTasker: boolean; serviceAreas: string[]; premiumTaskFee?: number }>(STORAGE.taskerTrust).find((item) => item.userId === user?.id)
   const isStudentApproved = trust?.studentStatus === 'Approved' || localStorage.getItem('erranders-demo-tasker-verification-status') === 'Approved'
   const isVerified = Boolean(trust?.isVerifiedTasker)
   const offers = readList<TaskerOffer>(OFFER_KEY)
