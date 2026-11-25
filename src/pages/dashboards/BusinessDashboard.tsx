@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Eye,
-  MessageSquare,
   Package,
   Plus,
   ShoppingBag,

@@ -12,8 +12,8 @@ import {
   Wallet,
 } from 'lucide-react'
 
-import DashboardLayout from '../src/components/dashboard/DashboardLayout'
-import { useAuth } from '../src/context/AuthContext'
+import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { useAuth } from '../../context/AuthContext'
 
 const stats = [
   {
