@@ -11,7 +11,7 @@ import {
   Store,
   X,
 } from "lucide-react";
-const zones = [
+import { getBusinesses } from "../../lib/erranders-demo";\n\nconst zones = [
   "All FUTO areas",
   "Umuchima",
   "Eziobodo",
@@ -86,7 +86,7 @@ const steps = [
   },
 ];
 
-const featuredBusinesses = [
+const defaultFeaturedBusinesses = [
   {
     id: "campus-bites",
     name: "Campus Bites",
@@ -124,16 +124,17 @@ const businessCategories = [
 
 export default function HomePage() {
   const [activeBusiness, setActiveBusiness] = useState(0);
+  const featuredBusinesses = useMemo(() => {
+    const approved = getBusinesses().filter((business) => business.reviewStatus === 'Approved' && business.featured);
+    return approved.length ? approved.map((business) => ({ id: business.id, name: business.name, category: business.category, description: business.description, location: business.onlineOnly ? 'Online' : business.primaryLocation, initials: business.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2) })) : defaultFeaturedBusinesses;
+  }, []);
 
-useEffect(() => {
-  const interval = window.setInterval(() => {
-    setActiveBusiness((current) =>
-      (current + 1) % featuredBusinesses.length
-    );
-  }, 5000);
-
-  return () => window.clearInterval(interval);
-}, []);
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveBusiness((current) => (current + 1) % featuredBusinesses.length);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [featuredBusinesses.length]);
   const [search, setSearch] = useState("");
   const [selectedZone, setSelectedZone] = useState("All FUTO areas");
   const [selectedCategory, setSelectedCategory] = useState("All services");
