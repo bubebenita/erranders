@@ -354,7 +354,7 @@ export function BusinessVerificationApplicationPage() {
   const [coverage, setCoverage] = useState<string[]>([])
   const [error, setError] = useState('')
 
-  const areas = [...FUTO_AREAS, 'Owerri Municipal', 'Online only']
+  const areas = [...BUSINESS_AREAS, 'Online only']
   const toggleArea = (area: string) => setCoverage((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -382,7 +382,7 @@ export function BusinessVerificationApplicationPage() {
     localStorage.setItem(businessVerificationStatusKey, 'Pending')
     const currentBusinesses = getBusinesses()
     const existingBusiness = currentBusinesses.find((item) => item.ownerId === application.userId)
-    const businessRecord: BusinessRecord = { id: existingBusiness?.id || 'business-' + application.userId, ownerId: application.userId, name: application.name, category: type === 'Product Vendor' ? 'Products' : type === 'Service Provider' ? 'Services' : 'Products & services', type, description: application.description, primaryLocation: location, serviceAreas: coverage.filter((area) => area !== 'Online only'), onlineOnly: coverage.includes('Online only'), phone: existingBusiness?.phone, whatsapp: existingBusiness?.whatsapp, openingHours: existingBusiness?.openingHours, logoDataUrl: existingBusiness?.logoDataUrl, coverImageDataUrl: existingBusiness?.coverImageDataUrl, verified: false, reviewStatus: 'Pending', featured: false, products: existingBusiness?.products || [] }
+    const businessRecord: BusinessRecord = { id: existingBusiness?.id || 'business-' + application.userId, ownerId: application.userId, name: application.name, category: type === 'Product Vendor' ? 'Products' : type === 'Service Provider' ? 'Services' : 'Products & services', type, description: application.description, primaryLocation: coverage.includes('Online only') ? 'Online' : location, serviceAreas: coverage.filter((area) => area !== 'Online only'), onlineOnly: coverage.includes('Online only'), phone: existingBusiness?.phone, whatsapp: existingBusiness?.whatsapp, openingHours: existingBusiness?.openingHours, logoDataUrl: existingBusiness?.logoDataUrl, coverImageDataUrl: existingBusiness?.coverImageDataUrl, verified: false, reviewStatus: 'Pending', featured: false, products: existingBusiness?.products || [] }
     saveBusinesses([...currentBusinesses.filter((item) => item.ownerId !== application.userId), businessRecord])
     setExisting(application)
     setError('')
