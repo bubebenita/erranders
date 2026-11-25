@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 
@@ -40,6 +41,11 @@ import {
 import ProtectedRoute from './components/auth/ProtectedRoute'
 
 function App() {
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('erranders-theme')
+    document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light'
+  }, [])
+
   return (
     <AuthProvider>
       <Routes>
