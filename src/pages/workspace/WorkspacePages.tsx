@@ -155,8 +155,8 @@ export function ProfilePage({ role }: { role: 'customer' | 'tasker' | 'business'
   const { user } = useAuth()
   const [name, setName] = useState(user?.name || '')
   const [email, setEmail] = useState(user?.email || '')
-  const [phone, setPhone] = useState(localStorage.getItem('erranders-demo-phone') || '')
-  const [area, setArea] = useState(localStorage.getItem('erranders-demo-area') || 'Eziobodo')
+  const [phone, setPhone] = useState(localStorage.getItem('erranders-demo-phone:' + (user?.id || 'anonymous')) || '')
+  const [area, setArea] = useState(localStorage.getItem('erranders-demo-area:' + (user?.id || 'anonymous')) || 'Eziobodo')
   const [saved, setSaved] = useState(false)
   const [taskerTrust, setTaskerTrust] = useState(() => getTaskerTrust(user?.id || 'demo-tasker'))
   const [premiumTaskFee, setPremiumTaskFee] = useState(String(taskerTrust.premiumTaskFee || ''))
@@ -167,8 +167,8 @@ export function ProfilePage({ role }: { role: 'customer' | 'tasker' | 'business'
     event.preventDefault()
     localStorage.setItem('erranders-demo-profile-name', name.trim())
     localStorage.setItem('erranders-demo-profile-email', email.trim())
-    localStorage.setItem('erranders-demo-phone', phone.trim())
-    localStorage.setItem('erranders-demo-area', area)
+    localStorage.setItem('erranders-demo-phone:' + (user?.id || 'anonymous'), phone.trim())
+    localStorage.setItem('erranders-demo-area:' + (user?.id || 'anonymous'), area)
     setSaved(true)
   }
 
@@ -179,24 +179,26 @@ export function ProfilePage({ role }: { role: 'customer' | 'tasker' | 'business'
   )
 }
 
+type ConversationMessage = { id: string; errandId: string; senderId: string; senderName: string; text: string; createdAt: string }
+const messageStorageKey = 'erranders-demo-conversation-messages-v2'
+
 export function MessagesPage() {
   const { user } = useAuth()
   const [message, setMessage] = useState('')
-  const [messages, setMessages] = useState<{ id: number; text: string; mine: boolean }[]>([
-    { id: 1, text: 'Hi! I can help with your request. Please share the details.', mine: false },
-    { id: 2, text: 'Thanks. I will send the details shortly.', mine: true },
-  ])
+  const [selectedErrandId, setSelectedErrandId] = useState('')
+  const errands = getErrands().filter((item) => item.status === 'Assigned' || item.status === 'In progress' || item.status === 'Completed').filter((item) => item.customerId === user?.id || item.assignedTaskerId === user?.id)
+  const selected = errands.find((item) => item.id === selectedErrandId) || errands[0]
+  const messages = readList<ConversationMessage>(messageStorageKey).filter((item) => item.errandId === selected?.id)
+  const otherUserId = selected ? (selected.customerId === user?.id ? selected.assignedTaskerId : selected.customerId) : undefined
+  const otherPhone = otherUserId ? localStorage.getItem('erranders-demo-phone:' + otherUserId) : null
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!message.trim()) return
-    setMessages((current) => [...current, { id: Date.now(), text: message.trim(), mine: true }])
+    if (!message.trim() || !selected || !user) return
+    const all = readList<ConversationMessage>(messageStorageKey)
+    writeList(messageStorageKey, [...all, { id: 'MSG-' + Date.now(), errandId: selected.id, senderId: user.id, senderName: user.name, text: message.trim(), createdAt: new Date().toISOString() }])
     setMessage('')
   }
-  return (
-    <DashboardLayout title="Messages" description="Keep conversations about your errands and service requests together.">
-      <div className="mx-auto max-w-3xl space-y-5"><DemoNotice>This is a local message preview. Messages are not delivered to another user. Live in-app messaging and calls will be enabled with the backend.</DemoNotice><section className="overflow-hidden rounded-2xl border border-[#DFE2D9] bg-white"><div className="flex items-center gap-3 border-b border-[#EEF0EA] p-5"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EBE2] text-sm font-bold text-[#31545A]">ED</div><div><h2 className="text-sm font-semibold">Erranders demo conversation</h2><p className="mt-1 text-xs text-[#858C83]">Sample contact · {user?.role || 'account'}</p></div></div><div className="min-h-[300px] space-y-3 bg-[#FAFAF7] p-5">{messages.map((item) => <div key={item.id} className={'flex ' + (item.mine ? 'justify-end' : 'justify-start')}><p className={'max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 ' + (item.mine ? 'rounded-br-sm bg-[#31545A] text-white' : 'rounded-bl-sm bg-white text-[#252925] shadow-sm')}>{item.text}</p></div>)}</div><form onSubmit={send} className="flex gap-2 border-t border-[#EEF0EA] p-4"><label className="min-w-0 flex-1"><span className="sr-only">Write a message</span><input value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write a message..." className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label><button type="submit" disabled={!message.trim()} className="rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">Send</button></form></section></div>
-    </DashboardLayout>
-  )
+  return <DashboardLayout title="Messages" description="Contact the other person after an errand has been accepted."><div className="mx-auto max-w-3xl space-y-5"><DemoNotice>Conversations are shared between the customer and assigned tasker in this browser demo. Live messaging, notifications and calling integration still require the backend.</DemoNotice>{errands.length ? <section className="overflow-hidden rounded-2xl border border-[#DFE2D9] bg-white"><div className="border-b border-[#EEF0EA] p-4"><label className="block text-xs font-semibold">Choose an accepted errand<select value={selected?.id || ''} onChange={(event) => setSelectedErrandId(event.target.value)} className="mt-2 w-full rounded-xl border border-[#DFE2D9] bg-white px-3 py-3 text-sm">{errands.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label><div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-[#737B73]">{selected?.assignedTaskerName || selected?.customerName} · {selected?.id}</p>{otherPhone ? <a href={'tel:' + otherPhone} className="rounded-lg bg-[#E8EBE2] px-4 py-2 text-sm font-semibold text-[#31545A]">Call {selected?.customerId === user?.id ? 'tasker' : 'customer'}</a> : <span className="text-xs text-[#858C83]">Phone number not added to profile</span>}</div></div><div className="min-h-[300px] space-y-3 bg-[#FAFAF7] p-5">{messages.map((item) => <div key={item.id} className={'flex ' + (item.senderId === user?.id ? 'justify-end' : 'justify-start')}><div className={'max-w-[85%] rounded-2xl px-4 py-3 ' + (item.senderId === user?.id ? 'rounded-br-sm bg-[#31545A] text-white' : 'rounded-bl-sm bg-white text-[#252925] shadow-sm')}><p className="mb-1 text-[10px] font-semibold opacity-70">{item.senderName}</p><p className="text-sm leading-6">{item.text}</p><p className="mt-1 text-right text-[10px] opacity-60">{new Date(item.createdAt).toLocaleTimeString()}</p></div></div>)}{messages.length === 0 && <p className="py-16 text-center text-sm text-[#858C83]">No messages yet. Start the conversation.</p>}</div><form onSubmit={send} className="flex gap-2 border-t border-[#EEF0EA] p-4"><label className="min-w-0 flex-1"><span className="sr-only">Write a message</span><input value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write a message..." className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /></label><button type="submit" disabled={!message.trim()} className="rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">Send</button></form></section> : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white p-10 text-center"><MessageCircle className="mx-auto text-[#78916A]" size={28} /><h3 className="mt-3 font-semibold">No active conversations</h3><p className="mt-1 text-sm text-[#858C83]">Messages and phone contact become available after a tasker is selected for an errand.</p></div>}</div></DashboardLayout>
 }
 
 export function TaskerEarningsPage() {
