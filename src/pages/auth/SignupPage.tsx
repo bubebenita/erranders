@@ -20,7 +20,7 @@ export default function SignupPage() {
     setError('')
 
     try {
-      const additionalRoles = alsoTasker && (role === 'customer' || role === 'tasker') ? [role === 'customer' ? 'tasker' : 'customer'] : []
+      const additionalRoles: UserRole[] = alsoTasker && (role === 'customer' || role === 'tasker') ? [role === 'customer' ? 'tasker' : 'customer'] : []
       register(name, email, role, additionalRoles)
       navigate(getDashboardPath(role))
     } catch (err) {
