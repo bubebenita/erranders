@@ -62,24 +62,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user])
 
   const login = (email: string, role: UserRole) => {
-    const account = demoAccounts.find(
-      (item) =>
-        item.email.toLowerCase() === email.trim().toLowerCase() &&
-        item.role === role,
-    )
-
-    if (!account) {
-      throw new Error('Demo account not found. Check the email and role.')
+    const normalizedEmail = email.trim().toLowerCase()
+    const account = demoAccounts.find((item) => item.email.toLowerCase() === normalizedEmail && item.role === role)
+    if (account) { setUser({ ...account, roles: [account.role], role }); return }
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      const registered = saved ? JSON.parse(saved) as DemoUser : null
+      const roles = registered?.roles || (registered ? [registered.role] : [])
+      if (registered && registered.email.toLowerCase() === normalizedEmail && roles.includes(role)) {
+        setUser({ ...registered, roles, role })
+        return
+      }
+    } catch {
+      // Continue to the standard invalid-account response.
     }
-
-    setUser(account)
+    throw new Error('Demo account not found. Check the email and available workspace roles.')
   }
 
   const logout = () => {
     setUser(null)
   }
 
-  const register = (name: string, email: string, role: UserRole) => {
+  const register = (name: string, email: string, role: UserRole, additionalRoles: UserRole[] = []) => {
     if (role === 'admin') {
       throw new Error('Administrator accounts cannot be registered.')
     }
@@ -93,13 +97,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name: name.trim(),
       email: email.trim().toLowerCase(),
       role,
+      roles: Array.from(new Set([role, ...additionalRoles].filter((item) => item !== 'admin'))),
     }
 
     setUser(newUser)
   }
 
+  const switchRole = (role: UserRole) => {
+    if (!user) throw new Error('Sign in before switching workspaces.')
+    const roles = user.roles || [user.role]
+    if (!roles.includes(role)) throw new Error('This account does not have access to that workspace.')
+    setUser({ ...user, role, roles })
+  }
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, register }}>
+    <AuthContext.Provider value={{ user, login, logout, register, switchRole }}>
       {children}
     </AuthContext.Provider>
   )
