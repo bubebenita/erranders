@@ -1,517 +1,147 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Clock3,
-  MapPin,
-  Package,
-  Plus,
-  Search,
-  Store,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, MapPin, Package, Plus, Search, ShieldCheck, Store } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { useAuth } from '../../context/AuthContext'
+import { FUTO_AREAS, STORAGE, calculateCommission, formatNaira, getBusinesses, getErrands, readList, saveBusinesses, saveErrands, writeList, type BusinessRecord, type ErrandRecord, type TaskerOffer } from '../../lib/erranders-demo'
 
-type Business = {
-  id: string
-  name: string
-  category: string
-  location: string
-  description: string
-  initials: string
-  accent: string
-  featured: boolean
-  services: { id: string; name: string; description: string; price: number }[]
-}
-
-export type Errand = {
-  id: string
-  title: string
-  category: string
-  description: string
-  pickup: string
-  destination: string
-  price: number
-  createdAt: string
-  status: 'Open' | 'Assigned' | 'Completed'
-}
-
-const businesses: Business[] = [
-  {
-    id: 'campus-bites',
-    name: 'Campus Bites',
-    category: 'Food & drinks',
-    location: 'Eziobodo',
-    description: 'Fresh meals, snacks and everyday campus cravings.',
-    initials: 'CB',
-    accent: 'bg-[#EAD8C6] text-[#79543A]',
-    featured: true,
-    services: [
-      { id: 'meal-1', name: 'Rice meal', description: 'A filling everyday meal.', price: 2500 },
-      { id: 'meal-2', name: 'Small chops pack', description: 'Snacks for study breaks and hangouts.', price: 1800 },
-      { id: 'meal-3', name: 'Fresh juice', description: 'A chilled fruit drink.', price: 1200 },
-    ],
-  },
-  {
-    id: 'the-beauty-edit',
-    name: 'The Beauty Edit',
-    category: 'Beauty & skincare',
-    location: 'Umuchima',
-    description: 'Beauty essentials, skincare and personal care finds.',
-    initials: 'BE',
-    accent: 'bg-[#E9DCE5] text-[#805A73]',
-    featured: true,
-    services: [
-      { id: 'beauty-1', name: 'Skincare essentials', description: 'Everyday face and body care products.', price: 6500 },
-      { id: 'beauty-2', name: 'Beauty accessories', description: 'Small beauty tools and accessories.', price: 2800 },
-    ],
-  },
-  {
-    id: 'fresh-finds',
-    name: 'Fresh Finds',
-    category: 'Food & groceries',
-    location: 'FUTO',
-    description: 'Groceries and useful everyday essentials.',
-    initials: 'FF',
-    accent: 'bg-[#DDE7D6] text-[#4F6A45]',
-    featured: true,
-    services: [
-      { id: 'fresh-1', name: 'Mini grocery bundle', description: 'A useful starter pack of essentials.', price: 5000 },
-      { id: 'fresh-2', name: 'Household essentials', description: 'Daily-use items for your room.', price: 3200 },
-    ],
-  },
-  {
-    id: 'neat-streak',
-    name: 'Neat Streak Laundry',
-    category: 'Laundry',
-    location: 'NDDC Hostel',
-    description: 'Laundry care and clothing services around campus.',
-    initials: 'NS',
-    accent: 'bg-[#D9E5E9] text-[#426674]',
-    featured: false,
-    services: [
-      { id: 'laundry-1', name: 'Wash and fold', description: 'Laundry service for everyday clothing.', price: 2500 },
-      { id: 'laundry-2', name: 'Ironing', description: 'Neatly pressed clothes.', price: 1200 },
-    ],
-  },
-  {
-    id: 'campus-glow',
-    name: 'Campus Glow Studio',
-    category: 'Beauty services',
-    location: 'Hostel B',
-    description: 'Simple beauty and grooming services for students.',
-    initials: 'CG',
-    accent: 'bg-[#E8DFD2] text-[#786044]',
-    featured: false,
-    services: [
-      { id: 'glow-1', name: 'Basic manicure', description: 'A neat, simple manicure.', price: 3000 },
-      { id: 'glow-2', name: 'Makeup session', description: 'Soft glam for an occasion.', price: 7000 },
-    ],
-  },
-  {
-    id: 'thread-and-tone',
-    name: 'Thread & Tone',
-    category: 'Fashion & accessories',
-    location: 'Umuchima',
-    description: 'Everyday fashion pieces and accessories.',
-    initials: 'TT',
-    accent: 'bg-[#E4DFD4] text-[#675D48]',
-    featured: false,
-    services: [
-      { id: 'thread-1', name: 'Accessories', description: 'Simple accessories and add-ons.', price: 2200 },
-      { id: 'thread-2', name: 'Clothing alterations', description: 'Basic clothing adjustments.', price: 3500 },
-    ],
-  },
-]
+type Errand = ErrandRecord
+const OFFER_KEY = STORAGE.offers
+const ORDER_KEY = 'erranders-demo-business-orders-v2'
 
 const sampleErrands: Errand[] = [
-  {
-    id: 'ERR-1001',
-    title: 'Pick up groceries from Eziobodo market',
-    category: 'Shopping',
-    description: 'Get a few groceries and bring them to my hostel. I will share the list after accepting.',
-    pickup: 'Eziobodo Market',
-    destination: 'Hostel B',
-    price: 1800,
-    createdAt: 'Today',
-    status: 'Open',
-  },
-  {
-    id: 'ERR-1002',
-    title: 'Collect a parcel',
-    category: 'Pickup & delivery',
-    description: 'Pick up a small parcel and deliver it safely.',
-    pickup: 'Campus Gate',
-    destination: 'NDDC Hostel',
-    price: 1500,
-    createdAt: 'Today',
-    status: 'Open',
-  },
-  {
-    id: 'ERR-1003',
-    title: 'Drop clothes at the laundry',
-    category: 'Laundry',
-    description: 'Take a bag of clothes to the laundry shop.',
-    pickup: 'Tetfund Boys',
-    destination: 'Eziobodo',
-    price: 1200,
-    createdAt: 'Yesterday',
-    status: 'Open',
-  },
+  { id: 'ERR-1001', customerId: 'demo-customer', customerName: 'Demo Customer', title: 'Pick up groceries from Eziobodo market', category: 'Shopping', description: 'Get a few groceries and bring them to my hostel.', pickup: 'Eziobodo', destination: 'Hostel B', serviceArea: 'Eziobodo', price: 1800, createdAt: 'Today', status: 'Open', moderationStatus: 'Approved' },
+  { id: 'ERR-1002', customerId: 'demo-customer', customerName: 'Demo Customer', title: 'Collect a parcel', category: 'Pickup & delivery', description: 'Pick up a small parcel and deliver it safely.', pickup: 'Campus Gate', destination: 'NDDC Hostel', serviceArea: 'Inside School', price: 1500, createdAt: 'Today', status: 'Open', moderationStatus: 'Approved' },
+  { id: 'ERR-1003', customerId: 'demo-customer', customerName: 'Demo Customer', title: 'Drop clothes at the laundry', category: 'Laundry', description: 'Take a bag of clothes to the laundry shop.', pickup: 'Tetfund Boys', destination: 'Eziobodo', serviceArea: 'Tetfund Boys', price: 1200, createdAt: 'Yesterday', status: 'Open', moderationStatus: 'Approved' },
 ]
 
-const categories = ['All categories', 'Food & drinks', 'Food & groceries', 'Beauty & skincare', 'Fashion & accessories', 'Laundry', 'Beauty services', 'Shopping', 'Pickup & delivery']
-const areas = ['All FUTO areas', 'Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Hostel A', 'Hostel B', 'Hostel C', 'Inside School', 'FUTO']
+const seedBusinesses: BusinessRecord[] = [
+  { id: 'campus-bites', ownerId: 'seed-campus-bites', name: 'Campus Bites', category: 'Food & drinks', type: 'Product Vendor', primaryLocation: 'Eziobodo', serviceAreas: ['Eziobodo', 'Umuchima', 'NDDC Hostel'], description: 'Fresh meals, snacks and everyday campus cravings.', onlineOnly: false, verified: true, reviewStatus: 'Approved', featured: true, products: [{ id: 'meal-1', name: 'Rice meal', description: 'A filling everyday meal.', price: 2500, category: 'Food', available: true }, { id: 'meal-2', name: 'Small chops pack', description: 'Snacks for study breaks and hangouts.', price: 1800, category: 'Food', available: true }, { id: 'meal-3', name: 'Fresh juice', description: 'A chilled fruit drink.', price: 1200, category: 'Drinks', available: true }] },
+  { id: 'the-beauty-edit', ownerId: 'seed-beauty-edit', name: 'The Beauty Edit', category: 'Beauty & skincare', type: 'Product Vendor', primaryLocation: 'Umuchima', serviceAreas: ['Umuchima', 'Eziobodo', 'FUTO'], description: 'Beauty essentials, skincare and personal care finds.', onlineOnly: false, verified: true, reviewStatus: 'Approved', featured: true, products: [{ id: 'beauty-1', name: 'Skincare essentials', description: 'Everyday face and body care products.', price: 6500, category: 'Skincare', available: true }, { id: 'beauty-2', name: 'Beauty accessories', description: 'Small beauty tools and accessories.', price: 2800, category: 'Accessories', available: true }] },
+  { id: 'fresh-finds', ownerId: 'seed-fresh-finds', name: 'Fresh Finds', category: 'Food & groceries', type: 'Hybrid', primaryLocation: 'FUTO', serviceAreas: ['FUTO', 'Eziobodo', 'Inside School'], description: 'Groceries and useful everyday essentials.', onlineOnly: false, verified: true, reviewStatus: 'Approved', featured: true, products: [{ id: 'fresh-1', name: 'Mini grocery bundle', description: 'A useful starter pack of essentials.', price: 5000, category: 'Groceries', available: true }, { id: 'fresh-2', name: 'Household essentials', description: 'Daily-use items for your room.', price: 3200, category: 'Essentials', available: true }] },
+  { id: 'neat-streak', ownerId: 'seed-neat-streak', name: 'Neat Streak Laundry', category: 'Laundry', type: 'Service Provider', primaryLocation: 'NDDC Hostel', serviceAreas: ['NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls'], description: 'Laundry care and clothing services around campus.', onlineOnly: false, verified: true, reviewStatus: 'Approved', featured: false, products: [{ id: 'laundry-1', name: 'Wash and fold', description: 'Laundry service for everyday clothing.', price: 2500, category: 'Laundry', available: true }, { id: 'laundry-2', name: 'Ironing', description: 'Neatly pressed clothes.', price: 1200, category: 'Laundry', available: true }] },
+]
 
-function readStoredErrands(): Errand[] {
-  try {
-    const value = localStorage.getItem('erranders-demo-errands')
-    const parsed: unknown = value ? JSON.parse(value) : []
-    return Array.isArray(parsed) ? parsed as Errand[] : []
-  } catch {
-    return []
-  }
+function allBusinesses(): BusinessRecord[] {
+  const stored = getBusinesses()
+  return [...seedBusinesses.map((seed) => stored.find((item) => item.id === seed.id) || seed), ...stored.filter((item) => !seedBusinesses.some((seed) => seed.id === item.id))]
 }
-
-function money(value: number) {
-  return '₦' + value.toLocaleString('en-NG')
-}
-
+function allErrands(): Errand[] { return [...getErrands(), ...sampleErrands.filter((sample) => !getErrands().some((item) => item.id === sample.id))] }
 function DemoNotice({ children }: { children: string }) {
-  return (
-    <div className="rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-xs leading-5 text-[#737B73]">
-      <span className="font-semibold text-[#31545A]">Demo mode.</span> {children}
-    </div>
-  )
+  return <div className="rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-xs leading-5 text-[#737B73]"><span className="font-semibold text-[#31545A]">Demo mode.</span> {children}</div>
 }
-
 function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
-  return (
-    <div className="mb-7">
-      <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">{eyebrow}</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#252925] sm:text-3xl">{title}</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#737B73]">{description}</p>
-    </div>
-  )
+  return <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">{eyebrow}</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#252925] sm:text-3xl">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#737B73]">{description}</p></div>
 }
 
 export function MarketplacePage() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All categories')
   const [area, setArea] = useState('All FUTO areas')
-
+  const businesses = allBusinesses().filter((item) => item.reviewStatus === 'Approved')
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
-    return businesses.filter((business) => {
-      const matchesSearch = !query || [business.name, business.category, business.description, business.location].some((item) => item.toLowerCase().includes(query))
-      const matchesCategory = category === 'All categories' || business.category === category
-      const matchesArea = area === 'All FUTO areas' || business.location === area || (area === 'FUTO' && business.location === 'FUTO')
-      return matchesSearch && matchesCategory && matchesArea
-    })
-  }, [search, category, area])
-
-  return (
-    <main className="min-h-screen bg-[#F5F5F0] text-[#252925]">
-      <header className="border-b border-[#DFE2D9] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link to="/" className="text-2xl font-bold tracking-tight">erranders<span className="text-[#78916A]">.</span></Link>
-          <div className="flex items-center gap-3">
-            <Link to="/login" className="text-sm font-semibold text-[#31545A]">Log in</Link>
-            <Link to="/signup" className="rounded-lg bg-[#31545A] px-4 py-2.5 text-sm font-semibold text-white">Get started</Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:py-14">
-        <PageHeading eyebrow="The Erranders marketplace" title="Find your next campus favourite." description="Explore student-friendly businesses around FUTO, discover what they offer and open a storefront to see the details." />
-        <DemoNotice>These businesses and listings are sample content for the frontend preview.</DemoNotice>
-
-        <section className="mt-7 rounded-2xl bg-[#31545A] p-6 text-white sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[1.5px] text-white/65">Discover nearby</p>
-          <h2 className="mt-2 max-w-xl text-2xl font-semibold sm:text-3xl">Good finds, closer to campus.</h2>
-          <p className="mt-2 max-w-lg text-sm leading-6 text-white/75">Food, personal care, laundry, fashion and useful everyday services from local businesses.</p>
-        </section>
-
-        <section className="mt-7 grid gap-3 rounded-2xl border border-[#DFE2D9] bg-white p-4 md:grid-cols-[1.5fr_1fr_1fr] md:p-5">
-          <label className="relative block">
-            <span className="sr-only">Search businesses</span>
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#899188]" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search businesses or services..." className="w-full rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] py-3 pl-10 pr-4 text-sm text-[#252925] outline-none focus:border-[#78916A]" />
-          </label>
-          <label>
-            <span className="sr-only">Filter by category</span>
-            <select value={category} onChange={(event) => setCategory(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] px-3 py-3 text-sm text-[#252925] outline-none focus:border-[#78916A]">
-              {categories.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
-          <label>
-            <span className="sr-only">Filter by location</span>
-            <select value={area} onChange={(event) => setArea(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] px-3 py-3 text-sm text-[#252925] outline-none focus:border-[#78916A]">
-              {areas.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
-        </section>
-
-        <div className="mt-9 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold">Businesses to explore</h2>
-            <p className="mt-1 text-sm text-[#858C83]">{filtered.length} businesses found</p>
-          </div>
-          <Link to="/login" className="hidden items-center gap-2 text-sm font-semibold text-[#31545A] sm:inline-flex">List your business <ArrowUpRight size={16} /></Link>
-        </div>
-
-        {filtered.length ? (
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((business) => (
-              <article key={business.id} className="group overflow-hidden rounded-2xl border border-[#DFE2D9] bg-white transition hover:-translate-y-1 hover:shadow-lg hover:shadow-[#252925]/5">
-                <div className="flex h-40 items-end justify-between bg-[#E8EBE2] p-5">
-                  <div className={"flex h-14 w-14 items-center justify-center rounded-2xl text-lg font-bold " + business.accent}>{business.initials}</div>
-                  {business.featured && <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#52664C]">Featured</span>}
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#78916A]">{business.category}</p>
-                    <span className="inline-flex items-center gap-1 text-xs text-[#858C83]"><MapPin size={13} />{business.location}</span>
-                  </div>
-                  <h3 className="mt-2 text-lg font-semibold">{business.name}</h3>
-                  <p className="mt-2 min-h-10 text-sm leading-5 text-[#737B73]">{business.description}</p>
-                  <Link to={"/business/" + business.id} className="mt-5 inline-flex w-full items-center justify-between rounded-xl bg-[#F1F3EC] px-4 py-3 text-sm font-semibold text-[#31545A] transition group-hover:bg-[#E8EBE2]">
-                    Visit storefront <ArrowRight size={16} />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-5 rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center">
-            <Store className="mx-auto text-[#78916A]" size={28} />
-            <h3 className="mt-3 font-semibold">No businesses match those filters</h3>
-            <p className="mt-1 text-sm text-[#858C83]">Try another search term, category or location.</p>
-            <button onClick={() => { setSearch(''); setCategory('All categories'); setArea('All FUTO areas') }} className="mt-4 text-sm font-semibold text-[#31545A] underline">Clear filters</button>
-          </div>
-        )}
-      </div>
-    </main>
-  )
+    return businesses.filter((item) => (!query || [item.name, item.category, item.description, item.primaryLocation, ...item.serviceAreas].some((value) => value.toLowerCase().includes(query))) && (category === 'All categories' || item.category === category) && (area === 'All FUTO areas' || item.onlineOnly || item.serviceAreas.includes(area) || item.primaryLocation === area))
+  }, [businesses, search, category, area])
+  return <main className="min-h-screen bg-[#F5F5F0] text-[#252925]">
+    <header className="border-b border-[#DFE2D9] bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8"><Link to="/" className="text-2xl font-bold tracking-tight">erranders<span className="text-[#78916A]">.</span></Link><div className="flex items-center gap-3"><Link to="/login" className="text-sm font-semibold text-[#31545A]">Log in</Link><Link to="/signup" className="rounded-lg bg-[#31545A] px-4 py-2.5 text-sm font-semibold text-white">Get started</Link></div></div></header>
+    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:py-14"><PageHeading eyebrow="The Erranders marketplace" title="Find your next campus favourite." description="Explore approved student-friendly businesses around FUTO, browse their catalogues and discover services near you." /><DemoNotice>Only approved businesses are listed. Business owners' storefront and product changes are reflected here in this browser demo.</DemoNotice>
+      <section className="mt-7 rounded-2xl bg-[#31545A] p-6 text-white sm:p-8"><p className="text-xs font-semibold uppercase tracking-[1.5px] text-white/65">Discover nearby</p><h2 className="mt-2 max-w-xl text-2xl font-semibold sm:text-3xl">Good finds, closer to campus.</h2><p className="mt-2 max-w-lg text-sm leading-6 text-white/75">Food, personal care, laundry, fashion and useful everyday services from local businesses.</p></section>
+      <section className="mt-7 grid gap-3 rounded-2xl border border-[#DFE2D9] bg-white p-4 md:grid-cols-[1.5fr_1fr_1fr] md:p-5"><label className="relative block"><span className="sr-only">Search businesses</span><Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#899188]" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search businesses or services..." className="w-full rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] py-3 pl-10 pr-4 text-sm outline-none focus:border-[#78916A]" /></label><label><span className="sr-only">Filter by category</span><select value={category} onChange={(event) => setCategory(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] px-3 py-3 text-sm">{['All categories', ...new Set(businesses.map((item) => item.category))].map((item) => <option key={item}>{item}</option>)}</select></label><label><span className="sr-only">Filter by location</span><select value={area} onChange={(event) => setArea(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] px-3 py-3 text-sm">{['All FUTO areas', ...FUTO_AREAS].map((item) => <option key={item}>{item}</option>)}</select></label></section>
+      <div className="mt-9 flex items-end justify-between gap-4"><div><h2 className="text-xl font-semibold">Businesses to explore</h2><p className="mt-1 text-sm text-[#858C83]">{filtered.length} businesses found</p></div><Link to="/login" className="hidden items-center gap-2 text-sm font-semibold text-[#31545A] sm:inline-flex">List your business <ArrowUpRight size={16} /></Link></div>
+      {filtered.length ? <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{filtered.map((business) => <article key={business.id} className="group overflow-hidden rounded-2xl border border-[#DFE2D9] bg-white transition hover:-translate-y-1 hover:shadow-lg hover:shadow-[#252925]/5"><div className="flex h-40 items-end justify-between bg-[#E8EBE2] p-5">{business.coverImageDataUrl ? <img src={business.coverImageDataUrl} alt="" className="h-full w-full rounded-xl object-cover" /> : <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#DDE7D6] text-lg font-bold text-[#4F6A45]">{business.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2)}</div>}{business.featured && <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#52664C]">Featured</span>}</div><div className="p-5"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wide text-[#78916A]">{business.category}</p>{business.verified && <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF0F8] px-2.5 py-1 text-[11px] font-semibold text-[#315C91]"><ShieldCheck size={12} /> Verified Business</span>}</div><h3 className="mt-2 text-lg font-semibold">{business.name}</h3><p className="mt-2 min-h-10 text-sm leading-5 text-[#737B73]">{business.description}</p><p className="mt-3 inline-flex items-center gap-1 text-xs text-[#858C83]"><MapPin size={13} />{business.onlineOnly ? 'Online business' : business.primaryLocation + ' · ' + business.serviceAreas.join(', ')}</p><Link to={"/business/" + business.id} className="mt-5 inline-flex w-full items-center justify-between rounded-xl bg-[#F1F3EC] px-4 py-3 text-sm font-semibold text-[#31545A]">Visit storefront <ArrowRight size={16} /></Link></div></article>)}</div> : <div className="mt-5 rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center"><Store className="mx-auto text-[#78916A]" size={28} /><h3 className="mt-3 font-semibold">No businesses match those filters</h3><p className="mt-1 text-sm text-[#858C83]">Try another search, category or location.</p><button onClick={() => { setSearch(''); setCategory('All categories'); setArea('All FUTO areas') }} className="mt-4 text-sm font-semibold text-[#31545A] underline">Clear filters</button></div>}
+    </div></main>
 }
 
 export function BusinessStorefrontPage() {
   const { id } = useParams()
-  const business = businesses.find((item) => item.id === id)
-
-  if (!business) {
-    return (
-      <main className="min-h-screen bg-[#F5F5F0] px-5 py-16 text-center text-[#252925]">
-        <Store className="mx-auto text-[#78916A]" size={34} />
-        <h1 className="mt-4 text-2xl font-semibold">Storefront not found</h1>
-        <p className="mt-2 text-sm text-[#737B73]">This demo business may have been moved or is unavailable.</p>
-        <Link to="/marketplace" className="mt-6 inline-flex items-center gap-2 font-semibold text-[#31545A]"><ArrowLeft size={16} /> Back to marketplace</Link>
-      </main>
-    )
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const business = allBusinesses().find((item) => item.id === id && item.reviewStatus === 'Approved')
+  const [notice, setNotice] = useState('')
+  const requestListing = (listing: BusinessRecord['products'][number]) => {
+    if (!user) { navigate('/login'); return }
+    const orders = readList<{ id: string; businessId: string; ownerId: string; customerId: string; customerName: string; item: string; amount: number; status: 'New' | 'Processing' | 'Completed'; createdAt: string }>(ORDER_KEY)
+    writeList(ORDER_KEY, [{ id: 'ORD-' + Date.now(), businessId: business!.id, ownerId: business!.ownerId, customerId: user.id, customerName: user.name, item: listing.name, amount: listing.price, status: 'New', createdAt: new Date().toISOString() }, ...orders])
+    setNotice('Your request has been sent to the business in this demo.')
   }
-
-  return (
-    <main className="min-h-screen bg-[#F5F5F0] text-[#252925]">
-      <header className="border-b border-[#DFE2D9] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link to="/marketplace" className="inline-flex items-center gap-2 text-sm font-semibold text-[#31545A]"><ArrowLeft size={17} /> Marketplace</Link>
-          <Link to="/login" className="text-sm font-semibold text-[#31545A]">Log in</Link>
-        </div>
-      </header>
-      <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
-        <DemoNotice>This is a sample storefront. Service requests are not sent to a live business yet.</DemoNotice>
-        <section className="mt-5 overflow-hidden rounded-3xl bg-[#31545A] p-7 text-white sm:p-10">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <div>
-              <span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">{business.category}</span>
-              <div className="mt-5 flex items-center gap-4">
-                <div className={"flex h-16 w-16 items-center justify-center rounded-2xl text-xl font-bold " + business.accent}>{business.initials}</div>
-                <div>
-                  <h1 className="text-2xl font-semibold sm:text-3xl">{business.name}</h1>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-white/70"><MapPin size={15} />{business.location}, FUTO</p>
-                </div>
-              </div>
-              <p className="mt-5 max-w-xl text-sm leading-6 text-white/75">{business.description}</p>
-            </div>
-            <Link to="/login" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925]">Contact business <ArrowUpRight size={16} /></Link>
-          </div>
-        </section>
-        <div className="mt-9 flex items-end justify-between">
-          <div><p className="text-xs font-bold uppercase tracking-[1.6px] text-[#78916A]">What they offer</p><h2 className="mt-2 text-2xl font-semibold">Services & products</h2></div>
-          <span className="text-sm text-[#858C83]">{business.services.length} listings</span>
-        </div>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
-          {business.services.map((service) => (
-            <article key={service.id} className="flex flex-col justify-between gap-5 rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center">
-              <div>
-                <h3 className="font-semibold">{service.name}</h3>
-                <p className="mt-1 text-sm text-[#737B73]">{service.description}</p>
-                <p className="mt-3 text-lg font-semibold text-[#31545A]">{money(service.price)}</p>
-              </div>
-              <Link to="/login" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#E8EBE2] px-4 py-3 text-sm font-semibold text-[#31545A]">Request <ArrowRight size={15} /></Link>
-            </article>
-          ))}
-        </div>
-      </div>
-    </main>
-  )
+  if (!business) return <main className="min-h-screen bg-[#F5F5F0] px-5 py-16 text-center text-[#252925]"><Store className="mx-auto text-[#78916A]" size={34} /><h1 className="mt-4 text-2xl font-semibold">Storefront not found</h1><p className="mt-2 text-sm text-[#737B73]">This business may not have been approved or is unavailable.</p><Link to="/marketplace" className="mt-6 inline-flex items-center gap-2 font-semibold text-[#31545A]"><ArrowLeft size={16} /> Back to marketplace</Link></main>
+  return <main className="min-h-screen bg-[#F5F5F0] text-[#252925]"><header className="border-b border-[#DFE2D9] bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8"><Link to="/marketplace" className="inline-flex items-center gap-2 text-sm font-semibold text-[#31545A]"><ArrowLeft size={17} /> Marketplace</Link><Link to={user ? '/dashboard' : '/login'} className="text-sm font-semibold text-[#31545A]">{user ? 'Dashboard' : 'Log in'}</Link></div></header><div className="mx-auto max-w-6xl px-5 py-9 sm:px-8"><DemoNotice>Product requests are demo records saved in this browser, not live orders or payments.</DemoNotice><section className="mt-5 overflow-hidden rounded-3xl bg-[#31545A] p-7 text-white sm:p-10">{business.coverImageDataUrl && <img src={business.coverImageDataUrl} alt={business.name + ' cover'} className="mb-6 h-48 w-full rounded-2xl object-cover" />}<div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div><span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">{business.category}</span><div className="mt-5 flex items-center gap-4">{business.logoDataUrl ? <img src={business.logoDataUrl} alt="" className="h-16 w-16 rounded-2xl object-cover" /> : <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold">{business.name.split(/\s+/).map((part) => part[0]).join('').slice(0,2)}</div>}<div><h1 className="text-2xl font-semibold sm:text-3xl">{business.name}</h1><p className="mt-1 inline-flex items-center gap-1.5 text-sm text-white/70"><MapPin size={15} />{business.onlineOnly ? 'Online business' : business.primaryLocation + ', FUTO'}</p>{business.verified && <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#DCE9C5]"><ShieldCheck size={14} /> Verified Business</span>}</div></div><p className="mt-5 max-w-xl text-sm leading-6 text-white/75">{business.description}</p><p className="mt-3 text-xs text-white/65">Serving: {business.serviceAreas.join(', ') || 'Online'}</p></div>{business.phone && <a href={'tel:' + business.phone} className="rounded-xl bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925]">Call business</a>}</div></section>{notice && <p role="status" className="mt-4 rounded-xl bg-green-50 p-4 text-sm text-green-800">{notice}</p>}<div className="mt-9 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-[1.6px] text-[#78916A]">What they offer</p><h2 className="mt-2 text-2xl font-semibold">Products & services</h2></div><span className="text-sm text-[#858C83]">{business.products.length} listings</span></div><div className="mt-5 grid gap-4 md:grid-cols-2">{business.products.filter((item) => item.available).map((listing) => <article key={listing.id} className="overflow-hidden rounded-2xl border border-[#DFE2D9] bg-white">{listing.imageDataUrl && <img src={listing.imageDataUrl} alt={listing.name} className="h-44 w-full object-cover" />}<div className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center"><div><p className="text-xs font-semibold uppercase text-[#78916A]">{listing.category}</p><h3 className="mt-1 font-semibold">{listing.name}</h3><p className="mt-1 text-sm text-[#737B73]">{listing.description}</p><p className="mt-3 text-lg font-semibold text-[#31545A]">{formatNaira(listing.price)}</p></div><button onClick={() => requestListing(listing)} className="rounded-xl bg-[#E8EBE2] px-4 py-3 text-sm font-semibold text-[#31545A]">Request <ArrowRight size={15} /></button></div></article>)}</div>{business.products.length === 0 && <p className="mt-5 rounded-xl bg-white p-8 text-center text-sm text-[#858C83]">This business has not added listings yet.</p>}</div></main>
 }
 
 export function PostErrandPage() {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('Shopping')
   const [description, setDescription] = useState('')
-  const [pickup, setPickup] = useState('')
-  const [destination, setDestination] = useState('')
+  const [pickup, setPickup] = useState<string>('Eziobodo')
+  const [destination, setDestination] = useState<string>('Hostel A')
   const [price, setPrice] = useState('1500')
   const [error, setError] = useState('')
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const amount = Number(price)
-    if (!title.trim() || !description.trim() || !pickup.trim() || !destination.trim() || !Number.isFinite(amount) || amount < 100) {
-      setError('Complete all fields and enter a proposed price of at least ₦100.')
-      return
-    }
-    const newErrand: Errand = {
-      id: 'ERR-' + Date.now().toString().slice(-7),
-      title: title.trim(),
-      category,
-      description: description.trim(),
-      pickup: pickup.trim(),
-      destination: destination.trim(),
-      price: amount,
-      createdAt: 'Just now',
-      status: 'Open',
-    }
-    const current = readStoredErrands()
-    localStorage.setItem('erranders-demo-errands', JSON.stringify([newErrand, ...current]))
+    if (!title.trim() || !description.trim() || !pickup || !destination || !Number.isFinite(amount) || amount <= 0) { setError('Complete all fields and enter a valid proposed price.'); return }
+    const newErrand: Errand = { id: 'ERR-' + Date.now(), customerId: user?.id || 'demo-customer', customerName: user?.name || 'Demo Customer', title: title.trim(), category, description: description.trim(), pickup, destination, serviceArea: pickup, price: amount, createdAt: new Date().toISOString(), status: 'Pending review', moderationStatus: 'Pending' }
+    saveErrands([newErrand, ...getErrands()])
     navigate('/dashboard/errands')
   }
-
-  return (
-    <DashboardLayout title="Post an errand" description="Tell nearby taskers what you need help with.">
-      <div className="mx-auto max-w-3xl space-y-5">
-        <DemoNotice>Your errand will be saved in this browser for the demo. It will not be published to real taskers.</DemoNotice>
-        <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">New request</p>
-            <h2 className="mt-2 text-xl font-semibold">What do you need done?</h2>
-            <p className="mt-1 text-sm text-[#858C83]">Be clear about the task, locations and amount you are proposing.</p>
-          </div>
-          <label className="block"><span className="mb-2 block text-sm font-semibold">Errand title</span><input required maxLength={90} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Pick up food from the cafeteria" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
-          <label className="block"><span className="mb-2 block text-sm font-semibold">Category</span><select value={category} onChange={(event) => setCategory(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]">{['Shopping', 'Food pickup', 'Pickup & delivery', 'Laundry', 'Academic support', 'Other'].map((item) => <option key={item}>{item}</option>)}</select></label>
-          <label className="block"><span className="mb-2 block text-sm font-semibold">Task description</span><textarea required rows={4} maxLength={700} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add instructions, timing or anything the tasker should know..." className="w-full resize-y rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Pickup location</span><input required value={pickup} onChange={(event) => setPickup(event.target.value)} placeholder="e.g. Eziobodo market" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Destination</span><input required value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="e.g. Hostel B" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
-          </div>
-          <label className="block"><span className="mb-2 block text-sm font-semibold">Your proposed tasker fee (₦)</span><input required type="number" min="100" step="50" value={price} onChange={(event) => setPrice(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /><span className="mt-1 block text-xs text-[#858C83]">You propose the price. The final amount can be agreed before a task is accepted.</span></label>
-          {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-          <div className="flex flex-col-reverse gap-3 border-t border-[#EEF0EA] pt-5 sm:flex-row sm:justify-between">
-            <Link to="/dashboard" className="inline-flex items-center justify-center rounded-xl border border-[#DFE2D9] px-5 py-3 text-sm font-semibold text-[#526052]">Cancel</Link>
-            <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#31545A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#244248]">Post errand <ArrowRight size={16} /></button>
-          </div>
-        </form>
-      </div>
-    </DashboardLayout>
-  )
+  return <DashboardLayout title="Post an errand" description="Tell nearby taskers what you need help with."><div className="mx-auto max-w-3xl space-y-5"><DemoNotice>New errands enter admin review before appearing to taskers. Your proposed price is negotiable; the final agreed fee is confirmed before assignment.</DemoNotice><form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8"><div><p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">New request</p><h2 className="mt-2 text-xl font-semibold">What do you need done?</h2></div><label className="block"><span className="mb-2 block text-sm font-semibold">Errand title</span><input required maxLength={90} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Pick up food from the cafeteria" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Category</span><select value={category} onChange={(event) => setCategory(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm">{['Shopping', 'Food pickup', 'Pickup & delivery', 'Laundry', 'Academic support', 'Other'].map((item) => <option key={item}>{item}</option>)}</select></label><label className="block"><span className="mb-2 block text-sm font-semibold">Task description</span><textarea required rows={4} maxLength={700} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add instructions, timing or anything the tasker should know..." className="w-full resize-y rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /></label><div className="grid gap-4 sm:grid-cols-2"><label className="block"><span className="mb-2 block text-sm font-semibold">Pickup location</span><select value={pickup} onChange={(event) => setPickup(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm">{FUTO_AREAS.map((item) => <option key={item}>{item}</option>)}</select></label><label className="block"><span className="mb-2 block text-sm font-semibold">Destination</span><select value={destination} onChange={(event) => setDestination(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm">{FUTO_AREAS.map((item) => <option key={item}>{item}</option>)}</select></label></div><label className="block"><span className="mb-2 block text-sm font-semibold">Your proposed tasker fee (₦)</span><input required type="number" min="1" step="50" value={price} onChange={(event) => setPrice(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /><span className="mt-1 block text-xs text-[#858C83]">No minimum task price. Taskers can accept or propose another amount.</span></label>{error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}<div className="flex flex-col-reverse gap-3 border-t border-[#EEF0EA] pt-5 sm:flex-row sm:justify-between"><Link to="/dashboard" className="rounded-xl border border-[#DFE2D9] px-5 py-3 text-center text-sm font-semibold">Cancel</Link><button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#31545A] px-6 py-3 text-sm font-semibold text-white">Submit for review <ArrowRight size={16} /></button></div></form></div></DashboardLayout>
 }
 
 export function CustomerErrandsPage() {
-  const [errands, setErrands] = useState<Errand[]>(readStoredErrands)
+  const { user } = useAuth()
+  const [errands, setErrands] = useState<Errand[]>(() => getErrands().filter((item) => item.customerId === (user?.id || 'demo-customer')))
   const [filter, setFilter] = useState('All')
-
+  const offers = readList<TaskerOffer>(OFFER_KEY)
   const visible = errands.filter((item) => filter === 'All' || item.status === filter)
-
-  return (
-    <DashboardLayout title="My errands" description="Keep track of the errands you have posted.">
-      <div className="space-y-5">
-        <DemoNotice>Only errands posted from this browser are stored here. This is not synced to a live account.</DemoNotice>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {['All', 'Open', 'Assigned', 'Completed'].map((item) => <button key={item} onClick={() => setFilter(item)} className={"rounded-full px-4 py-2 text-xs font-semibold " + (filter === item ? 'bg-[#31545A] text-white' : 'bg-white text-[#737B73]')}>{item}</button>)}
-          </div>
-          <Link to="/dashboard/post-errand" className="inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white"><Plus size={16} /> Post errand</Link>
-        </div>
-        {visible.length ? <div className="space-y-3">{visible.map((item) => (
-          <article key={item.id} className="rounded-2xl border border-[#DFE2D9] bg-white p-5">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-              <div><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">{item.category}</span><span className="text-xs text-[#858C83]">{item.id}</span></div><h3 className="mt-3 font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-[#737B73]">{item.description}</p><p className="mt-3 inline-flex items-center gap-2 text-xs text-[#858C83]"><MapPin size={14} />{item.pickup} <ArrowRight size={13} /> {item.destination}</p></div>
-              <div className="shrink-0 sm:text-right"><p className="text-lg font-semibold text-[#31545A]">{money(item.price)}</p><span className="mt-2 inline-flex rounded-full bg-[#F5EEDB] px-3 py-1 text-xs font-semibold text-[#92712F]">{item.status}</span><p className="mt-2 text-xs text-[#858C83]">{item.createdAt}</p></div>
-            </div>
-          </article>
-        ))}</div> : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center"><Package className="mx-auto text-[#78916A]" size={30} /><h3 className="mt-3 font-semibold">No errands in this view</h3><p className="mt-1 text-sm text-[#858C83]">Post an errand and it will appear here.</p><Link to="/dashboard/post-errand" className="mt-4 inline-flex rounded-xl bg-[#31545A] px-4 py-2.5 text-sm font-semibold text-white">Post your first errand</Link></div>}
-      </div>
-    </DashboardLayout>
-  )
+  const acceptOffer = (errand: Errand, offer: TaskerOffer) => {
+    const nextErrands = getErrands().map((item) => item.id === errand.id ? { ...item, status: 'Assigned' as const, agreedPrice: offer.proposedPrice, assignedTaskerId: offer.taskerId, assignedTaskerName: offer.taskerName } : item)
+    saveErrands(nextErrands)
+    writeList(OFFER_KEY, offers.map((item) => item.errandId === errand.id ? { ...item, status: item.id === offer.id ? 'Accepted' : 'Declined' } : item))
+    setErrands(nextErrands.filter((item) => item.customerId === (user?.id || 'demo-customer')))
+  }
+  return <DashboardLayout title="My errands" description="Manage requests, compare tasker offers and track delivery."><div className="space-y-5"><DemoNotice>Offers and assignments are shared between demo customer and tasker accounts in this browser. Payment and live notifications are not connected.</DemoNotice><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-2">{['All', 'Pending review', 'Open', 'Assigned', 'In progress', 'Completed'].map((item) => <button key={item} onClick={() => setFilter(item)} className={"rounded-full px-4 py-2 text-xs font-semibold " + (filter === item ? 'bg-[#31545A] text-white' : 'bg-white text-[#737B73]')}>{item}</button>)}</div><Link to="/dashboard/post-errand" className="inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white"><Plus size={16} /> Post errand</Link></div>{visible.length ? <div className="space-y-3">{visible.map((item) => <article key={item.id} className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex flex-col justify-between gap-4 sm:flex-row"><div><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">{item.category}</span><span className="text-xs text-[#858C83]">{item.id}</span></div><h3 className="mt-3 font-semibold">{item.title}</h3><p className="mt-2 text-sm text-[#737B73]">{item.description}</p><p className="mt-3 inline-flex items-center gap-2 text-xs text-[#858C83]"><MapPin size={14} />{item.pickup} <ArrowRight size={13} /> {item.destination}</p>{item.assignedTaskerName && <p className="mt-2 text-sm font-semibold text-[#31545A]">Assigned to {item.assignedTaskerName}</p>}</div><div className="shrink-0 sm:text-right"><p className="text-lg font-semibold text-[#31545A]">{formatNaira(item.agreedPrice ?? item.price)}</p><span className="mt-2 inline-flex rounded-full bg-[#F5EEDB] px-3 py-1 text-xs font-semibold text-[#92712F]">{item.status}</span><p className="mt-2 text-xs text-[#858C83]">{item.moderationStatus === 'Pending' ? 'Awaiting admin review' : item.createdAt}</p></div></div>{item.status === 'Open' && offers.filter((offer) => offer.errandId === item.id && offer.status === 'Pending').length > 0 && <div className="mt-5 border-t border-[#EEF0EA] pt-4"><h4 className="font-semibold">Tasker offers</h4><div className="mt-3 space-y-2">{offers.filter((offer) => offer.errandId === item.id && offer.status === 'Pending').map((offer) => <div key={offer.id} className="flex flex-col justify-between gap-3 rounded-xl bg-[#F7F8F3] p-4 sm:flex-row sm:items-center"><div><p className="font-semibold">{offer.taskerName}</p><p className="mt-1 text-xs text-[#737B73]">{offer.message || 'Available to complete your errand.'}</p><p className="mt-1 text-sm font-semibold text-[#31545A]">{formatNaira(offer.proposedPrice)}</p></div><button onClick={() => acceptOffer(item, offer)} className="rounded-lg bg-[#31545A] px-4 py-2.5 text-sm font-semibold text-white">Accept offer</button></div>)}</div></div>}</article>)}</div> : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center"><Package className="mx-auto text-[#78916A]" size={30} /><h3 className="mt-3 font-semibold">No errands in this view</h3><p className="mt-1 text-sm text-[#858C83]">Post an errand and it will appear here.</p><Link to="/dashboard/post-errand" className="mt-4 inline-flex rounded-xl bg-[#31545A] px-4 py-2.5 text-sm font-semibold text-white">Post your first errand</Link></div>}</div></DashboardLayout>
 }
 
 export function TaskerOpportunitiesPage() {
-  const isVerified = localStorage.getItem('erranders-demo-tasker-verification-status') === 'Approved'
-  const [errands] = useState<Errand[]>(() => [...readStoredErrands(), ...sampleErrands])
+  const { user } = useAuth()
+  const [errands] = useState<Errand[]>(() => allErrands().filter((item) => item.status === 'Open' && item.moderationStatus === 'Approved'))
   const [category, setCategory] = useState('All')
   const [search, setSearch] = useState('')
-  const [applied, setApplied] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('erranders-demo-applications') || '[]') as string[] } catch { return [] }
-  })
-
-  const visible = errands.filter((item) => {
-    const query = search.trim().toLowerCase()
-    return item.status === 'Open' && (category === 'All' || item.category === category) && (!query || [item.title, item.pickup, item.destination, item.description].some((value) => value.toLowerCase().includes(query)))
-  })
-
-  const apply = (id: string) => {
-    if (applied.includes(id)) return
-    const next = [...applied, id]
-    setApplied(next)
-    localStorage.setItem('erranders-demo-applications', JSON.stringify(next))
+  const [proposal, setProposal] = useState<Record<string, string>>({})
+  const [message, setMessage] = useState<Record<string, string>>({})
+  const trust = readList<{ userId: string; studentStatus: string; isVerifiedTasker: boolean }>(STORAGE.taskerTrust).find((item) => item.userId === user?.id)
+  const isStudentApproved = trust?.studentStatus === 'Approved' || localStorage.getItem('erranders-demo-tasker-verification-status') === 'Approved'
+  const isVerified = Boolean(trust?.isVerifiedTasker)
+  const offers = readList<TaskerOffer>(OFFER_KEY)
+  const visible = errands.filter((item) => { const query = search.trim().toLowerCase(); return (category === 'All' || item.category === category) && (!query || [item.title, item.pickup, item.destination, item.description].some((value) => value.toLowerCase().includes(query))) && (!trust?.serviceAreas?.length || trust.serviceAreas.includes(item.serviceArea)) })
+  const apply = (item: Errand) => {
+    if (!isStudentApproved || !user) return
+    const amount = Number(proposal[item.id] || item.price)
+    if (!Number.isFinite(amount) || amount <= 0 || offers.some((offer) => offer.errandId === item.id && offer.taskerId === user.id && offer.status === 'Pending')) return
+    const next: TaskerOffer = { id: 'OFFER-' + Date.now(), errandId: item.id, taskerId: user.id, taskerName: user.name, proposedPrice: amount, message: message[item.id]?.trim() || '', status: 'Pending', createdAt: new Date().toISOString() }
+    writeList(OFFER_KEY, [...offers, next])
+    setProposal((current) => ({ ...current, [item.id]: '' }))
   }
-
-  return (
-    <DashboardLayout title="Errand opportunities" description="Find open errands around campus and apply to take them on.">
-      <div className="space-y-5">
-        <DemoNotice>These are sample opportunities and browser-only demo errands. Applying does not notify a real customer.</DemoNotice>
-        {!isVerified && (
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
-            <div><p className="text-sm font-semibold text-amber-900">Tasker verification required</p><p className="mt-1 text-xs leading-5 text-amber-800">You can browse opportunities, but you must be approved before applying for an errand.</p></div>
-            <Link to="/tasker/verification" className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#31545A] underline">Complete verification <ArrowUpRight size={15} /></Link>
-          </div>
-        )}
-        <div className="grid gap-3 rounded-2xl border border-[#DFE2D9] bg-white p-4 sm:grid-cols-[1fr_220px]">
-          <label className="relative"><span className="sr-only">Search opportunities</span><Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#899188]" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search errands or locations..." className="w-full rounded-xl border border-[#DFE2D9] py-3 pl-10 pr-4 text-sm outline-none focus:border-[#78916A]" /></label>
-          <select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-xl border border-[#DFE2D9] bg-white px-3 py-3 text-sm outline-none focus:border-[#78916A]"><option>All</option>{['Shopping', 'Pickup & delivery', 'Laundry', 'Food pickup', 'Other'].map((item) => <option key={item}>{item}</option>)}</select>
-        </div>
-        <div className="flex items-center justify-between"><h2 className="font-semibold">Available errands</h2><span className="text-xs text-[#858C83]">{visible.length} open</span></div>
-        {visible.length ? <div className="grid gap-4 lg:grid-cols-2">{visible.map((item) => (
-          <article key={item.id} className="rounded-2xl border border-[#DFE2D9] bg-white p-5">
-            <div className="flex items-start justify-between gap-3"><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">{item.category}</span><span className="text-xs text-[#858C83]">{item.createdAt}</span></div>
-            <h3 className="mt-4 font-semibold">{item.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-[#737B73]">{item.description}</p>
-            <div className="mt-4 space-y-2 text-xs text-[#737B73]"><p className="flex items-center gap-2"><MapPin size={14} />Pickup: {item.pickup}</p><p className="flex items-center gap-2"><MapPin size={14} />Drop-off: {item.destination}</p></div>
-            <div className="mt-5 flex items-center justify-between border-t border-[#EEF0EA] pt-4"><div><p className="text-[11px] text-[#858C83]">Proposed fee</p><p className="text-lg font-semibold text-[#31545A]">{money(item.price)}</p></div><button disabled={!isVerified || applied.includes(item.id)} onClick={() => apply(item.id)} className="rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#244248] disabled:cursor-not-allowed disabled:bg-[#E8EBE2] disabled:text-[#52664C]">{applied.includes(item.id) ? 'Application sent' : isVerified ? 'Apply for errand' : 'Verification required'}</button></div>
-          </article>
-        ))}</div> : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center"><Search className="mx-auto text-[#78916A]" size={28} /><h3 className="mt-3 font-semibold">No matching opportunities</h3><p className="mt-1 text-sm text-[#858C83]">Try a different category or search term.</p></div>}
-      </div>
-    </DashboardLayout>
-  )
+  return <DashboardLayout title="Errand opportunities" description="Find approved errands in your service areas and send an offer."><div className="space-y-5"><DemoNotice>Student approval lets you apply. The special Verified Tasker badge is awarded manually by the Erranders admin and is separate from student verification.</DemoNotice>{!isStudentApproved && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4"><p className="text-sm font-semibold text-amber-900">Student approval required</p><p className="mt-1 text-xs text-amber-800">Complete student verification before sending offers.</p><Link to="/tasker/verification" className="mt-2 inline-flex text-sm font-semibold text-[#31545A] underline">Complete student verification</Link></div>}<div className="grid gap-3 rounded-2xl border border-[#DFE2D9] bg-white p-4 sm:grid-cols-[1fr_220px]"><label className="relative"><span className="sr-only">Search opportunities</span><Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#899188]" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search errands or locations..." className="w-full rounded-xl border border-[#DFE2D9] py-3 pl-10 pr-4 text-sm" /></label><select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-xl border border-[#DFE2D9] bg-white px-3 py-3 text-sm"><option>All</option>{['Shopping', 'Pickup & delivery', 'Laundry', 'Food pickup', 'Academic support', 'Other'].map((item) => <option key={item}>{item}</option>)}</select></div><div className="flex items-center justify-between"><h2 className="font-semibold">Available errands</h2><span className="text-xs text-[#858C83]">{visible.length} matching open errands</span></div>{visible.length ? <div className="grid gap-4 lg:grid-cols-2">{visible.map((item) => <article key={item.id} className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex items-start justify-between gap-3"><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">{item.category}</span>{isVerified && <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF0F8] px-2.5 py-1 text-[11px] font-semibold text-[#315C91]"><ShieldCheck size={12} /> Verified Tasker</span>}</div><h3 className="mt-4 font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-[#737B73]">{item.description}</p><div className="mt-4 space-y-2 text-xs text-[#737B73]"><p className="flex items-center gap-2"><MapPin size={14} />Pickup: {item.pickup}</p><p className="flex items-center gap-2"><MapPin size={14} />Drop-off: {item.destination}</p></div><div className="mt-4 rounded-xl bg-[#F7F8F3] p-3"><p className="text-xs text-[#858C83]">Customer's proposed fee</p><p className="text-lg font-semibold text-[#31545A]">{formatNaira(item.price)}</p><label className="mt-3 block text-xs font-semibold">Your offer (₦)<input type="number" min="1" step="50" value={proposal[item.id] ?? String(item.price)} onChange={(event) => setProposal((current) => ({ ...current, [item.id]: event.target.value }))} className="mt-1 w-full rounded-lg border border-[#DFE2D9] bg-white px-3 py-2 text-sm" /></label>{isVerified && <p className="mt-2 text-xs text-[#31545A]">Your Verified Tasker status can help justify a higher quoted fee. The customer still chooses the offer.</p>}<label className="mt-3 block text-xs font-semibold">Message (optional)<input value={message[item.id] || ''} onChange={(event) => setMessage((current) => ({ ...current, [item.id]: event.target.value }))} maxLength={180} placeholder="Briefly explain your offer..." className="mt-1 w-full rounded-lg border border-[#DFE2D9] bg-white px-3 py-2 text-sm" /></label></div><button disabled={!isStudentApproved || offers.some((offer) => offer.errandId === item.id && offer.taskerId === user?.id && offer.status === 'Pending')} onClick={() => apply(item)} className="mt-4 w-full rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-[#E8EBE2] disabled:text-[#52664C]">{offers.some((offer) => offer.errandId === item.id && offer.taskerId === user?.id && offer.status === 'Pending') ? 'Offer sent' : isStudentApproved ? 'Send offer' : 'Student approval required'}</button></article>)}</div> : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center"><Search className="mx-auto text-[#78916A]" size={28} /><h3 className="mt-3 font-semibold">No matching opportunities</h3><p className="mt-1 text-sm text-[#858C83]">Check your selected service areas or change the filters.</p></div>}</div></DashboardLayout>
 }
 
 export function TaskerJobsPage() {
-  const [appliedIds] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('erranders-demo-applications') || '[]') as string[] } catch { return [] }
-  })
-  const all = [...readStoredErrands(), ...sampleErrands]
-  const jobs = all.filter((item) => appliedIds.includes(item.id))
-
-  return (
-    <DashboardLayout title="My jobs" description="Review the errands you have applied for.">
-      <div className="space-y-5">
-        <DemoNotice>Your applications are stored in this browser only. Real task assignment and customer communication will be connected later.</DemoNotice>
-        {jobs.length ? jobs.map((item) => <article key={item.id} className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex flex-col justify-between gap-3 sm:flex-row"><div><span className="rounded-full bg-[#F5EEDB] px-3 py-1 text-xs font-semibold text-[#92712F]">Application submitted</span><h3 className="mt-3 font-semibold">{item.title}</h3><p className="mt-1 text-sm text-[#737B73]">{item.pickup} to {item.destination}</p></div><p className="text-lg font-semibold text-[#31545A]">{money(item.price)}</p></div></article>) : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center"><Clock3 className="mx-auto text-[#78916A]" size={30} /><h3 className="mt-3 font-semibold">No applications yet</h3><p className="mt-1 text-sm text-[#858C83]">Browse open errands and apply to opportunities that suit you.</p><Link to="/tasker/opportunities" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-4 py-2.5 text-sm font-semibold text-white">Find opportunities <ArrowRight size={15} /></Link></div>}
-      </div>
-    </DashboardLayout>
-  )
+  const { user } = useAuth()
+  const [errands, setErrands] = useState<Errand[]>(() => allErrands())
+  const offers = readList<TaskerOffer>(OFFER_KEY).filter((item) => item.taskerId === user?.id)
+  const jobs = errands.filter((item) => item.assignedTaskerId === user?.id)
+  const updateStatus = (item: Errand, status: 'In progress' | 'Completed') => {
+    const next = errands.map((current) => current.id === item.id ? { ...current, status } : current)
+    setErrands(next); saveErrands(next.filter((current) => !sampleErrands.some((sample) => sample.id === current.id)))
+    if (status === 'Completed' && user) {
+      const records = readList<{ userId: string; completedJobs: number; [key: string]: unknown }>(STORAGE.taskerTrust)
+      const current = records.find((record) => record.userId === user.id)
+      const updated = { ...(current || { userId: user.id, completedJobs: 0 }), completedJobs: (current?.completedJobs || 0) + 1 }
+      writeList(STORAGE.taskerTrust, [...records.filter((record) => record.userId !== user.id), updated as never])
+    }
+  }
+  return <DashboardLayout title="My jobs" description="Track accepted errands from pickup through delivery."><div className="space-y-5"><DemoNotice>Accepted offers become assigned jobs. Mark a job in progress and complete it after delivery; customer confirmation and payment settlement will be connected to the backend.</DemoNotice><section className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><h2 className="font-semibold">Your offers</h2><div className="mt-3 space-y-2">{offers.length ? offers.map((offer) => <p key={offer.id} className="rounded-lg bg-[#F7F8F3] p-3 text-sm">{offer.taskerName} · {formatNaira(offer.proposedPrice)} · {offer.status}</p>) : <p className="text-sm text-[#858C83]">No offers sent yet.</p>}</div></section>{jobs.length ? jobs.map((item) => <article key={item.id} className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex flex-col justify-between gap-3 sm:flex-row"><div><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">{item.status}</span><h3 className="mt-3 font-semibold">{item.title}</h3><p className="mt-1 text-sm text-[#737B73]">{item.pickup} to {item.destination}</p><p className="mt-2 text-xs text-[#858C83]">Customer: {item.customerName}</p></div><p className="text-lg font-semibold text-[#31545A]">{formatNaira(item.agreedPrice ?? item.price)}</p></div>{item.status !== 'Completed' && <button onClick={() => updateStatus(item, item.status === 'Assigned' ? 'In progress' : 'Completed')} className="mt-4 rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white">{item.status === 'Assigned' ? 'Start job' : 'Mark completed'}</button>}{item.status === 'Completed' && <p className="mt-3 text-sm font-semibold text-green-700">Job completed.</p>}</article>) : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white p-10 text-center"><Clock3 className="mx-auto text-[#78916A]" size={28} /><h3 className="mt-3 font-semibold">No assigned jobs yet</h3><Link to="/tasker/opportunities" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-4 py-2.5 text-sm font-semibold text-white">Find opportunities <ArrowRight size={15} /></Link></div>}</div></DashboardLayout>
 }
