@@ -190,7 +190,7 @@ export default function TaskerVerification() {
         {/* Demo notice */}
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
           <strong>Demo mode:</strong> These are sample applications.
-          Approval changes are temporary and reset when the page refreshes.
+          Sample applications are temporary. New tasker applications and their review decisions are saved in this browser for the demo; they are not written to a live database.
         </div>
 
         {/* Statistics */}
