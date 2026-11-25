@@ -11,7 +11,7 @@ import {
 import { Link } from 'react-router-dom'
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
-import { getTaskerTrust, saveTaskerTrust } from '../../lib/erranders-demo'
+import { STORAGE, getTaskerTrust, readList, saveTaskerTrust, writeList } from '../../lib/erranders-demo'
 
 type ApplicationStatus = 'Pending' | 'Approved' | 'Rejected'
 
@@ -87,10 +87,12 @@ const taskerVerificationStatusKey = 'erranders-demo-tasker-verification-status'
 function getInitialApplications(): TaskerApplication[] {
   try {
     const saved = localStorage.getItem(taskerApplicationKey)
-    const application = saved ? JSON.parse(saved) as TaskerApplication : null
-    const demo = initialApplications.map((item) => ({ ...item, isVerifiedTasker: Boolean(item.userId && getTaskerTrust(item.userId).isVerifiedTasker) }))
-    if (!application || typeof application.id !== 'number') return demo
-    return [...demo.filter((item) => item.id !== application.id), { ...application, isVerifiedTasker: Boolean(application.userId && getTaskerTrust(application.userId).isVerifiedTasker) }]
+    const legacy = saved ? [JSON.parse(saved) as TaskerApplication] : []
+    const submitted = readList<TaskerApplication>(STORAGE.taskerApplications)
+    const applications = [...legacy, ...submitted]
+    const unique = new Map(applications.map((item) => [item.id, item]))
+    const demo = initialApplications.filter((item) => !Array.from(unique.values()).some((savedItem) => savedItem.id === item.id))
+    return [...demo, ...Array.from(unique.values())].map((item) => ({ ...item, isVerifiedTasker: Boolean(item.userId && getTaskerTrust(item.userId).isVerifiedTasker) }))
   } catch {
     return initialApplications
   }
@@ -140,6 +142,8 @@ export default function TaskerVerification() {
             JSON.stringify({ ...submittedApplication, status }),
           )
           localStorage.setItem(taskerVerificationStatusKey, status)
+          const allApplications = readList<TaskerApplication>(STORAGE.taskerApplications)
+          writeList(STORAGE.taskerApplications, allApplications.map((item) => item.id === id ? { ...item, status } : item))
           const trust = getTaskerTrust(submittedApplication.userId || 'demo-tasker')
           saveTaskerTrust({ ...trust, userId: submittedApplication.userId || 'demo-tasker', studentStatus: status })
         }
