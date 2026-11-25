@@ -80,6 +80,21 @@ const initialBusinesses: Business[] = [
   },
 ]
 
+const businessApplicationKey = 'erranders-demo-business-application'
+const businessVerificationStatusKey = 'erranders-demo-business-verification-status'
+
+function getInitialBusinesses(): Business[] {
+  try {
+    const saved = localStorage.getItem(businessApplicationKey)
+    if (!saved) return initialBusinesses
+    const application = JSON.parse(saved) as Business
+    if (!application || typeof application.id !== 'number') return initialBusinesses
+    return [...initialBusinesses.filter((item) => item.id !== application.id), application]
+  } catch {
+    return initialBusinesses
+  }
+}
+
 const statusStyles: Record<Status, string> = {
   Pending: 'bg-amber-50 text-amber-700',
   Approved: 'bg-green-50 text-green-700',
@@ -87,7 +102,7 @@ const statusStyles: Record<Status, string> = {
 }
 
 export default function BusinessVerification() {
-  const [businesses, setBusinesses] = useState(initialBusinesses)
+  const [businesses, setBusinesses] = useState(getInitialBusinesses)
   const [activeFilter, setActiveFilter] = useState('All')
   const [search, setSearch] = useState('')
   const [selectedBusiness, setSelectedBusiness] =
@@ -99,6 +114,22 @@ export default function BusinessVerification() {
         business.id === id ? { ...business, status } : business,
       ),
     )
+
+    try {
+      const saved = localStorage.getItem(businessApplicationKey)
+      if (saved) {
+        const submittedApplication = JSON.parse(saved) as Business
+        if (submittedApplication.id === id) {
+          localStorage.setItem(
+            businessApplicationKey,
+            JSON.stringify({ ...submittedApplication, status }),
+          )
+          localStorage.setItem(businessVerificationStatusKey, status)
+        }
+      }
+    } catch {
+      // Keep the current admin session usable if demo storage is unavailable.
+    }
 
     setSelectedBusiness(null)
   }
