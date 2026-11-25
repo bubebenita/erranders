@@ -35,6 +35,36 @@ export interface ErrandRecord {
   customerReview?: string
 }
 
+export interface TaskerServiceRecord {
+  id: string
+  taskerId: string
+  taskerName: string
+  title: string
+  description: string
+  category: string
+  price: number
+  serviceAreas: string[]
+  active: boolean
+}
+
+export interface TaskerServiceBooking {
+  id: string
+  serviceId: string
+  taskerId: string
+  taskerName: string
+  customerId: string
+  customerName: string
+  serviceTitle: string
+  proposedPrice: number
+  agreedPrice?: number
+  status: 'Pending' | 'Countered' | 'Accepted' | 'Rejected' | 'In progress' | 'Awaiting confirmation' | 'Completed'
+  commissionDue?: number
+  paymentStatus?: 'Pending' | 'Paid' | 'Not due'
+  paymentDeadline?: string
+  customerRating?: number
+  createdAt: string
+}
+
 export interface TaskerOffer {
   id: string
   errandId: string
@@ -116,6 +146,8 @@ export const STORAGE = {
   taskerTrust: 'erranders-demo-tasker-trust-v2',
   businesses: 'erranders-demo-businesses-v2',
   taskerApplications: 'erranders-demo-tasker-applications-v2',
+  taskerServices: 'erranders-demo-tasker-services-v2',
+  serviceBookings: 'erranders-demo-service-bookings-v2',
   businessApplications: 'erranders-demo-business-applications-v2',
   taskerProfile: 'erranders-demo-tasker-profile-v2',
 } as const
