@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# Erranders
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Erranders is a campus-focused errands and services marketplace. The current repository contains the React frontend and a demo-mode authentication flow. Backend implementation is being restarted separately.
 
-Currently, two official plugins are available:
+## Current status
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Frontend: existing React + TypeScript + Vite application.
+- Authentication: demo-only, stored in browser localStorage. It is not production authentication.
+- Backend: fresh implementation pending. See [backend/README.md](backend/README.md).
+- Previous Supabase implementation: preserved in [backend-legacy/](backend-legacy/) for reference only. It is not the active backend and must not be deployed as the new implementation.
 
-## React Compiler
+## Local development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Validation
+
+```bash
+npm run build
+npm run lint
+```
+
+## Important
+
+Keep frontend pages, components, styles, assets and route behavior intact while backend integration is planned. Do not use demo authentication or localStorage as a security boundary. Backend authorization must be enforced server-side.
