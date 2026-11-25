@@ -88,6 +88,7 @@ const steps = [
 
 const featuredBusinesses = [
   {
+    id: "campus-bites",
     name: "Campus Bites",
     category: "Food & drinks",
     description: "Meals, snacks and everyday cravings.",
@@ -95,6 +96,7 @@ const featuredBusinesses = [
     initials: "CB",
   },
   {
+    id: "the-beauty-edit",
     name: "The Beauty Edit",
     category: "Beauty & skincare",
     description: "Beauty essentials and skincare products.",
@@ -102,6 +104,7 @@ const featuredBusinesses = [
     initials: "BE",
   },
   {
+    id: "fresh-finds",
     name: "Fresh Finds",
     category: "Groceries",
     description: "Everyday essentials delivered conveniently.",
@@ -558,7 +561,7 @@ useEffect(() => {
           </div>
 
           <a
-            href="/marketplace"
+            href={"/business/" + featuredBusinesses[activeBusiness].id}
             className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#C8D7A5]"
           >
             Discover business
