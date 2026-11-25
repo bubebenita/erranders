@@ -43,6 +43,7 @@ export function BusinessStorefrontManagerPage() {
   const [portfolio, setPortfolio] = useState<string[]>(existing?.portfolioImages || [])
   const [saved, setSaved] = useState(false)
   const [promotionRequested, setPromotionRequested] = useState(existing?.promotionRequested || false)
+  const [isFeatured] = useState(existing?.featured || false)
 
   const [error, setError] = useState('')
   const toggleArea = (area: string) => setCoverage((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
