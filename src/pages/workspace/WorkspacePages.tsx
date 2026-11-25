@@ -246,3 +246,118 @@ export function TaskerEarningsPage() {
     </DashboardLayout>
   )
 }
+
+
+type TaskerApplicationStatus = 'Pending' | 'Approved' | 'Rejected'
+
+type StudentTaskerApplication = {
+  id: number
+  name: string
+  email: string
+  department: string
+  level: string
+  studentId: string
+  institution: string
+  areas: string[]
+  submitted: string
+  status: TaskerApplicationStatus
+}
+
+const taskerApplicationKey = 'erranders-demo-tasker-application'
+const taskerVerificationStatusKey = 'erranders-demo-tasker-verification-status'
+
+function readTaskerApplication(): StudentTaskerApplication | null {
+  try {
+    const value = localStorage.getItem(taskerApplicationKey)
+    return value ? JSON.parse(value) as StudentTaskerApplication : null
+  } catch {
+    return null
+  }
+}
+
+export function TaskerVerificationApplicationPage() {
+  const { user } = useAuth()
+  const [existing, setExisting] = useState<StudentTaskerApplication | null>(readTaskerApplication)
+  const [department, setDepartment] = useState('')
+  const [level, setLevel] = useState('200 Level')
+  const [studentId, setStudentId] = useState('')
+  const [areas, setAreas] = useState<string[]>([])
+  const [error, setError] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const availableAreas = ['Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Inside School']
+
+  const toggleArea = (area: string) => {
+    setAreas((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
+  }
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!department.trim() || !studentId.trim() || areas.length === 0) {
+      setError('Complete your department, student ID and at least one service area.')
+      return
+    }
+    const application: StudentTaskerApplication = {
+      id: Date.now(),
+      name: user?.name || 'Demo Tasker',
+      email: user?.email || 'tasker@erranders.demo',
+      department: department.trim(),
+      level,
+      studentId: studentId.trim(),
+      institution: 'Federal University of Technology, Owerri',
+      areas,
+      submitted: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      status: 'Pending',
+    }
+    localStorage.setItem(taskerApplicationKey, JSON.stringify(application))
+    localStorage.setItem(taskerVerificationStatusKey, 'Pending')
+    setExisting(application)
+    setSubmitted(true)
+    setError('')
+  }
+
+  return (
+    <DashboardLayout title="Tasker verification" description="Submit your student details for review before accepting errands.">
+      <div className="mx-auto max-w-3xl space-y-5">
+        <DemoNotice>This application is stored in this browser for the demo. Document verification and admin review are not connected to a live service.</DemoNotice>
+        {existing ? (
+          <section className="rounded-2xl border border-[#DFE2D9] bg-white p-6 sm:p-8">
+            <div className="flex items-start gap-4">
+              <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><ShieldCheck size={24} /></div>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-semibold">Your application has been submitted</h2>
+                <p className="mt-1 text-sm leading-6 text-[#737B73]">Your details are ready for administrator review. You cannot accept errands until your tasker status is approved.</p>
+                <span className={'mt-4 inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + (existing.status === 'Approved' ? 'bg-green-50 text-green-700' : existing.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')}>{existing.status}</span>
+              </div>
+            </div>
+            <div className="mt-6 grid gap-4 border-t border-[#EEF0EA] pt-5 sm:grid-cols-2">
+              <div><p className="text-xs text-[#858C83]">Student name</p><p className="mt-1 text-sm font-semibold">{existing.name}</p></div>
+              <div><p className="text-xs text-[#858C83]">Student ID</p><p className="mt-1 text-sm font-semibold">{existing.studentId}</p></div>
+              <div><p className="text-xs text-[#858C83]">Department</p><p className="mt-1 text-sm font-semibold">{existing.department}</p></div>
+              <div><p className="text-xs text-[#858C83]">Study level</p><p className="mt-1 text-sm font-semibold">{existing.level}</p></div>
+              <div className="sm:col-span-2"><p className="text-xs text-[#858C83]">Service areas</p><p className="mt-1 text-sm font-semibold">{existing.areas.join(', ')}</p></div>
+            </div>
+            {existing.status === 'Rejected' && <p className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">Your application was rejected. Contact the platform administrator for clarification before submitting another application.</p>}
+            {existing.status === 'Approved' && <p className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-700">You are approved as a tasker in this demo. You can now apply for available errands.</p>}
+            <Link to="/tasker/opportunities" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white">View opportunities <ArrowRight size={16} /></Link>
+          </section>
+        ) : (
+          <form onSubmit={submit} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8">
+            <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">Student verification</p><h2 className="mt-2 text-xl font-semibold">Apply to become a verified tasker</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Provide accurate student information. Your application will be reviewed before you can accept errands.</p></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Full name</span><input readOnly value={user?.name || ''} className="w-full rounded-xl border border-[#DFE2D9] bg-[#F5F5F0] px-4 py-3 text-sm text-[#737B73]" /></label>
+              <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Institution</span><input readOnly value="Federal University of Technology, Owerri" className="w-full rounded-xl border border-[#DFE2D9] bg-[#F5F5F0] px-4 py-3 text-sm text-[#737B73]" /></label>
+              <label className="block"><span className="mb-2 block text-sm font-semibold">Department</span><input required value={department} onChange={(event) => setDepartment(event.target.value)} placeholder="e.g. Computer Engineering" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+              <label className="block"><span className="mb-2 block text-sm font-semibold">Current level</span><select value={level} onChange={(event) => setLevel(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]">{['100 Level', '200 Level', '300 Level', '400 Level', '500 Level', 'Postgraduate'].map((item) => <option key={item}>{item}</option>)}</select></label>
+              <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Student registration number</span><input required value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder="e.g. FUTO/2023/12345" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /><span className="mt-1 block text-xs text-[#858C83]">Use the registration number shown on your student records.</span></label>
+            </div>
+            <fieldset className="mt-6"><legend className="text-sm font-semibold">Areas you can serve</legend><p className="mt-1 text-xs text-[#858C83]">Select every area where you can reliably accept errands.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{availableAreas.map((area) => <label key={area} className="flex items-center gap-3 rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm"><input type="checkbox" checked={areas.includes(area)} onChange={() => toggleArea(area)} className="h-4 w-4 accent-[#31545A]" />{area}</label>)}</div></fieldset>
+            <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">What happens next?</h3><ol className="mt-2 space-y-2 text-xs leading-5 text-[#65705F]"><li>1. Your student details are checked for completeness.</li><li>2. An administrator reviews your application and supporting student information.</li><li>3. Once approved, your profile receives a Verified Tasker status and you can apply for errands.</li></ol></div>
+            {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+            <button type="submit" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white">Submit application <ArrowRight size={16} /></button>
+            {submitted && <p role="status" className="mt-3 text-sm font-semibold text-[#52664C]">Application submitted.</p>}
+          </form>
+        )}
+      </div>
+    </DashboardLayout>
+  )
+}
