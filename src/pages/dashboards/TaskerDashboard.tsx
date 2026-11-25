@@ -12,6 +12,7 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
+import { getTaskerTrust } from '../../lib/erranders-demo'
 const stats = [
   {
     label: 'Active jobs',
@@ -76,8 +77,10 @@ export default function TaskerDashboard() {
   const { user } = useAuth()
 
   const firstName = user?.name.split(' ')[0] || 'there'
-  const verificationStatus = localStorage.getItem('erranders-demo-tasker-verification-status') || 'Not submitted'
-  const isVerified = verificationStatus === 'Approved'
+  const trust = getTaskerTrust(user?.id || 'demo-tasker')
+  const verificationStatus = trust.studentStatus !== 'Pending' ? trust.studentStatus : localStorage.getItem('erranders-demo-tasker-verification-status') || 'Not submitted'
+  const isStudentApproved = verificationStatus === 'Approved'
+  const isVerified = trust.isVerifiedTasker
 
   return (
     <DashboardLayout
@@ -137,7 +140,7 @@ export default function TaskerDashboard() {
 
               <p className="mt-1 text-sm text-[#858C83]">
                 {isVerified
-                  ? 'Your tasker profile has been approved.'
+                  ? 'Your student identity has been approved. You can apply for errands.'
                   : verificationStatus === 'Pending'
                     ? 'Your student details are awaiting administrator review.'
                     : verificationStatus === 'Rejected'
@@ -149,9 +152,10 @@ export default function TaskerDashboard() {
 
           <div className="flex flex-wrap items-center gap-3">
             <span className={"w-fit rounded-full px-3 py-1.5 text-xs font-semibold " + (isVerified ? 'bg-green-50 text-green-700' : verificationStatus === 'Pending' ? 'bg-amber-50 text-amber-700' : verificationStatus === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-[#F5EEDB] text-[#92712F]')}>
-              {isVerified ? 'Verified Tasker' : verificationStatus}
+              {isVerified ? 'Verified Tasker' : verificationStatus === 'Approved' ? 'Student approved' : verificationStatus}
             </span>
-            {!isVerified && (
+            {isVerified && <span className="rounded-full border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-800">Special trust badge · premium pricing eligible</span>}
+            {!isStudentApproved && (
               <Link to="/tasker/verification" className="text-sm font-semibold text-[#31545A] hover:underline">
                 {verificationStatus === 'Pending' ? 'View application' : 'Start verification'}
               </Link>
