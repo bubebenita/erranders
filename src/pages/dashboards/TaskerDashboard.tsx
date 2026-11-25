@@ -92,8 +92,10 @@ export default function TaskerDashboard() {
 
               <p className="mt-1 text-sm text-[#858C83]">
                 {isVerified
-                  ? 'Your student identity has been approved. You can apply for errands.'
-                  : verificationStatus === 'Pending'
+                  ? 'Your special Verified Tasker badge is active. Customers can identify you as a trusted tasker.'
+                  : isStudentApproved
+                    ? 'Your student identity is approved. You can apply for errands; the special trust badge is awarded separately.'
+                    : verificationStatus === 'Pending'
                     ? 'Your student details are awaiting administrator review.'
                     : verificationStatus === 'Rejected'
                       ? 'Your application needs attention. Review the decision before reapplying.'
@@ -103,10 +105,10 @@ export default function TaskerDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className={"w-fit rounded-full px-3 py-1.5 text-xs font-semibold " + (isVerified ? 'bg-green-50 text-green-700' : verificationStatus === 'Pending' ? 'bg-amber-50 text-amber-700' : verificationStatus === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-[#F5EEDB] text-[#92712F]')}>
+            <span className={"w-fit rounded-full px-3 py-1.5 text-xs font-semibold " + (isVerified ? 'bg-[#EAF0F8] text-[#315C91]' : verificationStatus === 'Pending' ? 'bg-amber-50 text-amber-700' : verificationStatus === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-[#F5EEDB] text-[#92712F]')}>
               {isVerified ? 'Verified Tasker' : verificationStatus === 'Approved' ? 'Student approved' : verificationStatus}
             </span>
-            {isVerified && <span className="rounded-full border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-800">Special trust badge · premium pricing eligible</span>}
+            {isVerified && <span className="rounded-full border border-[#DCE5F2] bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#315C91]">Special trust badge · premium pricing eligible</span>}
             {!isStudentApproved && (
               <Link to="/tasker/verification" className="text-sm font-semibold text-[#31545A] hover:underline">
                 {verificationStatus === 'Pending' ? 'View application' : 'Start verification'}
