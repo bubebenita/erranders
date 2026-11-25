@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { getBusinesses } from "../../lib/erranders-demo";
+import ThemeToggle from "../../components/ThemeToggle";
 
 const zones = [
   "All FUTO areas",
@@ -26,8 +27,6 @@ const zones = [
   "Hostel D",
   "Hostel E",
   "Inside School",
-  "Ejigbo",
-  "Owerri Municipal",
 ];
 
 const categories = [
@@ -175,7 +174,7 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F5F0] text-[#252925]">
+    <main data-theme-scope="home" className="min-h-screen bg-[#F5F5F0] text-[#252925]">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#DFE2D9] bg-[#F5F5F0]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
@@ -205,6 +204,7 @@ export default function HomePage() {
           </nav>
 
           <div className="hidden items-center gap-5 md:flex">
+            <ThemeToggle />
             <a
               href="/login"
               className="text-[13px] font-semibold transition hover:text-[#78916A]"
@@ -220,6 +220,7 @@ export default function HomePage() {
             </a>
           </div>
 
+          <div className="flex items-center gap-2 md:hidden"><ThemeToggle />
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -227,7 +228,7 @@ export default function HomePage() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
             {menuOpen ? <X size={23} /> : <Menu size={23} />}
-          </button>
+          </button></div>
         </div>
 
         {menuOpen && (
