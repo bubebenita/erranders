@@ -13,55 +13,7 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { getBusinesses } from '../../lib/erranders-demo'
-
-const stats = [
-  {
-    label: 'Total products',
-    value: '24',
-    detail: 'Products and services listed',
-    icon: Package,
-  },
-  {
-    label: 'Orders received',
-    value: '18',
-    detail: 'Across your storefront',
-    icon: ShoppingBag,
-  },
-  {
-    label: 'Demo revenue',
-    value: '₦86,500',
-    detail: 'Sample revenue figure',
-    icon: Wallet,
-  },
-]
-
-const recentOrders = [
-  {
-    id: 'ORD-001',
-    customer: 'Demo Customer',
-    item: 'Skincare bundle',
-    date: 'Today',
-    amount: '₦12,500',
-    status: 'Pending',
-  },
-  {
-    id: 'ORD-002',
-    customer: 'Demo Customer',
-    item: 'Body lotion',
-    date: 'Yesterday',
-    amount: '₦8,000',
-    status: 'Processing',
-  },
-  {
-    id: 'ORD-003',
-    customer: 'Demo Customer',
-    item: 'Perfume',
-    date: 'Nov 20',
-    amount: '₦15,000',
-    status: 'Completed',
-  },
-]
+import { formatNaira, getBusinesses, readList } from '../../lib/erranders-demo'
 
 const quickActions = [
   {
@@ -91,6 +43,15 @@ export default function BusinessDashboard() {
   const businessRecord = getBusinesses().find((item) => item.ownerId === (user?.id || 'demo-business'))
   const verificationStatus = businessRecord?.reviewStatus || localStorage.getItem('erranders-demo-business-verification-status') || 'Not submitted'
   const isApproved = businessRecord?.verified === true || verificationStatus === 'Approved'
+  const orders = readList<{ id: string; ownerId: string; customerName: string; item: string; amount: number; status: string; createdAt: string }>('erranders-demo-business-orders-v2').filter((item) => item.ownerId === (user?.id || 'demo-business'))
+  const revenue = orders.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + item.amount, 0)
+  const stats = [
+    { label: 'Products & services', value: String(businessRecord?.products.length || 0), detail: 'Listings in your storefront', icon: Package },
+    { label: 'Customer requests', value: String(orders.length), detail: 'Requests received', icon: ShoppingBag },
+    { label: 'Completed revenue', value: formatNaira(revenue), detail: 'Completed demo orders', icon: Wallet },
+  ]
+  const recentOrders = orders.slice(0, 3).map((item) => ({ id: item.id, customer: item.customerName, item: item.item, date: new Date(item.createdAt).toLocaleDateString('en-NG'), amount: formatNaira(item.amount), status: item.status }))
+
 
   return (
     <DashboardLayout
