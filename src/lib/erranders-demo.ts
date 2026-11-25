@@ -25,6 +25,9 @@ export interface ErrandRecord {
   moderationStatus: ReviewStatus
   assignedTaskerId?: string
   assignedTaskerName?: string
+  paymentStatus?: 'Not due' | 'Pending' | 'Paid'
+  paymentDeadline?: string
+  commissionDue?: number
 }
 
 export interface TaskerOffer {
