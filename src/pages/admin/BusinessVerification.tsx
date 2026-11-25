@@ -12,6 +12,7 @@ import {
 import { Link } from 'react-router-dom'
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { getBusinesses, saveBusinesses } from '../../lib/erranders-demo'
 
 type Status = 'Pending' | 'Approved' | 'Rejected'
 type BusinessType = 'Product Vendor' | 'Service Provider' | 'Hybrid'
@@ -125,6 +126,8 @@ export default function BusinessVerification() {
             JSON.stringify({ ...submittedApplication, status }),
           )
           localStorage.setItem(businessVerificationStatusKey, status)
+          const records = getBusinesses()
+          saveBusinesses(records.map((record) => record.ownerId === (submittedApplication as Business & { userId?: string }).userId ? { ...record, reviewStatus: status, verified: status === 'Approved' } : record))
         }
       }
     } catch {
@@ -171,8 +174,7 @@ export default function BusinessVerification() {
         </Link>
 
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
-          <strong>Demo mode:</strong> These are sample business applications.
-          Approval changes are temporary and reset when the page refreshes.
+          <strong>Demo mode:</strong> New business applications are reviewed here. Approval publishes the business storefront and awards its Verified Business status.
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
