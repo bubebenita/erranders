@@ -217,7 +217,6 @@ html[data-theme="dark"] option {
   background: #172321;
 }
 
-html[data-theme="dark"] .bg-\\[\\#F4F7FC\\],
 html[data-theme="dark"] [class*="bg-[#F4F7FC]"] {
   background-color: #14233A !important;
 }
