@@ -21,7 +21,8 @@ export default function ProtectedRoute({
     )
   }
 
-  if (user.role !== allowedRole) {
+  const roles = user.roles || [user.role]
+  if (!roles.includes(allowedRole)) {
     return <Navigate to={getDashboardPath(user.role)} replace />
   }
 
