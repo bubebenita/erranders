@@ -14,7 +14,7 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { formatNaira, getErrands } from '../../lib/erranders-demo'
+import { STORAGE, formatNaira, getErrands, readList, type TaskerServiceBooking } from '../../lib/erranders-demo'
 
 const quickActions = [
   {
@@ -42,9 +42,10 @@ export default function CustomerDashboard() {
 
   const firstName = user?.name.split(' ')[0] || 'there'
   const customerErrands = getErrands().filter((item) => item.customerId === user?.id)
-  const activeCount = customerErrands.filter((item) => ['Assigned', 'In progress', 'Awaiting confirmation'].includes(item.status)).length
-  const completedCount = customerErrands.filter((item) => item.status === 'Completed').length
-  const totalSpent = customerErrands.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0)
+  const serviceBookings = readList<TaskerServiceBooking>(STORAGE.serviceBookings).filter((item) => item.customerId === user?.id)
+  const activeCount = customerErrands.filter((item) => ['Assigned', 'In progress', 'Awaiting confirmation'].includes(item.status)).length + serviceBookings.filter((item) => ['Accepted', 'In progress', 'Awaiting confirmation'].includes(item.status)).length
+  const completedCount = customerErrands.filter((item) => item.status === 'Completed').length + serviceBookings.filter((item) => item.status === 'Completed').length
+  const totalSpent = customerErrands.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0) + serviceBookings.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.proposedPrice), 0)
   const stats = [
     { label: 'Active errands', value: String(activeCount).padStart(2, '0'), detail: 'Currently assigned or in progress', icon: Clock3 },
     { label: 'Completed errands', value: String(completedCount).padStart(2, '0'), detail: 'Customer-confirmed deliveries', icon: CheckCircle2 },
