@@ -13,6 +13,7 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
+import { getBusinesses } from '../../lib/erranders-demo'
 
 const stats = [
   {
@@ -87,8 +88,9 @@ export default function BusinessDashboard() {
   const { user } = useAuth()
 
   const firstName = user?.name.split(' ')[0] || 'there'
-  const verificationStatus = localStorage.getItem('erranders-demo-business-verification-status') || 'Not submitted'
-  const isApproved = verificationStatus === 'Approved'
+  const businessRecord = getBusinesses().find((item) => item.ownerId === (user?.id || 'demo-business'))
+  const verificationStatus = businessRecord?.reviewStatus || localStorage.getItem('erranders-demo-business-verification-status') || 'Not submitted'
+  const isApproved = businessRecord?.verified === true || verificationStatus === 'Approved'
 
   return (
     <DashboardLayout
