@@ -87,6 +87,8 @@ export default function BusinessDashboard() {
   const { user } = useAuth()
 
   const firstName = user?.name.split(' ')[0] || 'there'
+  const verificationStatus = localStorage.getItem('erranders-demo-business-verification-status') || 'Not submitted'
+  const isApproved = verificationStatus === 'Approved'
 
   return (
     <DashboardLayout
@@ -145,14 +147,27 @@ export default function BusinessDashboard() {
               <h3 className="font-semibold">Storefront approval</h3>
 
               <p className="mt-1 text-sm text-[#858C83]">
-                Your demo business has not been reviewed by an administrator.
+                {isApproved
+                  ? 'Your business has been approved for the marketplace.'
+                  : verificationStatus === 'Pending'
+                    ? 'Your business application is awaiting administrator review.'
+                    : verificationStatus === 'Rejected'
+                      ? 'Your application needs attention. Review the decision before resubmitting.'
+                      : 'Submit your business details for review before your storefront goes public.'}
               </p>
             </div>
           </div>
 
-          <span className="w-fit rounded-full bg-[#F5EEDB] px-3 py-1.5 text-xs font-semibold text-[#92712F]">
-            Pending review
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className={"w-fit rounded-full px-3 py-1.5 text-xs font-semibold " + (isApproved ? 'bg-green-50 text-green-700' : verificationStatus === 'Pending' ? 'bg-amber-50 text-amber-700' : verificationStatus === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-[#F5EEDB] text-[#92712F]')}>
+              {isApproved ? 'Approved' : verificationStatus}
+            </span>
+            {!isApproved && (
+              <Link to="/business/verification" className="text-sm font-semibold text-[#31545A] hover:underline">
+                {verificationStatus === 'Pending' ? 'View application' : 'Start verification'}
+              </Link>
+            )}
+          </div>
         </section>
 
         {/* Statistics */}
