@@ -8,7 +8,7 @@ export const BUSINESS_AREAS = [...FUTO_AREAS, 'Ejigbo', 'Owerri Municipal'] as c
 
 export type FutoArea = typeof FUTO_AREAS[number]
 export type ReviewStatus = 'Pending' | 'Approved' | 'Rejected'
-export type ErrandStatus = 'Pending review' | 'Open' | 'Assigned' | 'In progress' | 'Completed' | 'Cancelled'
+export type ErrandStatus = 'Pending review' | 'Open' | 'Assigned' | 'In progress' | 'Awaiting confirmation' | 'Completed' | 'Cancelled'
 
 export interface ErrandRecord {
   id: string
@@ -31,6 +31,8 @@ export interface ErrandRecord {
   paymentStatus?: 'Not due' | 'Pending' | 'Paid'
   paymentDeadline?: string
   commissionDue?: number
+  customerRating?: number
+  customerReview?: string
 }
 
 export interface TaskerOffer {
