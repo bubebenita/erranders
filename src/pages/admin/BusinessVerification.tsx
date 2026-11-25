@@ -297,6 +297,7 @@ export default function BusinessVerification() {
                             Verified Business
                           </span>
                         )}
+                        {business.featured && <span className="rounded-full bg-[#EAF0F8] px-2.5 py-1 text-[11px] font-semibold text-[#315C91]">Featured promotion</span>}
                       </div>
                     </div>
                   </div>
