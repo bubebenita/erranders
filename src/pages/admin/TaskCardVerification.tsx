@@ -11,6 +11,7 @@ import {
 import { Link } from 'react-router-dom'
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { getErrands, saveErrands, type ErrandRecord } from '../../lib/erranders-demo'
 
 type Status = 'Pending' | 'Approved' | 'Rejected'
 
@@ -25,6 +26,7 @@ interface TaskCard {
   proposedPrice: number
   submitted: string
   status: Status
+  errandId?: string
 }
 
 const initialTasks: TaskCard[] = [
@@ -85,17 +87,21 @@ const statusStyles: Record<Status, string> = {
 }
 
 export default function TaskCardVerification() {
-  const [tasks, setTasks] = useState(initialTasks)
+  const [tasks, setTasks] = useState(() => {
+    const submitted = getErrands().map((errand) => ({ id: Number(errand.id.replace(/\\D/g, '')) || Date.now(), errandId: errand.id, title: errand.title, customer: errand.customerName, category: errand.category, description: errand.description, location: errand.pickup, destination: errand.destination, proposedPrice: errand.price, submitted: new Date(errand.createdAt).toLocaleDateString('en-GB'), status: errand.moderationStatus as Status }))
+    return [...submitted, ...initialTasks]
+  })
   const [activeFilter, setActiveFilter] = useState('All')
   const [search, setSearch] = useState('')
   const [selectedTask, setSelectedTask] = useState<TaskCard | null>(null)
 
   const updateStatus = (id: number, status: Status) => {
-    setTasks((current) =>
-      current.map((task) =>
-        task.id === id ? { ...task, status } : task,
-      ),
-    )
+    const selected = tasks.find((task) => task.id === id)
+    setTasks((current) => current.map((task) => task.id === id ? { ...task, status } : task))
+    if (selected?.errandId) {
+      const next = getErrands().map((errand) => errand.id === selected.errandId ? { ...errand, moderationStatus: status, status: status === 'Approved' ? 'Open' as const : status === 'Rejected' ? 'Cancelled' as const : 'Pending review' as const } : errand)
+      saveErrands(next)
+    }
     setSelectedTask(null)
   }
 
@@ -136,8 +142,7 @@ export default function TaskCardVerification() {
         </Link>
 
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
-          <strong>Demo mode:</strong> These are sample errand listings.
-          Verification changes are temporary and reset when the page refreshes.
+          <strong>Demo mode:</strong> New customer submissions appear here for review. Approving a listing publishes it to eligible taskers; rejecting it keeps it off the opportunities board.
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
