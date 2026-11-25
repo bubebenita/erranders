@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   ClipboardList,
@@ -14,6 +14,7 @@ import {
   BriefcaseBusiness,
   ShieldCheck,
   Package,
+  ArrowRight,
 } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
@@ -69,8 +70,9 @@ const dashboardPaths = [
 ]
 
 export default function DashboardSidebar() {
-  const { user, logout } = useAuth()
+  const { user, logout, switchRole } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -92,8 +94,9 @@ export default function DashboardSidebar() {
 
   if (!user) return null
 
-  const isAdmin = user.role === 'admin'
-  const links = navigation[user.role]
+  const activeRole = location.pathname.startsWith('/tasker') ? 'tasker' : location.pathname.startsWith('/business') ? 'business' : location.pathname.startsWith('/admin') ? 'admin' : 'customer'
+  const isAdmin = activeRole === 'admin'
+  const links = navigation[activeRole]
 
   const theme = isAdmin
     ? {
@@ -172,7 +175,7 @@ export default function DashboardSidebar() {
           </NavLink>
 
           <p className={`mt-2 text-xs font-medium tracking-wide ${theme.muted}`}>
-            {roleLabels[user.role]}
+            {roleLabels[activeRole]}
           </p>
         </div>
 
@@ -225,6 +228,17 @@ export default function DashboardSidebar() {
               </p>
             </div>
           </div>
+
+          {(user.roles || [user.role]).includes('customer') && (user.roles || [user.role]).includes('tasker') && (
+            <button
+              type="button"
+              onClick={() => { const nextRole = activeRole === 'tasker' ? 'customer' : 'tasker'; switchRole(nextRole); navigate(nextRole === 'tasker' ? '/tasker/dashboard' : '/dashboard'); setMobileOpen(false) }}
+              className="mb-2 flex w-full items-center justify-between rounded-xl border border-[#DFE2D9] px-4 py-3 text-xs font-semibold text-[#31545A] hover:bg-[#F5F5F0]"
+            >
+              Switch to {activeRole === 'tasker' ? 'customer' : 'tasker'} workspace
+              <ArrowRight size={15} />
+            </button>
+          )}
 
           <button
             type="button"
