@@ -161,3 +161,89 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================
+   7. PERSISTENT DARK THEME
+   Applied through html[data-theme="dark"].
+========================================= */
+
+html[data-theme="dark"] body {
+  color: #E8EEE8;
+  background: #111A19;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] [class*="bg-[#FAFAF7]"],
+html[data-theme="dark"] [class*="bg-[#F7F8F3]"],
+html[data-theme="dark"] [class*="bg-[#F1F3EC]"],
+html[data-theme="dark"] [class*="bg-[#F5F5F0]"],
+html[data-theme="dark"] [class*="bg-[#E8EBE2]"] {
+  background-color: #1B2927 !important;
+}
+
+html[data-theme="dark"] [class*="border-[#DFE2D9]"],
+html[data-theme="dark"] [class*="border-[#E3E5DE]"],
+html[data-theme="dark"] [class*="border-[#EEF0EA]"] {
+  border-color: #354541 !important;
+}
+
+html[data-theme="dark"] [class*="text-[#252925]"],
+html[data-theme="dark"] [class*="text-[#31545A]"] {
+  color: #E8EEE8 !important;
+}
+
+html[data-theme="dark"] [class*="text-[#737B73]"],
+html[data-theme="dark"] [class*="text-[#858C83]"],
+html[data-theme="dark"] [class*="text-[#899188]"],
+html[data-theme="dark"] [class*="text-[#6B746D]"] {
+  color: #AAB8B0 !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  color: #E8EEE8;
+  background-color: #172321;
+  border-color: #40534D;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #82938A;
+}
+
+html[data-theme="dark"] option {
+  color: #E8EEE8;
+  background: #172321;
+}
+
+html[data-theme="dark"] .bg-\\[\\#F4F7FC\\],
+html[data-theme="dark"] [class*="bg-[#F4F7FC]"] {
+  background-color: #14233A !important;
+}
+
+html[data-theme="dark"] [class*="bg-[#EDF3FB]"],
+html[data-theme="dark"] [class*="bg-[#EAF0F8]"] {
+  background-color: #1E3656 !important;
+}
+
+html[data-theme="dark"] [class*="text-[#102A56]"],
+html[data-theme="dark"] [class*="text-[#182D4C]"],
+html[data-theme="dark"] [class*="text-[#315C91]"] {
+  color: #D7E7FA !important;
+}
+
+html[data-theme="dark"] .shadow-sm,
+html[data-theme="dark"] .shadow-lg {
+  --tw-shadow-color: rgb(0 0 0 / 0.25);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme] body,
+  html[data-theme] .bg-white,
+  html[data-theme] input,
+  html[data-theme] select,
+  html[data-theme] textarea {
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+}
