@@ -23,6 +23,12 @@ export default function ProtectedRoute({
 
   const roles = user.roles || [user.role]
   if (!roles.includes(allowedRole)) {
+    // Keep an existing customer/tasker/business session from silently
+    // redirecting an attempted admin visit back to its previous workspace.
+    if (allowedRole === 'admin') {
+      return <Navigate to="/admin/login" replace />
+    }
+
     return <Navigate to={getDashboardPath(user.role)} replace />
   }
 
