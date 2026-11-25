@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
 
@@ -26,64 +26,96 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F5F5F0] px-5 py-12">
-      <div className="w-full max-w-md">
-        <Link to="/" className="text-2xl font-bold tracking-tight text-[#252925]">
-          erranders<span className="text-[#78916A]">.</span>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F7FC] px-5 py-12 text-[#182D4C]">
+      <div className="pointer-events-none absolute -left-32 -top-36 h-96 w-96 rounded-full border-[52px] border-[#DCE8F7]" />
+      <div className="pointer-events-none absolute -bottom-44 -right-28 h-[30rem] w-[30rem] rounded-full border-[60px] border-[#E5EDF8]" />
+
+      <div className="relative z-10 w-full max-w-[460px]">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#52647D] transition hover:text-[#174EA6]"
+        >
+          <ArrowLeft size={16} />
+          Back to Erranders
         </Link>
 
-        <div className="mt-10 border border-[#DFE2D9] bg-white p-7 shadow-sm sm:p-10">
-          <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E8EBE2] text-[#31545A]">
-            <ShieldCheck size={24} />
-          </div>
+        <section className="mt-7 overflow-hidden rounded-2xl border border-[#DCE5F2] bg-white shadow-[0_24px_70px_rgba(16,42,86,0.10)]">
+          <div className="relative overflow-hidden bg-[#102A56] px-7 py-8 text-white sm:px-9">
+            <div className="relative z-10">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-blue-100">
+                <ShieldCheck size={25} />
+              </div>
 
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#78916A]">
-            Restricted access
-          </p>
+              <p className="mt-6 text-[11px] font-bold uppercase tracking-[2px] text-blue-200">
+                Restricted workspace
+              </p>
 
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#252925]">
-            Administration
-          </h1>
+              <h1 className="mt-2 text-3xl font-semibold tracking-[-1px]">
+                Admin sign in
+              </h1>
 
-          <p className="mt-2 text-sm text-[#737B73]">
-            Sign in to access the Erranders administration workspace.
-          </p>
-
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <div>
-              <label htmlFor="admin-email" className="mb-2 block text-sm font-semibold">
-                Administrator email
-              </label>
-
-              <input
-                id="admin-email"
-                type="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Enter administrator email"
-                className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]"
-              />
+              <p className="mt-2 max-w-xs text-sm leading-6 text-blue-100/80">
+                Sign in with your authorised administrator account to manage
+                the Erranders platform.
+              </p>
             </div>
 
-            {error && (
-              <p role="alert" className="text-sm text-red-600">
-                {error}
+            <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border-[24px] border-white/5" />
+            <div className="pointer-events-none absolute -bottom-24 right-20 h-44 w-44 rounded-full border-[20px] border-blue-300/10" />
+          </div>
+
+          <div className="px-7 py-8 sm:px-9 sm:py-9">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="mb-2 block text-sm font-semibold text-[#34445C]"
+                >
+                  Administrator email
+                </label>
+
+                <input
+                  id="admin-email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="name@erranders.com"
+                  className="w-full rounded-xl border border-[#DCE4EF] bg-[#F8FAFD] px-4 py-3.5 text-sm text-[#182D4C] outline-none transition placeholder:text-[#9AA8BA] focus:border-[#315E9B] focus:ring-4 focus:ring-[#315E9B]/10"
+                />
+              </div>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#174EA6] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#103C82] focus:outline-none focus:ring-4 focus:ring-[#315E9B]/20"
+              >
+                Continue to dashboard
+                <ArrowRight size={17} />
+              </button>
+            </form>
+
+            <div className="mt-7 flex items-start gap-3 border-t border-[#EDF1F6] pt-5">
+              <LockKeyhole size={16} className="mt-0.5 shrink-0 text-[#5276A5]" />
+              <p className="text-xs leading-5 text-[#718096]">
+                This area is intended for authorised administrators only.
+                Never share your account credentials.
               </p>
-            )}
+            </div>
+          </div>
+        </section>
 
-            <button
-              type="submit"
-              className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248]"
-            >
-              Access dashboard
-              <ArrowRight size={17} />
-            </button>
-          </form>
-        </div>
-
-        <p className="mt-5 text-center text-xs text-[#858C83]">
-          Authorised administrators only.
+        <p className="mt-5 text-center text-xs text-[#8795A8]">
+          Erranders Administration · Demo access
         </p>
       </div>
     </main>
