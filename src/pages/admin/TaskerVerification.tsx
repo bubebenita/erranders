@@ -379,6 +379,7 @@ export default function TaskerVerification() {
                   label="Student ID"
                   value={selectedApplication.studentId}
                 />
+                {selectedApplication.idPhotoDataUrl && <div><p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Submitted student ID image</p><img src={selectedApplication.idPhotoDataUrl} alt="Student ID submitted for verification" className="mt-2 max-h-64 w-full rounded-xl border border-[#DCE5F2] object-contain object-left" /></div>}
                 <Detail
                   label="Submission date"
                   value={selectedApplication.submitted}
