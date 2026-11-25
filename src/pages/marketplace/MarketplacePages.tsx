@@ -208,7 +208,7 @@ export function TaskerJobsPage() {
   const updateStatus = (item: Errand, status: 'In progress' | 'Awaiting confirmation') => {
     const next = errands.map((current) => current.id === item.id ? { ...current, status } : current)
     setErrands(next)
-    saveErrands(next.filter((current) => !sampleErrands.some((sample) => sample.id === current.id)))
+    saveErrands(next)
   }
   const updateBooking = (booking: TaskerServiceBooking, changes: Partial<TaskerServiceBooking>) => {
     const all = readList<TaskerServiceBooking>(STORAGE.serviceBookings).map((item) => item.id === booking.id ? { ...item, ...changes } : item)
