@@ -26,6 +26,8 @@ const zones = [
   "Hostel D",
   "Hostel E",
   "Inside School",
+  "Ejigbo",
+  "Owerri Municipal",
 ];
 
 const categories = [
@@ -128,7 +130,7 @@ export default function HomePage() {
   const [activeBusiness, setActiveBusiness] = useState(0);
   const featuredBusinesses = useMemo(() => {
     const approved = getBusinesses().filter((business) => business.reviewStatus === 'Approved' && business.featured);
-    return approved.length ? approved.map((business) => ({ id: business.id, name: business.name, category: business.category, description: business.description, location: business.onlineOnly ? 'Online' : business.primaryLocation, initials: business.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2) })) : defaultFeaturedBusinesses;
+    return approved.length ? approved.map((business) => ({ id: business.id, name: business.name, category: business.category, description: business.description, location: business.onlineOnly ? 'Online' : business.primaryLocation, initials: business.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2) })) : defaultFeaturedBusinesses;
   }, []);
 
   useEffect(() => {
