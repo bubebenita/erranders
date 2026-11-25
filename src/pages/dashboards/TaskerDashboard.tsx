@@ -12,67 +12,7 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { getTaskerTrust } from '../../lib/erranders-demo'
-const stats = [
-  {
-    label: 'Active jobs',
-    value: '03',
-    detail: 'Jobs currently assigned',
-    icon: BriefcaseBusiness,
-  },
-  {
-    label: 'Completed jobs',
-    value: '12',
-    detail: 'Successfully completed',
-    icon: CheckCircle2,
-  },
-  {
-    label: 'Total earnings',
-    value: '₦38,500',
-    detail: 'Demo earnings',
-    icon: Wallet,
-  },
-]
-
-const opportunities = [
-  {
-    id: 'OP-001',
-    title: 'Grocery pickup and delivery',
-    location: 'Eziobodo',
-    budget: '₦2,500',
-    category: 'Shopping',
-  },
-  {
-    id: 'OP-002',
-    title: 'Pick up a parcel',
-    location: 'NDDC Hostel',
-    budget: '₦1,500',
-    category: 'Delivery',
-  },
-  {
-    id: 'OP-003',
-    title: 'Laundry drop-off',
-    location: 'Hostel B',
-    budget: '₦2,000',
-    category: 'Laundry',
-  },
-]
-
-const recentJobs = [
-  {
-    title: 'Food delivery',
-    date: 'Today',
-    amount: '₦1,500',
-    status: 'In progress',
-  },
-  {
-    title: 'Document collection',
-    date: 'Yesterday',
-    amount: '₦2,000',
-    status: 'Completed',
-  },
-]
-
+import { formatNaira, getErrands, getTaskerTrust } from '../../lib/erranders-demo'
 export default function TaskerDashboard() {
   const { user } = useAuth()
 
@@ -81,6 +21,17 @@ export default function TaskerDashboard() {
   const verificationStatus = trust.studentStatus !== 'Pending' ? trust.studentStatus : localStorage.getItem('erranders-demo-tasker-verification-status') || 'Not submitted'
   const isStudentApproved = verificationStatus === 'Approved'
   const isVerified = trust.isVerifiedTasker
+  const taskerErrands = getErrands().filter((item) => item.assignedTaskerId === user?.id)
+  const activeCount = taskerErrands.filter((item) => item.status === 'Assigned' || item.status === 'In progress' || item.status === 'Awaiting confirmation').length
+  const earned = taskerErrands.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0)
+  const stats = [
+    { label: 'Active jobs', value: String(activeCount).padStart(2, '0'), detail: 'Accepted jobs in progress', icon: BriefcaseBusiness },
+    { label: 'Completed jobs', value: String(trust.completedJobs).padStart(2, '0'), detail: 'Customer-confirmed deliveries', icon: CheckCircle2 },
+    { label: 'Total earnings', value: formatNaira(earned), detail: 'Demo completed task fees', icon: Wallet },
+  ]
+  const opportunities = getErrands().filter((item) => item.status === 'Open' && item.moderationStatus === 'Approved' && (!trust.serviceAreas.length || trust.serviceAreas.includes(item.serviceArea))).slice(0, 3).map((item) => ({ id: item.id, title: item.title, location: item.serviceArea, budget: formatNaira(item.price), category: item.category }))
+  const recentJobs = taskerErrands.slice(0, 3).map((item) => ({ title: item.title, date: new Date(item.createdAt).toLocaleDateString('en-NG'), amount: formatNaira(item.agreedPrice ?? item.price), status: item.status === 'Completed' ? 'Completed' : 'In progress' }))
+
 
   return (
     <DashboardLayout
