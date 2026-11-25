@@ -11,7 +11,7 @@ import {
 import { Link } from 'react-router-dom'
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
-import { getErrands, saveErrands, type ErrandRecord } from '../../lib/erranders-demo'
+import { getErrands, saveErrands } from '../../lib/erranders-demo'
 
 type Status = 'Pending' | 'Approved' | 'Rejected'
 
