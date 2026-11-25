@@ -109,7 +109,7 @@ export function PostErrandPage() {
 
 export function CustomerErrandsPage() {
   const { user } = useAuth()
-  const [errands, setErrands] = useState<Errand[]>(() => getErrands().filter((item) => item.customerId === (user?.id || 'demo-customer')))
+  const [errands, setErrands] = useState<Errand[]>(() => allErrands().filter((item) => item.customerId === (user?.id || 'demo-customer')))
   const [filter, setFilter] = useState('All')
   const [ratings, setRatings] = useState<Record<string, string>>({})
   const [counterPrices, setCounterPrices] = useState<Record<string, string>>({})
@@ -144,7 +144,9 @@ export function CustomerErrandsPage() {
   }
   const confirmCompletion = (errand: Errand) => {
     const rating = Number(ratings[errand.id] || 5)
-    const nextErrands = getErrands().map((item) => item.id === errand.id ? { ...item, status: 'Completed' as const, customerRating: rating } : item)
+    const currentErrands = getErrands()
+    const sourceErrands = currentErrands.some((item) => item.id === errand.id) ? currentErrands : [...currentErrands, errand]
+    const nextErrands = sourceErrands.map((item) => item.id === errand.id ? { ...item, status: 'Completed' as const, customerRating: rating } : item)
     saveErrands(nextErrands)
     if (errand.assignedTaskerId) {
       const trust = getTaskerTrust(errand.assignedTaskerId)
@@ -163,7 +165,9 @@ export function CustomerErrandsPage() {
   }
   const acceptOffer = (errand: Errand, offer: TaskerOffer) => {
     const commissionDue = calculateCommission(offer.proposedPrice)
-    const nextErrands = getErrands().map((item) => item.id === errand.id ? { ...item, status: 'Assigned' as const, agreedPrice: offer.proposedPrice, assignedTaskerId: offer.taskerId, assignedTaskerName: offer.taskerName, commissionDue, paymentStatus: commissionDue > 0 ? 'Pending' as const : 'Not due' as const, paymentDeadline: commissionDue > 0 ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : undefined } : item)
+    const currentErrands = getErrands()
+    const sourceErrands = currentErrands.some((item) => item.id === errand.id) ? currentErrands : [...currentErrands, errand]
+    const nextErrands = sourceErrands.map((item) => item.id === errand.id ? { ...item, status: 'Assigned' as const, agreedPrice: offer.proposedPrice, assignedTaskerId: offer.taskerId, assignedTaskerName: offer.taskerName, commissionDue, paymentStatus: commissionDue > 0 ? 'Pending' as const : 'Not due' as const, paymentDeadline: commissionDue > 0 ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : undefined } : item)
     saveErrands(nextErrands)
     writeList(OFFER_KEY, offers.map((item) => item.errandId === errand.id ? { ...item, status: item.id === offer.id ? 'Accepted' : 'Declined' } : item))
     setErrands(nextErrands.filter((item) => item.customerId === (user?.id || 'demo-customer')))
