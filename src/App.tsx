@@ -33,6 +33,7 @@ import {
   ProfilePage,
   TaskerDirectoryPage,
   TaskerEarningsPage,
+  TaskerVerificationApplicationPage,
 } from './pages/workspace/WorkspacePages'
 
 import ProtectedRoute from './components/auth/ProtectedRoute'
@@ -64,6 +65,7 @@ function App() {
           <Route path="/tasker/dashboard" element={<TaskerDashboard />} />
           <Route path="/tasker/opportunities" element={<TaskerOpportunitiesPage />} />
           <Route path="/tasker/jobs" element={<TaskerJobsPage />} />
+          <Route path="/tasker/verification" element={<TaskerVerificationApplicationPage />} />
           <Route path="/tasker/messages" element={<MessagesPage />} />
           <Route path="/tasker/earnings" element={<TaskerEarningsPage />} />
           <Route path="/tasker/profile" element={<ProfilePage role="tasker" />} />
