@@ -16,6 +16,7 @@ export interface ErrandRecord {
   customerName: string
   title: string
   category: string
+  taskType?: 'Pickup & delivery' | 'In-person assistance' | 'Other'
   description: string
   pickup: string
   destination: string
