@@ -29,6 +29,7 @@ import {
   BusinessOrdersPage,
   BusinessProductsPage,
   BusinessStorefrontManagerPage,
+  BusinessVerificationApplicationPage,
   MessagesPage,
   ProfilePage,
   TaskerDirectoryPage,
@@ -74,6 +75,7 @@ function App() {
         {/* Business workspace */}
         <Route element={<ProtectedRoute allowedRole="business" />}>
           <Route path="/business/dashboard" element={<BusinessDashboard />} />
+          <Route path="/business/verification" element={<BusinessVerificationApplicationPage />} />
           <Route path="/business/storefront" element={<BusinessStorefrontManagerPage />} />
           <Route path="/business/products" element={<BusinessProductsPage />} />
           <Route path="/business/orders" element={<BusinessOrdersPage />} />
