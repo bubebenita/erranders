@@ -379,6 +379,24 @@ export default function AdminSettings() {
               Required
             </div>
           </SettingCard>
+          <SettingCard
+            title="Special Verified Tasker badge"
+            description="This is a separate manual trust badge. Admins award it after reviewing delivery history and customer feedback; student identity approval alone does not grant it."
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#315E9B]">
+              <LockKeyhole size={16} />
+              Admin awarded
+            </div>
+          </SettingCard>
+          <SettingCard
+            title="Verified Tasker premium offers"
+            description="Only taskers with the special badge can quote above a customer's proposed task fee. Customers always choose which offer to accept."
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#315E9B]">
+              <LockKeyhole size={16} />
+              Badge required
+            </div>
+          </SettingCard>
 
           <SettingCard
             title="Business verification"
@@ -399,25 +417,31 @@ export default function AdminSettings() {
         >
           <SettingCard
             title="Platform commission"
-            description="Commission charged on eligible completed errand payments."
+            description="Customer-paid commission on accepted errands and tasker-service bookings."
           >
             <div className="rounded-xl bg-[#EDF3FB] px-4 py-3">
               <p className="text-lg font-bold text-[#315E9B]">5%</p>
               <p className="text-xs text-[#718096]">
-                For errands of ₦1,000 and above
+                For agreed prices of ₦1,000 and above
               </p>
             </div>
           </SettingCard>
 
           <SettingCard
             title="Errands below ₦1,000"
-            description="No platform commission is charged on errands below this threshold."
+            description="No platform commission is charged below this threshold. The tasker receives the full agreed fee."
           >
             <span className="font-semibold text-[#182D4C]">
               0% commission
             </span>
           </SettingCard>
 
+          <SettingCard
+            title="Customer payment deadline"
+            description="The customer has 15 minutes after accepting a tasker offer to pay the platform commission."
+          >
+            <span className="font-semibold text-[#182D4C]">15 minutes</span>
+          </SettingCard>
           <SettingCard
             title="Payment processing fees"
             description="Paystack processing fees are absorbed by Erranders."
