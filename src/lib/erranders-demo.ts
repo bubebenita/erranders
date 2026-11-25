@@ -25,6 +25,7 @@ export interface ErrandRecord {
   createdAt: string
   status: ErrandStatus
   moderationStatus: ReviewStatus
+  matchedTaskerIds?: string[]
   assignedTaskerId?: string
   assignedTaskerName?: string
   paymentStatus?: 'Not due' | 'Pending' | 'Paid'
