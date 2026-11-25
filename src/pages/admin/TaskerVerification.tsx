@@ -133,20 +133,18 @@ export default function TaskerVerification() {
     )
 
     try {
+      const allApplications = readList<TaskerApplication>(STORAGE.taskerApplications)
+      const selected = allApplications.find((item) => item.id === id)
+      writeList(STORAGE.taskerApplications, allApplications.map((item) => item.id === id ? { ...item, status } : item))
       const saved = localStorage.getItem(taskerApplicationKey)
       if (saved) {
-        const submittedApplication = JSON.parse(saved) as TaskerApplication
-        if (submittedApplication.id === id) {
-          localStorage.setItem(
-            taskerApplicationKey,
-            JSON.stringify({ ...submittedApplication, status }),
-          )
-          localStorage.setItem(taskerVerificationStatusKey, status)
-          const allApplications = readList<TaskerApplication>(STORAGE.taskerApplications)
-          writeList(STORAGE.taskerApplications, allApplications.map((item) => item.id === id ? { ...item, status } : item))
-          const trust = getTaskerTrust(submittedApplication.userId || 'demo-tasker')
-          saveTaskerTrust({ ...trust, userId: submittedApplication.userId || 'demo-tasker', studentStatus: status })
-        }
+        const legacy = JSON.parse(saved) as TaskerApplication
+        if (legacy.id === id) localStorage.setItem(taskerApplicationKey, JSON.stringify({ ...legacy, status }))
+      }
+      const target = selected || (saved ? JSON.parse(saved) as TaskerApplication : null)
+      if (target?.userId) {
+        const trust = getTaskerTrust(target.userId)
+        saveTaskerTrust({ ...trust, studentStatus: status })
       }
     } catch {
       // Keep the current admin session usable if demo storage is unavailable.
