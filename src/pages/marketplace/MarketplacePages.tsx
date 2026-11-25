@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, MapPin, Package, Plus, Search, ShieldCheck, Store } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { BUSINESS_AREAS, FUTO_AREAS, STORAGE, calculateCommission, formatNaira, getBusinesses, getErrands, readList, saveErrands, writeList, type BusinessRecord, type ErrandRecord, type TaskerOffer, getTaskerTrust, saveTaskerTrust } from '../../lib/erranders-demo'
+import { BUSINESS_AREAS, FUTO_AREAS, STORAGE, calculateCommission, formatNaira, getBusinesses, getErrands, readList, saveErrands, writeList, type BusinessRecord, type ErrandRecord, type TaskerOffer, type TaskerServiceBooking, getTaskerTrust, saveTaskerTrust } from '../../lib/erranders-demo'
 
 type Errand = ErrandRecord
 const OFFER_KEY = STORAGE.offers
@@ -112,8 +112,30 @@ export function CustomerErrandsPage() {
   const [errands, setErrands] = useState<Errand[]>(() => getErrands().filter((item) => item.customerId === (user?.id || 'demo-customer')))
   const [filter, setFilter] = useState('All')
   const [ratings, setRatings] = useState<Record<string, string>>({})
+  const [serviceBookings, setServiceBookings] = useState<TaskerServiceBooking[]>(() => readList<TaskerServiceBooking>(STORAGE.serviceBookings).filter((item) => item.customerId === (user?.id || 'demo-customer')))
+  const [bookingRatings, setBookingRatings] = useState<Record<string, string>>({})
   const offers = readList<TaskerOffer>(OFFER_KEY)
   const visible = errands.filter((item) => filter === 'All' || item.status === filter)
+  const updateServiceBooking = (booking: TaskerServiceBooking, changes: Partial<TaskerServiceBooking>) => {
+    const all = readList<TaskerServiceBooking>(STORAGE.serviceBookings).map((item) => item.id === booking.id ? { ...item, ...changes } : item)
+    writeList(STORAGE.serviceBookings, all)
+    setServiceBookings(all.filter((item) => item.customerId === (user?.id || 'demo-customer')))
+  }
+  const acceptServiceCounter = (booking: TaskerServiceBooking) => {
+    const agreedPrice = booking.proposedPrice
+    const commissionDue = calculateCommission(agreedPrice)
+    updateServiceBooking(booking, { agreedPrice, commissionDue, paymentStatus: commissionDue ? 'Pending' : 'Not due', paymentDeadline: commissionDue ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : undefined, status: 'Accepted' })
+  }
+  const simulateBookingCommissionPayment = (booking: TaskerServiceBooking) => updateServiceBooking(booking, { paymentStatus: 'Paid' })
+  const confirmServiceBooking = (booking: TaskerServiceBooking) => {
+    const rating = Number(bookingRatings[booking.id] || 5)
+    updateServiceBooking(booking, { status: 'Completed', customerRating: rating })
+    const errandsDone = getErrands().filter((item) => item.assignedTaskerId === booking.taskerId && item.status === 'Completed')
+    const bookingsDone = readList<TaskerServiceBooking>(STORAGE.serviceBookings).filter((item) => item.taskerId === booking.taskerId && (item.id === booking.id || item.status === 'Completed'))
+    const trust = getTaskerTrust(booking.taskerId)
+    const ratings = [...errandsDone.map((item) => item.customerRating || 0), ...bookingsDone.map((item) => item.id === booking.id ? rating : item.customerRating || 0)].filter(Boolean)
+    saveTaskerTrust({ ...trust, completedJobs: errandsDone.length + bookingsDone.length, averageRating: ratings.length ? Number((ratings.reduce((sum, value) => sum + value, 0) / ratings.length).toFixed(2)) : undefined })
+  }
   const simulateCommissionPayment = (errand: Errand) => {
     const next = getErrands().map((item) => item.id === errand.id ? { ...item, paymentStatus: 'Paid' as const } : item)
     saveErrands(next)
