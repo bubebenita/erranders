@@ -78,6 +78,8 @@ export interface BusinessRecord {
   products: BusinessListing[]
   fulfillmentOptions?: ('Delivery' | 'Pickup' | 'Appointments' | 'Online')[]
   portfolioImages?: string[]
+  promotionRequested?: boolean
+  promotionText?: string
 }
 
 export interface BusinessListing {
