@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { BUSINESS_AREAS, FUTO_AREAS, STORAGE, getBusinesses, getTaskerTrust, readList, saveBusinesses, saveTaskerTrust, writeList, type BusinessRecord, type BusinessListing } from '../../lib/erranders-demo'
+import { BUSINESS_AREAS, FUTO_AREAS, STORAGE, getBusinesses, getErrands, getTaskerTrust, readList, saveBusinesses, saveTaskerTrust, writeList, type BusinessRecord, type BusinessListing } from '../../lib/erranders-demo'
 
 type DemoProduct = {
   id: string
