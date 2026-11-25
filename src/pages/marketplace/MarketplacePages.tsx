@@ -4,15 +4,12 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
   Clock3,
   MapPin,
   Package,
   Plus,
   Search,
-  ShoppingBag,
   Store,
-  Tag,
 } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 
