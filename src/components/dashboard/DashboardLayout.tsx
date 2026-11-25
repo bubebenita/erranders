@@ -19,6 +19,7 @@ export default function DashboardLayout({
 
   return (
     <div
+      data-theme-scope={isAdmin ? "admin" : "workspace"}
       className={`min-h-screen md:flex ${
         isAdmin
           ? 'bg-[#F4F7FC] text-[#182D4C]'
