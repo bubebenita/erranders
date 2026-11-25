@@ -11,6 +11,7 @@ import {
 import { Link } from 'react-router-dom'
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { getTaskerTrust, saveTaskerTrust } from '../../lib/erranders-demo'
 
 type ApplicationStatus = 'Pending' | 'Approved' | 'Rejected'
 
@@ -25,6 +26,8 @@ interface TaskerApplication {
   areas: string[]
   submitted: string
   status: ApplicationStatus
+  userId?: string
+  isVerifiedTasker?: boolean
 }
 
 const initialApplications: TaskerApplication[] = [
@@ -84,10 +87,10 @@ const taskerVerificationStatusKey = 'erranders-demo-tasker-verification-status'
 function getInitialApplications(): TaskerApplication[] {
   try {
     const saved = localStorage.getItem(taskerApplicationKey)
-    if (!saved) return initialApplications
-    const application = JSON.parse(saved) as TaskerApplication
-    if (!application || typeof application.id !== 'number') return initialApplications
-    return [...initialApplications.filter((item) => item.id !== application.id), application]
+    const application = saved ? JSON.parse(saved) as TaskerApplication : null
+    const demo = initialApplications.map((item) => ({ ...item, isVerifiedTasker: Boolean(item.userId && getTaskerTrust(item.userId).isVerifiedTasker) }))
+    if (!application || typeof application.id !== 'number') return demo
+    return [...demo.filter((item) => item.id !== application.id), { ...application, isVerifiedTasker: Boolean(application.userId && getTaskerTrust(application.userId).isVerifiedTasker) }]
   } catch {
     return initialApplications
   }
@@ -105,6 +108,15 @@ export default function TaskerVerification() {
   const [search, setSearch] = useState('')
   const [selectedApplication, setSelectedApplication] =
     useState<TaskerApplication | null>(null)
+
+  const toggleVerifiedBadge = (application: TaskerApplication) => {
+    if (application.status !== 'Approved' || !application.userId) return
+    const current = getTaskerTrust(application.userId)
+    const next = { ...current, studentStatus: 'Approved' as const, isVerifiedTasker: !current.isVerifiedTasker, verifiedAt: !current.isVerifiedTasker ? new Date().toISOString() : undefined, verifiedBy: !current.isVerifiedTasker ? 'admin' : undefined, premiumPricingEnabled: !current.isVerifiedTasker }
+    saveTaskerTrust(next)
+    setApplications((items) => items.map((item) => item.id === application.id ? { ...item, isVerifiedTasker: next.isVerifiedTasker } : item))
+    setSelectedApplication({ ...application, isVerifiedTasker: next.isVerifiedTasker })
+  }
 
   const updateStatus = (
     id: number,
@@ -285,7 +297,7 @@ export default function TaskerVerification() {
                           {application.status}
                         </span>
 
-                        {application.status === 'Approved' && (
+                        {application.isVerifiedTasker && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700">
                             <ShieldCheck size={14} />
                             Verified Tasker
@@ -345,6 +357,8 @@ export default function TaskerVerification() {
 
               <div className="mt-6 space-y-4">
                 <Detail label="Full name" value={selectedApplication.name} />
+                <Detail label="Student identity review" value={selectedApplication.status} />
+                <Detail label="Special Verified Tasker badge" value={selectedApplication.isVerifiedTasker ? "Awarded by admin" : "Not awarded"} />
                 <Detail label="Email" value={selectedApplication.email} />
                 <Detail
                   label="Institution"
@@ -405,7 +419,23 @@ export default function TaskerVerification() {
                 </div>
               ) : (
                 <div className="mt-7 rounded-lg bg-[#F4F7FC] p-4 text-sm text-gray-600">
-                  This application has already been {selectedApplication.status.toLowerCase()}.
+                  Student identity review: {selectedApplication.status}. This approval only confirms student eligibility; it does not automatically award the special trust badge.
+                </div>
+              )}
+
+              {selectedApplication.status === 'Approved' && selectedApplication.userId && (
+                <div className="mt-4 rounded-xl border border-[#DCE5F2] p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-[#102A56]">Special Verified Tasker badge</p>
+                      <p className="mt-1 text-xs leading-5 text-gray-500">Award this manually when you have personally reviewed their completed work, reliability and customer feedback. This badge is separate from student identity approval.</p>
+                    </div>
+                    <span className="rounded-full bg-[#EAF0F8] px-3 py-1 text-xs font-semibold text-[#315C91]">{selectedApplication.isVerifiedTasker ? 'Awarded' : 'Not awarded'}</span>
+                  </div>
+                  <button type="button" onClick={() => toggleVerifiedBadge(selectedApplication)} className="mt-4 w-full rounded-lg bg-[#102A56] px-4 py-3 text-sm font-semibold text-white">
+                    {selectedApplication.isVerifiedTasker ? 'Remove Verified Tasker badge' : 'Mark as Verified Tasker'}
+                  </button>
+                  {selectedApplication.isVerifiedTasker && <p className="mt-2 text-xs text-green-700">Verified pricing eligibility is enabled for this tasker.</p>}
                 </div>
               )}
             </div>
