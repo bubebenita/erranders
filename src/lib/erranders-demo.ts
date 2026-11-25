@@ -4,6 +4,8 @@ export const FUTO_AREAS = [
   'Inside School', 'Campus Gate', 'FUTO',
 ] as const
 
+export const BUSINESS_AREAS = [...FUTO_AREAS, 'Ejigbo', 'Owerri Municipal'] as const
+
 export type FutoArea = typeof FUTO_AREAS[number]
 export type ReviewStatus = 'Pending' | 'Approved' | 'Rejected'
 export type ErrandStatus = 'Pending review' | 'Open' | 'Assigned' | 'In progress' | 'Completed' | 'Cancelled'
@@ -74,6 +76,8 @@ export interface BusinessRecord {
   reviewStatus: ReviewStatus
   featured: boolean
   products: BusinessListing[]
+  fulfillmentOptions?: ('Delivery' | 'Pickup' | 'Appointments' | 'Online')[]
+  portfolioImages?: string[]
 }
 
 export interface BusinessListing {
