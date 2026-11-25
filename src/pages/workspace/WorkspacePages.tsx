@@ -1,0 +1,249 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  MessageCircle,
+  Package,
+  Plus,
+  Save,
+  Search,
+  ShieldCheck,
+  Store,
+  Trash2,
+  Wallet,
+} from 'lucide-react'
+import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { useAuth } from '../../context/AuthContext'
+
+type DemoProduct = {
+  id: string
+  name: string
+  description: string
+  price: number
+  category: string
+}
+
+const productKey = 'erranders-demo-business-products'
+const storefrontKey = 'erranders-demo-storefront'
+const orderKey = 'erranders-demo-orders'
+
+const defaultProducts: DemoProduct[] = [
+  { id: 'P-001', name: 'Everyday essentials bundle', description: 'A practical bundle of frequently used items.', price: 4500, category: 'Essentials' },
+  { id: 'P-002', name: 'Campus lunch pack', description: 'A filling lunch option for busy days.', price: 2800, category: 'Food' },
+  { id: 'P-003', name: 'Personal care kit', description: 'A simple personal care starter kit.', price: 5200, category: 'Personal care' },
+]
+
+function readProducts(): DemoProduct[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(productKey) || 'null')
+    return Array.isArray(parsed) ? parsed as DemoProduct[] : defaultProducts
+  } catch {
+    return defaultProducts
+  }
+}
+
+function DemoNotice({ children }: { children: string }) {
+  return <div className="rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-xs leading-5 text-[#737B73]"><span className="font-semibold text-[#31545A]">Demo mode.</span> {children}</div>
+}
+
+export function BusinessStorefrontManagerPage() {
+  const { user } = useAuth()
+  const [name, setName] = useState(() => localStorage.getItem(storefrontKey + '-name') || (user?.name ? user.name + "'s Store" : 'My Store'))
+  const [category, setCategory] = useState(() => localStorage.getItem(storefrontKey + '-category') || 'Food & groceries')
+  const [location, setLocation] = useState(() => localStorage.getItem(storefrontKey + '-location') || 'Eziobodo')
+  const [description, setDescription] = useState(() => localStorage.getItem(storefrontKey + '-description') || 'Tell students what your business offers and why they should visit.')
+  const [saved, setSaved] = useState(false)
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    localStorage.setItem(storefrontKey + '-name', name.trim())
+    localStorage.setItem(storefrontKey + '-category', category)
+    localStorage.setItem(storefrontKey + '-location', location)
+    localStorage.setItem(storefrontKey + '-description', description.trim())
+    setSaved(true)
+  }
+
+  const input = 'w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm text-[#252925] outline-none focus:border-[#78916A]'
+
+  return (
+    <DashboardLayout title="My storefront" description="Set up how your business appears to students in the marketplace.">
+      <div className="mx-auto max-w-4xl space-y-5">
+        <DemoNotice>Your storefront details are saved in this browser only. Public marketplace publishing and admin approval require the backend.</DemoNotice>
+        <form onSubmit={save} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8">
+          <div className="mb-6 flex items-center gap-3"><div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><Store size={22} /></div><div><h2 className="font-semibold">Store information</h2><p className="mt-1 text-xs text-[#858C83]">Keep your business details accurate and easy to recognise.</p></div></div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Business name</span><input required maxLength={70} value={name} onChange={(event) => { setName(event.target.value); setSaved(false) }} className={input} /></label>
+            <label className="block"><span className="mb-2 block text-sm font-semibold">Business category</span><select value={category} onChange={(event) => { setCategory(event.target.value); setSaved(false) }} className={input}>{['Food & groceries', 'Food & drinks', 'Beauty & skincare', 'Fashion & accessories', 'Laundry', 'Beauty services', 'Other services'].map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="block"><span className="mb-2 block text-sm font-semibold">Business location</span><select value={location} onChange={(event) => { setLocation(event.target.value); setSaved(false) }} className={input}>{['Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Inside School', 'FUTO'].map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Store description</span><textarea rows={4} maxLength={500} value={description} onChange={(event) => { setDescription(event.target.value); setSaved(false) }} className={input} /><span className="mt-1 block text-right text-xs text-[#858C83]">{description.length}/500</span></label>
+          </div>
+          <div className="mt-6 flex flex-col-reverse justify-between gap-3 border-t border-[#EEF0EA] pt-5 sm:flex-row sm:items-center">
+            <p className="text-xs text-[#858C83]">Changes are saved locally for this demo.</p>
+            <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Save size={16} /> Save storefront</button>
+          </div>
+          {saved && <p role="status" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#52664C]"><Check size={16} /> Storefront details saved.</p>}
+        </form>
+        <div className="rounded-2xl bg-[#31545A] p-6 text-white"><p className="text-xs font-semibold uppercase tracking-[1.5px] text-white/60">Storefront checklist</p><div className="mt-4 grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-white/10 p-4"><Check size={17} /><p className="mt-2 text-sm font-semibold">Basic details</p><p className="mt-1 text-xs text-white/65">Add your name and location.</p></div><div className="rounded-xl bg-white/10 p-4"><Package size={17} /><p className="mt-2 text-sm font-semibold">Add listings</p><p className="mt-1 text-xs text-white/65">Create products and services.</p></div><div className="rounded-xl bg-white/10 p-4"><ShieldCheck size={17} /><p className="mt-2 text-sm font-semibold">Get verified</p><p className="mt-1 text-xs text-white/65">Admin approval is required.</p></div></div></div>
+      </div>
+    </DashboardLayout>
+  )
+}
+
+export function BusinessProductsPage() {
+  const [products, setProducts] = useState<DemoProduct[]>(readProducts)
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [price, setPrice] = useState('')
+  const [category, setCategory] = useState('Products')
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  const persist = (next: DemoProduct[]) => {
+    setProducts(next)
+    localStorage.setItem(productKey, JSON.stringify(next))
+    setSaved(true)
+  }
+
+  const addProduct = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const amount = Number(price)
+    if (!name.trim() || !Number.isFinite(amount) || amount <= 0) {
+      setError('Enter a product name and a valid price.')
+      return
+    }
+    const next = [{ id: 'P-' + Date.now(), name: name.trim(), description: description.trim(), price: amount, category }, ...products]
+    persist(next)
+    setName('')
+    setDescription('')
+    setPrice('')
+    setError('')
+  }
+
+  const removeProduct = (id: string) => persist(products.filter((item) => item.id !== id))
+
+  return (
+    <DashboardLayout title="Products & services" description="Create and manage the listings customers can discover in your store.">
+      <div className="space-y-5">
+        <DemoNotice>Listings are stored in this browser. Image uploads, live publishing and inventory sync are not connected yet.</DemoNotice>
+        <form onSubmit={addProduct} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7">
+          <div className="mb-5 flex items-center gap-3"><div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><Plus size={20} /></div><div><h2 className="font-semibold">Add a listing</h2><p className="mt-1 text-xs text-[#858C83]">Add a product or service to your demo catalogue.</p></div></div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="block"><span className="mb-2 block text-sm font-semibold">Name</span><input required value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="e.g. Fresh fruit bowl" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+            <label className="block"><span className="mb-2 block text-sm font-semibold">Price (₦)</span><input required type="number" min="1" step="1" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="2500" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+            <label className="block"><span className="mb-2 block text-sm font-semibold">Listing type</span><select value={category} onChange={(event) => setCategory(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]"><option>Products</option><option>Services</option><option>Food</option><option>Personal care</option><option>Other</option></select></label>
+            <label className="block"><span className="mb-2 block text-sm font-semibold">Short description</span><input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={160} placeholder="What should customers know?" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+          </div>
+          {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+          <button type="submit" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Plus size={16} /> Add listing</button>
+          {saved && <span className="ml-3 text-xs font-semibold text-[#52664C]">Saved in this browser</span>}
+        </form>
+        <section className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7">
+          <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Your catalogue</h2><p className="mt-1 text-xs text-[#858C83]">{products.length} listings</p></div><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">Demo inventory</span></div>
+          {products.length ? <div className="mt-5 divide-y divide-[#EEF0EA]">{products.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-[#78916A]">{item.category}</p><h3 className="mt-1 font-semibold">{item.name}</h3><p className="mt-1 text-sm text-[#737B73]">{item.description || 'No description added.'}</p></div><div className="flex items-center justify-between gap-4 sm:justify-end"><p className="font-semibold text-[#31545A]">₦{item.price.toLocaleString('en-NG')}</p><button onClick={() => removeProduct(item.id)} aria-label={'Remove ' + item.name} className="rounded-lg border border-red-100 p-2.5 text-red-600 transition hover:bg-red-50"><Trash2 size={16} /></button></div></article>)}</div> : <p className="py-10 text-center text-sm text-[#858C83]">Your catalogue is empty. Add your first listing above.</p>}
+        </section>
+      </div>
+    </DashboardLayout>
+  )
+}
+
+type DemoOrder = { id: string; customer: string; item: string; amount: number; status: 'New' | 'Processing' | 'Completed' }
+
+const defaultOrders: DemoOrder[] = [
+  { id: 'ORD-2041', customer: 'Amara O.', item: 'Campus lunch pack', amount: 2800, status: 'New' },
+  { id: 'ORD-2040', customer: 'Daniel E.', item: 'Personal care kit', amount: 5200, status: 'Processing' },
+  { id: 'ORD-2039', customer: 'Chisom N.', item: 'Everyday essentials bundle', amount: 4500, status: 'Completed' },
+]
+
+export function BusinessOrdersPage() {
+  const [orders, setOrders] = useState<DemoOrder[]>(() => {
+    try { return JSON.parse(localStorage.getItem(orderKey) || 'null') || defaultOrders } catch { return defaultOrders }
+  })
+  const updateStatus = (id: string, status: DemoOrder['status']) => {
+    const next = orders.map((item) => item.id === id ? { ...item, status } : item)
+    setOrders(next)
+    localStorage.setItem(orderKey, JSON.stringify(next))
+  }
+
+  return (
+    <DashboardLayout title="Orders & enquiries" description="Review incoming customer requests and update their progress.">
+      <div className="space-y-5">
+        <DemoNotice>These are sample orders. Updating a status only changes the demo data stored in this browser. No payment or customer notification is triggered.</DemoNotice>
+        <div className="grid gap-4 sm:grid-cols-3">{([{ label: 'New', value: orders.filter((item) => item.status === 'New').length }, { label: 'Processing', value: orders.filter((item) => item.status === 'Processing').length }, { label: 'Completed', value: orders.filter((item) => item.status === 'Completed').length }]).map((item) => <div key={item.label} className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">{item.label} orders</p><p className="mt-3 text-2xl font-semibold">{item.value}</p></div>)}</div>
+        <section className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7"><h2 className="font-semibold">Recent orders</h2><div className="mt-4 divide-y divide-[#EEF0EA]">{orders.map((order) => <article key={order.id} className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center"><div><p className="text-xs text-[#858C83]">{order.id} · {order.customer}</p><h3 className="mt-1 font-semibold">{order.item}</h3><p className="mt-1 text-sm font-semibold text-[#31545A]">₦{order.amount.toLocaleString('en-NG')}</p></div><div className="flex items-center gap-3"><span className={'rounded-full px-3 py-1.5 text-xs font-semibold ' + (order.status === 'Completed' ? 'bg-green-50 text-green-700' : order.status === 'Processing' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700')}>{order.status}</span><select aria-label={'Update status for ' + order.id} value={order.status} onChange={(event) => updateStatus(order.id, event.target.value as DemoOrder['status'])} className="rounded-lg border border-[#DFE2D9] bg-white px-3 py-2 text-xs outline-none focus:border-[#78916A]"><option>New</option><option>Processing</option><option>Completed</option></select></div></article>)}</div></section>
+      </div>
+    </DashboardLayout>
+  )
+}
+
+const demoTaskers = [
+  { name: 'Amara Okafor', area: 'Eziobodo', specialty: 'Shopping & delivery', rating: '4.9', initials: 'AO' },
+  { name: 'Daniel Eze', area: 'NDDC Hostel', specialty: 'Pickup & delivery', rating: '4.8', initials: 'DE' },
+  { name: 'Chisom Nwosu', area: 'Umuchima', specialty: 'Food & groceries', rating: '4.9', initials: 'CN' },
+  { name: 'Michael Obi', area: 'Inside School', specialty: 'General errands', rating: '4.7', initials: 'MO' },
+]
+
+export function TaskerDirectoryPage() {
+  const [search, setSearch] = useState('')
+  const filtered = useMemo(() => demoTaskers.filter((item) => [item.name, item.area, item.specialty].some((value) => value.toLowerCase().includes(search.toLowerCase()))), [search])
+  return (
+    <DashboardLayout title="Find taskers" description="Discover students who can help with errands around campus.">
+      <div className="space-y-5"><DemoNotice>Tasker profiles and ratings are sample data. Contact and booking features will be connected to verified accounts later.</DemoNotice><label className="relative block max-w-xl"><Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#899188]" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name, area or service..." className="w-full rounded-xl border border-[#DFE2D9] bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-[#78916A]" /></label><div className="grid gap-4 md:grid-cols-2">{filtered.map((item) => <article key={item.name} className="flex items-center gap-4 rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E8EBE2] font-semibold text-[#31545A]">{item.initials}</div><div className="min-w-0 flex-1"><h3 className="font-semibold">{item.name}</h3><p className="mt-1 text-xs text-[#737B73]">{item.specialty} · {item.area}</p><p className="mt-2 text-xs font-semibold text-[#92712F]">★ {item.rating} demo rating</p></div><Link to="/dashboard/messages" className="rounded-lg bg-[#E8EBE2] p-3 text-[#31545A]" aria-label={'Message ' + item.name}><MessageCircle size={18} /></Link></article>)}</div>{filtered.length === 0 && <p className="rounded-xl bg-white p-8 text-center text-sm text-[#858C83]">No taskers match that search.</p>}</div>
+    </DashboardLayout>
+  )
+}
+
+export function ProfilePage({ role }: { role: 'customer' | 'tasker' | 'business' }) {
+  const { user } = useAuth()
+  const [name, setName] = useState(user?.name || '')
+  const [email, setEmail] = useState(user?.email || '')
+  const [phone, setPhone] = useState(localStorage.getItem('erranders-demo-phone') || '')
+  const [area, setArea] = useState(localStorage.getItem('erranders-demo-area') || 'Eziobodo')
+  const [saved, setSaved] = useState(false)
+  const title = role === 'tasker' ? 'Tasker profile' : role === 'business' ? 'Business profile' : 'My profile'
+  const description = role === 'tasker' ? 'Manage the details customers see when considering you for an errand.' : role === 'business' ? 'Manage your business account information.' : 'Keep your account details up to date.'
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    localStorage.setItem('erranders-demo-profile-name', name.trim())
+    localStorage.setItem('erranders-demo-profile-email', email.trim())
+    localStorage.setItem('erranders-demo-phone', phone.trim())
+    localStorage.setItem('erranders-demo-area', area)
+    setSaved(true)
+  }
+
+  return (
+    <DashboardLayout title={title} description={description}>
+      <div className="mx-auto max-w-3xl space-y-5"><DemoNotice>Profile edits are saved locally for this browser. They do not update your authentication account or public profile yet.</DemoNotice><form onSubmit={save} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8"><div className="mb-6 flex items-center gap-4"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E8EBE2] text-lg font-bold text-[#31545A]">{(name || 'U').split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()}</div><div><h2 className="font-semibold">{name || 'Your profile'}</h2><p className="mt-1 text-xs text-[#858C83]">{role.charAt(0).toUpperCase() + role.slice(1)} account</p></div></div><div className="grid gap-4 sm:grid-cols-2"><label className="block"><span className="mb-2 block text-sm font-semibold">Full name</span><input required value={name} onChange={(event) => { setName(event.target.value); setSaved(false) }} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Email address</span><input required type="email" value={email} onChange={(event) => { setEmail(event.target.value); setSaved(false) }} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Phone number</span><input type="tel" value={phone} onChange={(event) => { setPhone(event.target.value); setSaved(false) }} placeholder="Add a contact number" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Preferred area</span><select value={area} onChange={(event) => { setArea(event.target.value); setSaved(false) }} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]">{['Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Inside School', 'FUTO'].map((item) => <option key={item}>{item}</option>)}</select></label></div><button type="submit" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Save size={16} /> Save profile</button>{saved && <p role="status" className="mt-3 text-sm font-semibold text-[#52664C]">Profile changes saved in this browser.</p>}</form>{role === 'tasker' && <div className="flex items-start gap-3 rounded-2xl border border-[#DFE2D9] bg-white p-5"><ShieldCheck className="mt-0.5 text-[#78916A]" size={21} /><div><h3 className="font-semibold">Tasker verification</h3><p className="mt-1 text-sm leading-6 text-[#737B73]">Taskers must complete the student verification process and receive admin approval before accepting live errands.</p><span className="mt-3 inline-flex rounded-full bg-[#F5EEDB] px-3 py-1 text-xs font-semibold text-[#92712F]">Verification required in demo</span></div></div>}</div>
+    </DashboardLayout>
+  )
+}
+
+export function MessagesPage() {
+  const { user } = useAuth()
+  const [message, setMessage] = useState('')
+  const [messages, setMessages] = useState<{ id: number; text: string; mine: boolean }[]>([
+    { id: 1, text: 'Hi! I can help with your request. Please share the details.', mine: false },
+    { id: 2, text: 'Thanks. I will send the details shortly.', mine: true },
+  ])
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!message.trim()) return
+    setMessages((current) => [...current, { id: Date.now(), text: message.trim(), mine: true }])
+    setMessage('')
+  }
+  return (
+    <DashboardLayout title="Messages" description="Keep conversations about your errands and service requests together.">
+      <div className="mx-auto max-w-3xl space-y-5"><DemoNotice>This is a local message preview. Messages are not delivered to another user. Live in-app messaging and calls will be enabled with the backend.</DemoNotice><section className="overflow-hidden rounded-2xl border border-[#DFE2D9] bg-white"><div className="flex items-center gap-3 border-b border-[#EEF0EA] p-5"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EBE2] text-sm font-bold text-[#31545A]">ED</div><div><h2 className="text-sm font-semibold">Erranders demo conversation</h2><p className="mt-1 text-xs text-[#858C83]">Sample contact · {user?.role || 'account'}</p></div></div><div className="min-h-[300px] space-y-3 bg-[#FAFAF7] p-5">{messages.map((item) => <div key={item.id} className={'flex ' + (item.mine ? 'justify-end' : 'justify-start')}><p className={'max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 ' + (item.mine ? 'rounded-br-sm bg-[#31545A] text-white' : 'rounded-bl-sm bg-white text-[#252925] shadow-sm')}>{item.text}</p></div>)}</div><form onSubmit={send} className="flex gap-2 border-t border-[#EEF0EA] p-4"><label className="min-w-0 flex-1"><span className="sr-only">Write a message</span><input value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write a message..." className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label><button type="submit" disabled={!message.trim()} className="rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">Send</button></form></section></div>
+    </DashboardLayout>
+  )
+}
+
+export function TaskerEarningsPage() {
+  return (
+    <DashboardLayout title="Earnings" description="Review your tasker earnings and payout information.">
+      <div className="space-y-5"><DemoNotice>All amounts below are illustrative. Payouts, wallet balances and payment history are not connected to a live account.</DemoNotice><section className="rounded-2xl bg-[#31545A] p-7 text-white sm:p-9"><div className="flex items-center gap-3 text-white/70"><Wallet size={19} /><span className="text-sm">Demo earnings balance</span></div><p className="mt-4 text-4xl font-semibold">₦38,500</p><p className="mt-2 text-xs text-white/65">Sample lifetime earnings · Not withdrawable</p></section><div className="grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">Completed jobs</p><p className="mt-3 text-2xl font-semibold">12</p></div><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">Pending payout</p><p className="mt-3 text-2xl font-semibold">₦4,500</p></div></div><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex items-center gap-2"><BadgeCheck className="text-[#78916A]" size={19} /><h2 className="font-semibold">Payout eligibility</h2></div><p className="mt-2 text-sm leading-6 text-[#737B73]">Real payouts will require verified tasker status, completed jobs and the payment system to be connected.</p></div></div>
+    </DashboardLayout>
+  )
+}
