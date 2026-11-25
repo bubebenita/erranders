@@ -27,7 +27,7 @@ type DemoProduct = {
 
 const productKey = 'erranders-demo-business-products'
 const storefrontKey = 'erranders-demo-storefront'
-const orderKey = 'erranders-demo-orders'
+const orderKey = 'erranders-demo-business-orders-v2'
 
 const defaultProducts: DemoProduct[] = [
   { id: 'P-001', name: 'Everyday essentials bundle', description: 'A practical bundle of frequently used items.', price: 4500, category: 'Essentials' },
@@ -130,41 +130,19 @@ export function BusinessProductsPage() {
   const input = 'w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]'
   return <DashboardLayout title="Products & services" description="Manage the catalogue shown on your public business storefront."><div className="space-y-5"><DemoNotice>Catalogue edits update the same storefront record used by the public marketplace. Image files are stored in this browser demo; production uploads will use Supabase Storage.</DemoNotice><form onSubmit={addProduct} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7"><h2 className="font-semibold">Add a product or service</h2><div className="mt-5 grid gap-4 md:grid-cols-2"><label className="block"><span className="mb-2 block text-sm font-semibold">Name</span><input required value={name} onChange={(event) => setName(event.target.value)} maxLength={80} className={input} /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Price (₦)</span><input required type="number" min="1" step="1" value={price} onChange={(event) => setPrice(event.target.value)} className={input} /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Listing type</span><select value={category} onChange={(event) => setCategory(event.target.value)} className={input}><option>Products</option><option>Services</option><option>Food</option><option>Personal care</option><option>Other</option></select></label><label className="block"><span className="mb-2 block text-sm font-semibold">Description</span><input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} className={input} /></label><label className="block md:col-span-2"><span className="mb-2 block text-sm font-semibold">Product gallery (up to 5 images, 2MB each)</span><input type="file" accept="image/*" multiple onChange={(event) => readImages(event.target.files)} className="w-full rounded-xl border border-[#DFE2D9] p-3 text-sm" /><span className="mt-1 block text-xs text-[#858C83]">{images.length} images selected</span></label></div>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}<button type="submit" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Plus size={16} /> Add listing</button>{saved && <span className="ml-3 text-xs font-semibold text-[#52664C]">Saved</span>}</form><section className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7"><div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Your catalogue</h2><p className="mt-1 text-xs text-[#858C83]">{products.length} listings</p></div><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">Storefront catalogue</span></div>{products.length ? <div className="mt-5 divide-y divide-[#EEF0EA]">{products.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">{item.imageDataUrl && <img src={item.imageDataUrl} alt={item.name} className="h-16 w-16 rounded-lg object-cover" />}<div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-wide text-[#78916A]">{item.category}</p><h3 className="mt-1 font-semibold">{item.name}</h3><p className="mt-1 text-sm text-[#737B73]">{item.description || 'No description added.'}</p><p className="mt-2 font-semibold text-[#31545A]">₦{item.price.toLocaleString('en-NG')}</p></div><button type="button" onClick={() => removeProduct(item.id)} aria-label={'Remove ' + item.name} className="rounded-lg border border-red-100 p-2.5 text-red-600 hover:bg-red-50"><Trash2 size={16} /></button></article>)}</div> : <p className="py-10 text-center text-sm text-[#858C83]">Your catalogue is empty. Add your first listing above.</p>}</section></div></DashboardLayout>
 }
-type DemoOrder = { id: string; customer: string; item: string; amount: number; status: 'New' | 'Processing' | 'Completed' }
-
-const defaultOrders: DemoOrder[] = [
-  { id: 'ORD-2041', customer: 'Amara O.', item: 'Campus lunch pack', amount: 2800, status: 'New' },
-  { id: 'ORD-2040', customer: 'Daniel E.', item: 'Personal care kit', amount: 5200, status: 'Processing' },
-  { id: 'ORD-2039', customer: 'Chisom N.', item: 'Everyday essentials bundle', amount: 4500, status: 'Completed' },
-]
+type DemoOrder = { id: string; businessId: string; ownerId: string; customerId: string; customerName: string; item: string; amount: number; status: 'New' | 'Processing' | 'Completed'; createdAt: string }
 
 export function BusinessOrdersPage() {
-  const [orders, setOrders] = useState<DemoOrder[]>(() => {
-    try { return JSON.parse(localStorage.getItem(orderKey) || 'null') || defaultOrders } catch { return defaultOrders }
-  })
+  const { user } = useAuth()
+  const ownerId = user?.id || 'demo-business'
+  const [orders, setOrders] = useState<DemoOrder[]>(() => readList<DemoOrder>(orderKey).filter((item) => item.ownerId === ownerId))
   const updateStatus = (id: string, status: DemoOrder['status']) => {
-    const next = orders.map((item) => item.id === id ? { ...item, status } : item)
-    setOrders(next)
-    localStorage.setItem(orderKey, JSON.stringify(next))
+    const all = readList<DemoOrder>(orderKey).map((item) => item.id === id && item.ownerId === ownerId ? { ...item, status } : item)
+    writeList(orderKey, all)
+    setOrders(all.filter((item) => item.ownerId === ownerId))
   }
-
-  return (
-    <DashboardLayout title="Orders & enquiries" description="Review incoming customer requests and update their progress.">
-      <div className="space-y-5">
-        <DemoNotice>These are sample orders. Updating a status only changes the demo data stored in this browser. No payment or customer notification is triggered.</DemoNotice>
-        <div className="grid gap-4 sm:grid-cols-3">{([{ label: 'New', value: orders.filter((item) => item.status === 'New').length }, { label: 'Processing', value: orders.filter((item) => item.status === 'Processing').length }, { label: 'Completed', value: orders.filter((item) => item.status === 'Completed').length }]).map((item) => <div key={item.label} className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">{item.label} orders</p><p className="mt-3 text-2xl font-semibold">{item.value}</p></div>)}</div>
-        <section className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7"><h2 className="font-semibold">Recent orders</h2><div className="mt-4 divide-y divide-[#EEF0EA]">{orders.map((order) => <article key={order.id} className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center"><div><p className="text-xs text-[#858C83]">{order.id} · {order.customer}</p><h3 className="mt-1 font-semibold">{order.item}</h3><p className="mt-1 text-sm font-semibold text-[#31545A]">₦{order.amount.toLocaleString('en-NG')}</p></div><div className="flex items-center gap-3"><span className={'rounded-full px-3 py-1.5 text-xs font-semibold ' + (order.status === 'Completed' ? 'bg-green-50 text-green-700' : order.status === 'Processing' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700')}>{order.status}</span><select aria-label={'Update status for ' + order.id} value={order.status} onChange={(event) => updateStatus(order.id, event.target.value as DemoOrder['status'])} className="rounded-lg border border-[#DFE2D9] bg-white px-3 py-2 text-xs outline-none focus:border-[#78916A]"><option>New</option><option>Processing</option><option>Completed</option></select></div></article>)}</div></section>
-      </div>
-    </DashboardLayout>
-  )
+  return <DashboardLayout title="Orders & enquiries" description="Manage customer requests sent from your public storefront."><div className="space-y-5"><DemoNotice>These are customer requests created from your published storefront in this browser demo. Payments and live customer notifications are not connected.</DemoNotice>{orders.length ? <div className="space-y-3">{orders.map((order) => <article key={order.id} className="flex flex-col justify-between gap-4 rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center"><div><p className="text-xs text-[#858C83]">{order.id} · {new Date(order.createdAt).toLocaleString()}</p><h3 className="mt-2 font-semibold">{order.item}</h3><p className="mt-1 text-sm text-[#737B73]">Customer: {order.customerName}</p><p className="mt-2 font-semibold text-[#31545A]">₦{order.amount.toLocaleString('en-NG')}</p></div><div className="flex items-center gap-3"><span className="rounded-full bg-[#E8EBE2] px-3 py-1.5 text-xs font-semibold text-[#52664C]">{order.status}</span><select aria-label={'Update order ' + order.id} value={order.status} onChange={(event) => updateStatus(order.id, event.target.value as DemoOrder['status'])} className="rounded-lg border border-[#DFE2D9] bg-white px-3 py-2 text-sm"><option>New</option><option>Processing</option><option>Completed</option></select></div></article>)}</div> : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white p-10 text-center"><Package className="mx-auto text-[#78916A]" size={28} /><h3 className="mt-3 font-semibold">No customer requests yet</h3><p className="mt-1 text-sm text-[#858C83]">Requests from your public storefront will appear here.</p></div>}</div></DashboardLayout>
 }
-
-const demoTaskers = [
-  { name: 'Amara Okafor', area: 'Eziobodo', specialty: 'Shopping & delivery', rating: '4.9', initials: 'AO' },
-  { name: 'Daniel Eze', area: 'NDDC Hostel', specialty: 'Pickup & delivery', rating: '4.8', initials: 'DE' },
-  { name: 'Chisom Nwosu', area: 'Umuchima', specialty: 'Food & groceries', rating: '4.9', initials: 'CN' },
-  { name: 'Michael Obi', area: 'Inside School', specialty: 'General errands', rating: '4.7', initials: 'MO' },
-]
 
 export function TaskerDirectoryPage() {
   const [search, setSearch] = useState('')
