@@ -12,7 +12,7 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { formatNaira, getErrands, getTaskerTrust } from '../../lib/erranders-demo'
+import { STORAGE, formatNaira, getErrands, getTaskerTrust, readList, type TaskerServiceBooking } from '../../lib/erranders-demo'
 export default function TaskerDashboard() {
   const { user } = useAuth()
 
@@ -22,8 +22,9 @@ export default function TaskerDashboard() {
   const isStudentApproved = verificationStatus === 'Approved'
   const isVerified = trust.isVerifiedTasker
   const taskerErrands = getErrands().filter((item) => item.assignedTaskerId === user?.id)
-  const activeCount = taskerErrands.filter((item) => item.status === 'Assigned' || item.status === 'In progress' || item.status === 'Awaiting confirmation').length
-  const earned = taskerErrands.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0)
+  const serviceBookings = readList<TaskerServiceBooking>(STORAGE.serviceBookings).filter((item) => item.taskerId === user?.id)
+  const activeCount = taskerErrands.filter((item) => item.status === 'Assigned' || item.status === 'In progress' || item.status === 'Awaiting confirmation').length + serviceBookings.filter((item) => ['Accepted', 'In progress', 'Awaiting confirmation'].includes(item.status)).length
+  const earned = taskerErrands.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0) + serviceBookings.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.proposedPrice), 0)
   const stats = [
     { label: 'Active jobs', value: String(activeCount).padStart(2, '0'), detail: 'Accepted jobs in progress', icon: BriefcaseBusiness },
     { label: 'Completed jobs', value: String(trust.completedJobs).padStart(2, '0'), detail: 'Customer-confirmed deliveries', icon: CheckCircle2 },
