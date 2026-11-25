@@ -140,6 +140,8 @@ export default function TaskerVerification() {
             JSON.stringify({ ...submittedApplication, status }),
           )
           localStorage.setItem(taskerVerificationStatusKey, status)
+          const trust = getTaskerTrust(submittedApplication.userId || 'demo-tasker')
+          saveTaskerTrust({ ...trust, userId: submittedApplication.userId || 'demo-tasker', studentStatus: status })
         }
       }
     } catch {
