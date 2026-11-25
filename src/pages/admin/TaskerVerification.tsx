@@ -110,31 +110,29 @@ export default function TaskerVerification() {
     id: number,
     status: ApplicationStatus,
   ) => {
-    setApplications((current) => {
-      const updated = current.map((application) =>
+    setApplications((current) =>
+      current.map((application) =>
         application.id === id
           ? { ...application, status }
           : application,
-      )
+      ),
+    )
 
-      try {
-        const saved = localStorage.getItem(taskerApplicationKey)
-        if (saved) {
-          const submittedApplication = JSON.parse(saved) as TaskerApplication
-          if (submittedApplication.id === id) {
-            localStorage.setItem(
-              taskerApplicationKey,
-              JSON.stringify({ ...submittedApplication, status }),
-            )
-            localStorage.setItem(taskerVerificationStatusKey, status)
-          }
+    try {
+      const saved = localStorage.getItem(taskerApplicationKey)
+      if (saved) {
+        const submittedApplication = JSON.parse(saved) as TaskerApplication
+        if (submittedApplication.id === id) {
+          localStorage.setItem(
+            taskerApplicationKey,
+            JSON.stringify({ ...submittedApplication, status }),
+          )
+          localStorage.setItem(taskerVerificationStatusKey, status)
         }
-      } catch {
-        // Keep the current admin session usable if demo storage is unavailable.
       }
-
-      return updated
-    })
+    } catch {
+      // Keep the current admin session usable if demo storage is unavailable.
+    }
 
     setSelectedApplication(null)
   }
