@@ -13,7 +13,12 @@ export default function ProtectedRoute({
   const { user } = useAuth()
 
   if (!user) {
-    return <Navigate to="/login" replace />
+    return (
+      <Navigate
+        to={allowedRole === 'admin' ? '/admin/login' : '/login'}
+        replace
+      />
+    )
   }
 
   if (user.role !== allowedRole) {
