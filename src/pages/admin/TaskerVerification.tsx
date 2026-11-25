@@ -207,7 +207,7 @@ export default function TaskerVerification() {
           />
           <StatCard
             label="Verified taskers"
-            value={counts.Approved}
+            value={applications.filter((item) => item.isVerifiedTasker).length}
             icon={<CheckCircle2 size={20} />}
           />
         </div>
@@ -363,6 +363,8 @@ export default function TaskerVerification() {
                 <Detail label="Full name" value={selectedApplication.name} />
                 <Detail label="Student identity review" value={selectedApplication.status} />
                 <Detail label="Special Verified Tasker badge" value={selectedApplication.isVerifiedTasker ? "Awarded by admin" : "Not awarded"} />
+                {selectedApplication.userId && <Detail label="Customer-confirmed completed jobs" value={String(getTaskerTrust(selectedApplication.userId).completedJobs)} />}
+                {selectedApplication.userId && <Detail label="Average customer rating" value={getTaskerTrust(selectedApplication.userId).averageRating ? getTaskerTrust(selectedApplication.userId).averageRating + " / 5" : "No ratings yet"} />}
                 <Detail label="Email" value={selectedApplication.email} />
                 <Detail
                   label="Institution"
