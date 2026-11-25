@@ -80,6 +80,7 @@ export interface BusinessListing {
   price: number
   category: string
   imageDataUrl?: string
+  images?: string[]
   available: boolean
 }
 
