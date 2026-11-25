@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  ArrowRight,
   BadgeCheck,
   MessageCircle,
   Package,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { BUSINESS_AREAS, FUTO_AREAS, STORAGE, getBusinesses, getErrands, getTaskerTrust, readList, saveBusinesses, saveTaskerTrust, writeList, type BusinessRecord, type BusinessListing, type TaskerServiceRecord, type TaskerServiceBooking } from '../../lib/erranders-demo'
+import { BUSINESS_AREAS, FUTO_AREAS, STORAGE, getBusinesses, getErrands, getTaskerTrust, formatNaira, readList, saveBusinesses, saveTaskerTrust, writeList, type BusinessRecord, type BusinessListing, type TaskerServiceRecord, type TaskerServiceBooking } from '../../lib/erranders-demo'
 
 const orderKey = 'erranders-demo-business-orders-v2'
 
@@ -42,7 +43,7 @@ export function BusinessStorefrontManagerPage() {
   const [portfolio, setPortfolio] = useState<string[]>(existing?.portfolioImages || [])
   const [saved, setSaved] = useState(false)
   const [promotionRequested, setPromotionRequested] = useState(existing?.promotionRequested || false)
-  const [isFeatured, setIsFeatured] = useState(existing?.featured || false)
+
   const [error, setError] = useState('')
   const toggleArea = (area: string) => setCoverage((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
   const toggleFulfillment = (value: NonNullable<BusinessRecord['fulfillmentOptions']>[number]) => setFulfillment((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value])
@@ -183,9 +184,6 @@ export function ProfilePage({ role }: { role: 'customer' | 'tasker' | 'business'
     </DashboardLayout>
   )
 }
-
-type ConversationMessage = { id: string; errandId: string; senderId: string; senderName: string; text: string; createdAt: string }
-const messageStorageKey = 'erranders-demo-conversation-messages-v2'
 
 type ConversationMessage = { id: string; errandId: string; senderId: string; senderName: string; text: string; createdAt: string }
 const messageStorageKey = 'erranders-demo-conversation-messages-v2'
