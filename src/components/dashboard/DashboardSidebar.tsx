@@ -38,6 +38,7 @@ const navigation = {
   ],
   business: [
     { label: 'Overview', path: '/business/dashboard', icon: LayoutDashboard },
+    { label: 'Verification', path: '/business/verification', icon: ShieldCheck },
     { label: 'My storefront', path: '/business/storefront', icon: Store },
     { label: 'Products & services', path: '/business/products', icon: Package },
     { label: 'Orders & enquiries', path: '/business/orders', icon: ClipboardList },
