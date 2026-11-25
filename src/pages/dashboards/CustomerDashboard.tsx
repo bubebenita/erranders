@@ -14,54 +14,7 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-
-const stats = [
-  {
-    label: 'Active errands',
-    value: '02',
-    detail: 'Currently in progress',
-    icon: Clock3,
-  },
-  {
-    label: 'Completed errands',
-    value: '08',
-    detail: 'Successfully completed',
-    icon: CheckCircle2,
-  },
-  {
-    label: 'Total spent',
-    value: '₦24,500',
-    detail: 'Across all errands',
-    icon: Wallet,
-  },
-]
-
-const recentErrands = [
-  {
-    id: 'ER-001',
-    title: 'Laundry pickup',
-    location: 'NDDC Hostel',
-    date: 'Today',
-    price: '₦2,000',
-    status: 'In progress',
-  },
-  {
-    id: 'ER-002',
-    title: 'Grocery shopping',
-    location: 'Eziobodo',
-    date: 'Yesterday',
-    price: '₦3,500',
-    status: 'Finding tasker',
-  },
-  {
-    id: 'ER-003',
-    title: 'Food delivery',
-    location: 'Hostel C',
-    date: 'Nov 20',
-    price: '₦1,500',
-    status: 'Completed',
-  },
-]
+import { formatNaira, getErrands } from '../../lib/erranders-demo'
 
 const quickActions = [
   {
@@ -88,6 +41,17 @@ export default function CustomerDashboard() {
   const { user } = useAuth()
 
   const firstName = user?.name.split(' ')[0] || 'there'
+  const customerErrands = getErrands().filter((item) => item.customerId === user?.id)
+  const activeCount = customerErrands.filter((item) => ['Assigned', 'In progress', 'Awaiting confirmation'].includes(item.status)).length
+  const completedCount = customerErrands.filter((item) => item.status === 'Completed').length
+  const totalSpent = customerErrands.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0)
+  const stats = [
+    { label: 'Active errands', value: String(activeCount).padStart(2, '0'), detail: 'Currently assigned or in progress', icon: Clock3 },
+    { label: 'Completed errands', value: String(completedCount).padStart(2, '0'), detail: 'Customer-confirmed deliveries', icon: CheckCircle2 },
+    { label: 'Total spent', value: formatNaira(totalSpent), detail: 'Confirmed task fees only', icon: Wallet },
+  ]
+  const recentErrands = customerErrands.slice(0, 3).map((item) => ({ id: item.id, title: item.title, location: item.destination, date: new Date(item.createdAt).toLocaleDateString('en-NG'), price: formatNaira(item.agreedPrice ?? item.price), status: item.status === 'Completed' ? 'Completed' : item.status === 'Pending review' || item.status === 'Open' ? 'Finding tasker' : 'In progress' }))
+
 
   return (
     <DashboardLayout
