@@ -1,4 +1,5 @@
-import { Bell } from 'lucide-react'
+import { Bell, Moon, Sun } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 
 interface DashboardHeaderProps {
@@ -12,6 +13,11 @@ export default function DashboardHeader({
 }: DashboardHeaderProps) {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
+  const [isDark, setIsDark] = useState(() => localStorage.getItem('erranders-theme') === 'dark')
+  useEffect(() => {
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
+    localStorage.setItem('erranders-theme', isDark ? 'dark' : 'light')
+  }, [isDark])
 
   const theme = isAdmin
     ? {
@@ -56,6 +62,10 @@ export default function DashboardHeader({
 
         {/* Header actions */}
         <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+
+          <button type="button" onClick={() => setIsDark((current) => !current)} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Switch to light mode' : 'Switch to dark mode'} className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${isAdmin ? 'border-[#DCE5F2] text-[#315E9B] hover:bg-[#EDF3FB]' : 'border-[#DFE2D9] text-[#31545A] hover:bg-[#E8EBE2]'}`}>
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
 
           {/* Notifications */}
           <button
