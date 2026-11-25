@@ -30,6 +30,7 @@ interface Business {
   submitted: string
   status: Status
   featured?: boolean
+  promotionRequested?: boolean
 }
 
 const initialBusinesses: Business[] = [
@@ -93,7 +94,7 @@ function getInitialBusinesses(): Business[] {
     const submitted = readList<Business>(STORAGE.businessApplications)
     const unique = new Map([...legacy, ...submitted].map((item) => [item.id, item]))
     const demo = initialBusinesses.filter((item) => !Array.from(unique.values()).some((savedItem) => savedItem.id === item.id))
-    return [...demo, ...Array.from(unique.values())].map((item) => ({ ...item, featured: item.userId ? getBusinesses().find((record) => record.ownerId === item.userId)?.featured || false : false }))
+    return [...demo, ...Array.from(unique.values())].map((item) => ({ ...item, featured: item.userId ? getBusinesses().find((record) => record.ownerId === item.userId)?.featured || false : false, promotionRequested: item.userId ? getBusinesses().find((record) => record.ownerId === item.userId)?.promotionRequested || false : false }))
   } catch {
     return initialBusinesses
   }
@@ -119,7 +120,8 @@ export default function BusinessVerification() {
     if (!current) return
     const nextFeatured = !current.featured
     saveBusinesses(records.map((item) => item.ownerId === business.userId ? { ...item, featured: nextFeatured, promotionRequested: false } : item))
-    setSelectedBusiness({ ...business, featured: nextFeatured })
+    setBusinesses((items) => items.map((item) => item.id === business.id ? { ...item, featured: nextFeatured, promotionRequested: false } : item))
+    setSelectedBusiness({ ...business, featured: nextFeatured, promotionRequested: false })
   }
 
   const updateStatus = (id: number, status: Status) => {
@@ -298,6 +300,7 @@ export default function BusinessVerification() {
                           </span>
                         )}
                         {business.featured && <span className="rounded-full bg-[#EAF0F8] px-2.5 py-1 text-[11px] font-semibold text-[#315C91]">Featured promotion</span>}
+                        {business.promotionRequested && !business.featured && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">Promotion requested</span>}
                       </div>
                     </div>
                   </div>
