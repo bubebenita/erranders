@@ -71,6 +71,7 @@ export interface TaskerOffer {
   taskerId: string
   taskerName: string
   proposedPrice: number
+  customerCounterPrice?: number
   message: string
   status: 'Pending' | 'Accepted' | 'Declined' | 'Countered'
   createdAt: string
