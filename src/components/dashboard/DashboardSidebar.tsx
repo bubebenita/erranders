@@ -29,6 +29,7 @@ const navigation = {
   ],
   tasker: [
     { label: 'Overview', path: '/tasker/dashboard', icon: LayoutDashboard },
+    { label: 'Verification', path: '/tasker/verification', icon: ShieldCheck },
     { label: 'Opportunities', path: '/tasker/opportunities', icon: Search },
     { label: 'My jobs', path: '/tasker/jobs', icon: ClipboardList },
     { label: 'Messages', path: '/tasker/messages', icon: MessageSquare },
