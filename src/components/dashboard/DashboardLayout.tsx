@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import DashboardSidebar from './DashboardSidebar'
 import DashboardHeader from './DashboardHeader'
+import { useAuth } from '../../context/AuthContext'
 
 interface DashboardLayoutProps {
   children: ReactNode
@@ -13,8 +14,17 @@ export default function DashboardLayout({
   title,
   description,
 }: DashboardLayoutProps) {
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
+
   return (
-    <div className="min-h-screen bg-[#F5F5F0] text-[#252925] md:flex">
+    <div
+      className={`min-h-screen md:flex ${
+        isAdmin
+          ? 'bg-[#F4F7FC] text-[#182D4C]'
+          : 'bg-[#F5F5F0] text-[#252925]'
+      }`}
+    >
       <DashboardSidebar />
 
       <div className="min-w-0 flex-1">
