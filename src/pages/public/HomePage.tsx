@@ -128,17 +128,24 @@ const businessCategories = [
 
 export default function HomePage() {
   const [activeBusiness, setActiveBusiness] = useState(0);
+  const [featuredEnabled] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('erranders-admin-settings') || '{}').featuredCarousel !== false; } catch { return true; }
+  });
+  const [carouselSeconds] = useState(() => {
+    try { return Number(JSON.parse(localStorage.getItem('erranders-admin-settings') || '{}').carouselInterval) || 5; } catch { return 5; }
+  });
   const featuredBusinesses = useMemo(() => {
     const approved = getBusinesses().filter((business) => business.reviewStatus === 'Approved' && business.featured);
     return approved.length ? approved.map((business) => ({ id: business.id, name: business.name, category: business.category, description: business.description, location: business.onlineOnly ? 'Online' : business.primaryLocation, initials: business.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2) })) : defaultFeaturedBusinesses;
   }, []);
 
   useEffect(() => {
+    if (!featuredEnabled || featuredBusinesses.length < 2) return;
     const interval = window.setInterval(() => {
       setActiveBusiness((current) => (current + 1) % featuredBusinesses.length);
-    }, 5000);
+    }, carouselSeconds * 1000);
     return () => window.clearInterval(interval);
-  }, [featuredBusinesses.length]);
+  }, [featuredBusinesses.length, featuredEnabled, carouselSeconds]);
   const [search, setSearch] = useState("");
   const [selectedZone, setSelectedZone] = useState("All FUTO areas");
   const [selectedCategory, setSelectedCategory] = useState("All services");
@@ -539,60 +546,61 @@ export default function HomePage() {
       </a>
     </div>
 
-    {/* Featured business carousel */}
-    <div className="mt-12 overflow-hidden rounded-2xl bg-[#31545A] p-7 text-white sm:p-10">
-      <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
-
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-[#D5E2B8]">
-            <Sparkles size={14} />
-            Featured business
-          </span>
-
-          <h3 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {featuredBusinesses[activeBusiness].name}
-          </h3>
-
-          <p className="mt-3 text-sm text-white/75">
-            {featuredBusinesses[activeBusiness].description}
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-4 text-xs text-white/65">
-            <span>{featuredBusinesses[activeBusiness].category}</span>
-            <span>
-              <MapPin size={13} className="mr-1 inline" />
-              {featuredBusinesses[activeBusiness].location}
-            </span>
+    {featuredEnabled && (
+          <div className="mt-12 overflow-hidden rounded-2xl bg-[#31545A] p-7 text-white sm:p-10">
+            <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+      
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-[#D5E2B8]">
+                  <Sparkles size={14} />
+                  Featured business
+                </span>
+      
+                <h3 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
+                  {featuredBusinesses[activeBusiness].name}
+                </h3>
+      
+                <p className="mt-3 text-sm text-white/75">
+                  {featuredBusinesses[activeBusiness].description}
+                </p>
+      
+                <div className="mt-5 flex flex-wrap gap-4 text-xs text-white/65">
+                  <span>{featuredBusinesses[activeBusiness].category}</span>
+                  <span>
+                    <MapPin size={13} className="mr-1 inline" />
+                    {featuredBusinesses[activeBusiness].location}
+                  </span>
+                </div>
+      
+                <a
+                  href={"/business/" + featuredBusinesses[activeBusiness].id}
+                  className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#C8D7A5]"
+                >
+                  Discover business
+                  <ArrowRight size={16} />
+                </a>
+              </div>
+      
+              <div className="flex gap-2 md:flex-col">
+                {featuredBusinesses.map((business, index) => (
+                  <button
+                    key={business.name}
+                    type="button"
+                    onClick={() => setActiveBusiness(index)}
+                    aria-label={`Show ${business.name}`}
+                    aria-pressed={activeBusiness === index}
+                    className={`h-2 rounded-full transition-all md:h-10 md:w-2 ${
+                      activeBusiness === index
+                        ? "w-10 bg-[#B6C98A]"
+                        : "w-2 bg-white/30"
+                    }`}
+                  />
+                ))}
+              </div>
+      
+            </div>
           </div>
-
-          <a
-            href={"/business/" + featuredBusinesses[activeBusiness].id}
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#C8D7A5]"
-          >
-            Discover business
-            <ArrowRight size={16} />
-          </a>
-        </div>
-
-        <div className="flex gap-2 md:flex-col">
-          {featuredBusinesses.map((business, index) => (
-            <button
-              key={business.name}
-              type="button"
-              onClick={() => setActiveBusiness(index)}
-              aria-label={`Show ${business.name}`}
-              aria-pressed={activeBusiness === index}
-              className={`h-2 rounded-full transition-all md:h-10 md:w-2 ${
-                activeBusiness === index
-                  ? "w-10 bg-[#B6C98A]"
-                  : "w-2 bg-white/30"
-              }`}
-            />
-          ))}
-        </div>
-
-      </div>
-    </div>
+    )}
 
     {/* Business categories */}
     <div className="mt-14">
