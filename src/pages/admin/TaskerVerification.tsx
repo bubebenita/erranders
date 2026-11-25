@@ -144,7 +144,7 @@ export default function TaskerVerification() {
       const target = selected || (saved ? JSON.parse(saved) as TaskerApplication : null)
       if (target?.userId) {
         const trust = getTaskerTrust(target.userId)
-        saveTaskerTrust({ ...trust, studentStatus: status })
+        saveTaskerTrust({ ...trust, studentStatus: status, ...(status === 'Rejected' ? { isVerifiedTasker: false, premiumPricingEnabled: false, premiumTaskFee: undefined } : {}) })
       }
     } catch {
       // Keep the current admin session usable if demo storage is unavailable.
