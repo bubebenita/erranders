@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { FUTO_AREAS, getTaskerTrust, saveTaskerTrust, type TaskerTrustRecord } from '../../lib/erranders-demo'
+import { FUTO_AREAS, getTaskerTrust, saveTaskerTrust } from '../../lib/erranders-demo'
 
 type DemoProduct = {
   id: string
