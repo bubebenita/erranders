@@ -4,7 +4,7 @@ export const FUTO_AREAS = [
   'Inside School', 'Campus Gate', 'FUTO',
 ] as const
 
-export const BUSINESS_AREAS = [...FUTO_AREAS, 'Ejigbo', 'Owerri Municipal'] as const
+export const BUSINESS_AREAS = [...FUTO_AREAS] as const
 
 export type FutoArea = typeof FUTO_AREAS[number]
 export type ReviewStatus = 'Pending' | 'Approved' | 'Rejected'
