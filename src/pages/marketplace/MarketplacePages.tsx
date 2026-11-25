@@ -225,7 +225,9 @@ export function TaskerJobsPage() {
     const amount = offer.customerCounterPrice
     if (!errand || !amount || !user) return
     const commissionDue = calculateCommission(amount)
-    saveErrands(getErrands().map((item) => item.id === errand.id ? { ...item, status: 'Assigned' as const, agreedPrice: amount, assignedTaskerId: user.id, assignedTaskerName: user.name, commissionDue, paymentStatus: commissionDue ? 'Pending' as const : 'Not due' as const, paymentDeadline: commissionDue ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : undefined } : item))
+    const nextErrands = getErrands().map((item) => item.id === errand.id ? { ...item, status: 'Assigned' as const, agreedPrice: amount, assignedTaskerId: user.id, assignedTaskerName: user.name, commissionDue, paymentStatus: commissionDue ? 'Pending' as const : 'Not due' as const, paymentDeadline: commissionDue ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : undefined } : item)
+    saveErrands(nextErrands)
+    setErrands(allErrands())
     const all = readList<TaskerOffer>(OFFER_KEY).map((item) => item.errandId === offer.errandId ? { ...item, status: item.id === offer.id ? 'Accepted' as const : 'Declined' as const } : item)
     writeList(OFFER_KEY, all)
     setOffers(all.filter((item) => item.taskerId === user.id))
