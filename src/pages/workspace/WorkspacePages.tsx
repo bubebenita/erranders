@@ -2,7 +2,6 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BadgeCheck,
-  Check,
   MessageCircle,
   Package,
   Plus,
@@ -17,32 +16,7 @@ import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
 import { BUSINESS_AREAS, FUTO_AREAS, STORAGE, getBusinesses, getErrands, getTaskerTrust, readList, saveBusinesses, saveTaskerTrust, writeList, type BusinessRecord, type BusinessListing } from '../../lib/erranders-demo'
 
-type DemoProduct = {
-  id: string
-  name: string
-  description: string
-  price: number
-  category: string
-}
-
-const productKey = 'erranders-demo-business-products'
-const storefrontKey = 'erranders-demo-storefront'
 const orderKey = 'erranders-demo-business-orders-v2'
-
-const defaultProducts: DemoProduct[] = [
-  { id: 'P-001', name: 'Everyday essentials bundle', description: 'A practical bundle of frequently used items.', price: 4500, category: 'Essentials' },
-  { id: 'P-002', name: 'Campus lunch pack', description: 'A filling lunch option for busy days.', price: 2800, category: 'Food' },
-  { id: 'P-003', name: 'Personal care kit', description: 'A simple personal care starter kit.', price: 5200, category: 'Personal care' },
-]
-
-function readProducts(): DemoProduct[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(productKey) || 'null')
-    return Array.isArray(parsed) ? parsed as DemoProduct[] : defaultProducts
-  } catch {
-    return defaultProducts
-  }
-}
 
 function DemoNotice({ children }: { children: string }) {
   return <div className="rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-xs leading-5 text-[#737B73]"><span className="font-semibold text-[#31545A]">Demo mode.</span> {children}</div>
