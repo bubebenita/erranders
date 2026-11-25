@@ -82,7 +82,6 @@ const initialApplications: TaskerApplication[] = [
 ]
 
 const taskerApplicationKey = 'erranders-demo-tasker-application'
-const taskerVerificationStatusKey = 'erranders-demo-tasker-verification-status'
 
 function getInitialApplications(): TaskerApplication[] {
   try {
