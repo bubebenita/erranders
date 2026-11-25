@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
+import { FUTO_AREAS, getTaskerTrust, saveTaskerTrust, type TaskerTrustRecord } from '../../lib/erranders-demo'
 
 type DemoProduct = {
   id: string
@@ -252,6 +253,7 @@ type TaskerApplicationStatus = 'Pending' | 'Approved' | 'Rejected'
 
 type StudentTaskerApplication = {
   id: number
+  userId: string
   name: string
   email: string
   department: string
@@ -284,7 +286,7 @@ export function TaskerVerificationApplicationPage() {
   const [areas, setAreas] = useState<string[]>([])
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
-  const availableAreas = ['Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Inside School']
+  const availableAreas = [...FUTO_AREAS]
 
   const toggleArea = (area: string) => {
     setAreas((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
@@ -298,6 +300,7 @@ export function TaskerVerificationApplicationPage() {
     }
     const application: StudentTaskerApplication = {
       id: Date.now(),
+      userId: user?.id || 'demo-tasker',
       name: user?.name || 'Demo Tasker',
       email: user?.email || 'tasker@erranders.demo',
       department: department.trim(),
@@ -310,6 +313,8 @@ export function TaskerVerificationApplicationPage() {
     }
     localStorage.setItem(taskerApplicationKey, JSON.stringify(application))
     localStorage.setItem(taskerVerificationStatusKey, 'Pending')
+    const trust = getTaskerTrust(application.userId)
+    saveTaskerTrust({ ...trust, studentStatus: 'Pending', serviceAreas: areas })
     setExisting(application)
     setSubmitted(true)
     setError('')
@@ -325,7 +330,7 @@ export function TaskerVerificationApplicationPage() {
               <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><ShieldCheck size={24} /></div>
               <div className="min-w-0 flex-1">
                 <h2 className="font-semibold">Your application has been submitted</h2>
-                <p className="mt-1 text-sm leading-6 text-[#737B73]">Your details are ready for administrator review. You cannot accept errands until your tasker status is approved.</p>
+                <p className="mt-1 text-sm leading-6 text-[#737B73]">Your student identity details are awaiting administrator review. Approval allows you to apply for errands; the separate Verified Tasker badge is awarded manually based on proven service quality.</p>
                 <span className={'mt-4 inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + (existing.status === 'Approved' ? 'bg-green-50 text-green-700' : existing.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')}>{existing.status}</span>
               </div>
             </div>
@@ -342,7 +347,7 @@ export function TaskerVerificationApplicationPage() {
           </section>
         ) : (
           <form onSubmit={submit} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8">
-            <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">Student verification</p><h2 className="mt-2 text-xl font-semibold">Apply to become a verified tasker</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Provide accurate student information. Your application will be reviewed before you can accept errands.</p></div>
+            <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">Student verification</p><h2 className="mt-2 text-xl font-semibold">Apply to become a tasker</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Provide accurate student information. Your application will be reviewed before you can accept errands.</p></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Full name</span><input readOnly value={user?.name || ''} className="w-full rounded-xl border border-[#DFE2D9] bg-[#F5F5F0] px-4 py-3 text-sm text-[#737B73]" /></label>
               <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Institution</span><input readOnly value="Federal University of Technology, Owerri" className="w-full rounded-xl border border-[#DFE2D9] bg-[#F5F5F0] px-4 py-3 text-sm text-[#737B73]" /></label>
@@ -351,7 +356,7 @@ export function TaskerVerificationApplicationPage() {
               <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Student registration number</span><input required value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder="e.g. FUTO/2023/12345" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /><span className="mt-1 block text-xs text-[#858C83]">Use the registration number shown on your student records.</span></label>
             </div>
             <fieldset className="mt-6"><legend className="text-sm font-semibold">Areas you can serve</legend><p className="mt-1 text-xs text-[#858C83]">Select every area where you can reliably accept errands.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{availableAreas.map((area) => <label key={area} className="flex items-center gap-3 rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm"><input type="checkbox" checked={areas.includes(area)} onChange={() => toggleArea(area)} className="h-4 w-4 accent-[#31545A]" />{area}</label>)}</div></fieldset>
-            <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">What happens next?</h3><ol className="mt-2 space-y-2 text-xs leading-5 text-[#65705F]"><li>1. Your student details are checked for completeness.</li><li>2. An administrator reviews your application and supporting student information.</li><li>3. Once approved, your profile receives a Verified Tasker status and you can apply for errands.</li></ol></div>
+            <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">What happens next?</h3><ol className="mt-2 space-y-2 text-xs leading-5 text-[#65705F]"><li>1. Your student details are checked for completeness.</li><li>2. An administrator reviews your application and supporting student information.</li><li>3. Once approved, you can apply for errands. The special Verified Tasker badge is awarded separately by Erranders after reviewing your service quality.</li></ol></div>
             {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
             <button type="submit" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white">Submit application <ArrowRight size={16} /></button>
             {submitted && <p role="status" className="mt-3 text-sm font-semibold text-[#52664C]">Application submitted.</p>}
@@ -366,6 +371,7 @@ export function TaskerVerificationApplicationPage() {
 type BusinessApplicationStatus = 'Pending' | 'Approved' | 'Rejected'
 type BusinessVerificationApplication = {
   id: number
+  userId: string
   name: string
   owner: string
   email: string
@@ -399,7 +405,7 @@ export function BusinessVerificationApplicationPage() {
   const [coverage, setCoverage] = useState<string[]>([])
   const [error, setError] = useState('')
 
-  const areas = ['Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Inside School', 'Owerri']
+  const areas = [...FUTO_AREAS, 'Owerri Municipal', 'Online only']
   const toggleArea = (area: string) => setCoverage((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -410,6 +416,7 @@ export function BusinessVerificationApplicationPage() {
     }
     const application: BusinessVerificationApplication = {
       id: Date.now(),
+      userId: user?.id || 'demo-business',
       name: businessName.trim(),
       owner: user?.name || 'Demo Business Owner',
       email: user?.email || 'business@erranders.demo',
