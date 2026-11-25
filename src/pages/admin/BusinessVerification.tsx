@@ -111,6 +111,16 @@ export default function BusinessVerification() {
   const [selectedBusiness, setSelectedBusiness] =
     useState<Business | null>(null)
 
+  const toggleFeatured = (business: Business) => {
+    if (!business.userId || business.status !== 'Approved') return
+    const records = getBusinesses()
+    const current = records.find((item) => item.ownerId === business.userId)
+    if (!current) return
+    const nextFeatured = !current.featured
+    saveBusinesses(records.map((item) => item.ownerId === business.userId ? { ...item, featured: nextFeatured, promotionRequested: false } : item))
+    setSelectedBusiness({ ...business, featured: nextFeatured })
+  }
+
   const updateStatus = (id: number, status: Status) => {
     setBusinesses((current) =>
       current.map((business) =>
@@ -397,6 +407,16 @@ export default function BusinessVerification() {
               ) : (
                 <div className="mt-7 rounded-lg bg-[#F4F7FC] p-4 text-sm text-gray-600">
                   This business has already been {selectedBusiness.status.toLowerCase()}.
+                </div>
+              )}
+
+              {selectedBusiness.status === 'Approved' && selectedBusiness.userId && (
+                <div className="mt-4 rounded-xl border border-[#DCE5F2] p-4">
+                  <p className="font-semibold text-[#102A56]">Featured promotion</p>
+                  <p className="mt-1 text-xs leading-5 text-gray-500">Featured businesses can appear in the rotating homepage promotion carousel. Approval is controlled by you.</p>
+                  <button type="button" onClick={() => toggleFeatured(selectedBusiness)} className="mt-3 w-full rounded-lg bg-[#102A56] px-4 py-3 text-sm font-semibold text-white">
+                    {selectedBusiness.featured ? 'Remove from featured carousel' : 'Approve featured placement'}
+                  </button>
                 </div>
               )}
             </div>
