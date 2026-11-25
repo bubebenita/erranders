@@ -275,3 +275,111 @@ button:disabled {
 html[data-theme="dark"] select:not([multiple]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23AAB8B0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
+
+
+/* =========================================
+   8. REFINED DARK THEMES: HOMEPAGE + ADMIN
+   Login screens retain their existing styling.
+========================================= */
+
+html[data-theme="dark"] [data-theme-scope="home"] {
+  color: #EDF2EC;
+  background-color: #101A18;
+  color-scheme: dark;
+}
+html[data-theme="dark"] [data-theme-scope="home"] header,
+html[data-theme="dark"] [data-theme-scope="home"] footer {
+  background-color: #131F1C !important;
+  border-color: #2B3C35 !important;
+}
+html[data-theme="dark"] [data-theme-scope="home"] [class*="bg-white"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="bg-[#F5F5F0]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="bg-[#FAFAF7]"] {
+  background-color: #1A2924 !important;
+}
+html[data-theme="dark"] [data-theme-scope="home"] [class*="bg-[#ECEFE7]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="bg-[#E8EBE2]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="bg-[#F1F3EC]"] {
+  background-color: #22342D !important;
+}
+html[data-theme="dark"] [data-theme-scope="home"] [class*="border-[#DFE2D9]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="border-[#DDE1D8]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="border-[#C9CEC4]"] {
+  border-color: #34483F !important;
+}
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#252925]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#31545A]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#525C54]"] {
+  color: #E8F0E9 !important;
+}
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#69716A]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#737B73]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#788078]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#858C83]"],
+html[data-theme="dark"] [data-theme-scope="home"] [class*="text-[#626A63]"] {
+  color: #AAB9B0 !important;
+}
+html[data-theme="dark"] [data-theme-scope="home"] input,
+html[data-theme="dark"] [data-theme-scope="home"] select {
+  color: #EDF2EC;
+  background-color: #14221D;
+  border-color: #3A5045;
+}
+html[data-theme="dark"] [data-theme-scope="home"] input::placeholder {
+  color: #87998E;
+}
+html[data-theme="dark"] [data-theme-scope="home"] option {
+  color: #EDF2EC;
+  background: #14221D;
+}
+
+html[data-theme="dark"] [data-theme-scope="admin"] {
+  color: #E7EEF8;
+  background-color: #0D1728 !important;
+  color-scheme: dark;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] header {
+  background-color: #111F33 !important;
+  border-color: #263B57 !important;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="bg-white"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="bg-[#F4F7FC]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="bg-[#FAFAFD]"] {
+  background-color: #14243A !important;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="bg-[#EDF3FB]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="bg-[#EAF0F8]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="bg-[#E5EDF8]"] {
+  background-color: #1C3150 !important;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="border-[#DCE5F2]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="border-[#EDF1F6]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="border-[#E5EDF8]"] {
+  border-color: #2A4261 !important;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="text-[#102A56]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="text-[#182D4C]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="text-[#315E9B]"] {
+  color: #DCE8F8 !important;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="text-[#64748B]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="text-[#718096]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="text-[#858C83]"],
+html[data-theme="dark"] [data-theme-scope="admin"] [class*="text-[#737B73]"] {
+  color: #A9BBD1 !important;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] input,
+html[data-theme="dark"] [data-theme-scope="admin"] select,
+html[data-theme="dark"] [data-theme-scope="admin"] textarea {
+  color: #E7EEF8;
+  background-color: #101E31;
+  border-color: #344D6D;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] input::placeholder,
+html[data-theme="dark"] [data-theme-scope="admin"] textarea::placeholder {
+  color: #8FA4BF;
+}
+html[data-theme="dark"] [data-theme-scope="admin"] option {
+  color: #E7EEF8;
+  background: #101E31;
+}
