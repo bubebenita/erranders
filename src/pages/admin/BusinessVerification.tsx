@@ -29,6 +29,7 @@ interface Business {
   coverage: string[]
   submitted: string
   status: Status
+  featured?: boolean
 }
 
 const initialBusinesses: Business[] = [
@@ -92,7 +93,7 @@ function getInitialBusinesses(): Business[] {
     const submitted = readList<Business>(STORAGE.businessApplications)
     const unique = new Map([...legacy, ...submitted].map((item) => [item.id, item]))
     const demo = initialBusinesses.filter((item) => !Array.from(unique.values()).some((savedItem) => savedItem.id === item.id))
-    return [...demo, ...Array.from(unique.values())]
+    return [...demo, ...Array.from(unique.values())].map((item) => ({ ...item, featured: item.userId ? getBusinesses().find((record) => record.ownerId === item.userId)?.featured || false : false }))
   } catch {
     return initialBusinesses
   }
