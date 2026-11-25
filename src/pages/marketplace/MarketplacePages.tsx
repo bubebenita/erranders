@@ -151,8 +151,10 @@ export function CustomerErrandsPage() {
     if (errand.assignedTaskerId) {
       const trust = getTaskerTrust(errand.assignedTaskerId)
       const completed = nextErrands.filter((item) => item.assignedTaskerId === errand.assignedTaskerId && item.status === 'Completed')
-      const averageRating = completed.reduce((sum, item) => sum + (item.customerRating || 0), 0) / Math.max(1, completed.filter((item) => item.customerRating).length)
-      saveTaskerTrust({ ...trust, completedJobs: completed.length, averageRating: Number.isFinite(averageRating) ? Number(averageRating.toFixed(2)) : undefined })
+      const completedBookings = readList<TaskerServiceBooking>(STORAGE.serviceBookings).filter((item) => item.taskerId === errand.assignedTaskerId && item.status === 'Completed')
+      const ratings = [...completed.map((item) => item.customerRating || 0), ...completedBookings.map((item) => item.customerRating || 0)].filter(Boolean)
+      const averageRating = ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : undefined
+      saveTaskerTrust({ ...trust, completedJobs: completed.length + completedBookings.length, averageRating: averageRating ? Number(averageRating.toFixed(2)) : undefined })
     }
     setErrands(nextErrands.filter((item) => item.customerId === (user?.id || 'demo-customer')))
   }
