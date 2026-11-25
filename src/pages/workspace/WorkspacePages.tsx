@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { FUTO_AREAS, STORAGE, getBusinesses, getTaskerTrust, readList, saveBusinesses, saveTaskerTrust, type BusinessRecord, type BusinessListing } from '../../lib/erranders-demo'
+import { FUTO_AREAS, STORAGE, getBusinesses, getTaskerTrust, readList, saveBusinesses, saveTaskerTrust, writeList, type BusinessRecord, type BusinessListing } from '../../lib/erranders-demo'
 
 type DemoProduct = {
   id: string
@@ -230,18 +230,13 @@ type StudentTaskerApplication = {
 const taskerApplicationKey = 'erranders-demo-tasker-application'
 const taskerVerificationStatusKey = 'erranders-demo-tasker-verification-status'
 
-function readTaskerApplication(): StudentTaskerApplication | null {
-  try {
-    const value = localStorage.getItem(taskerApplicationKey)
-    return value ? JSON.parse(value) as StudentTaskerApplication : null
-  } catch {
-    return null
-  }
+function readTaskerApplication(userId: string): StudentTaskerApplication | null {
+  return readList<StudentTaskerApplication>(STORAGE.taskerApplications).find((item) => item.userId === userId) || null
 }
 
 export function TaskerVerificationApplicationPage() {
   const { user } = useAuth()
-  const [existing, setExisting] = useState<StudentTaskerApplication | null>(readTaskerApplication)
+  const [existing, setExisting] = useState<StudentTaskerApplication | null>(() => readTaskerApplication(user?.id || 'demo-tasker'))
   const [department, setDepartment] = useState('')
   const [level, setLevel] = useState('200 Level')
   const [studentId, setStudentId] = useState('')
@@ -273,6 +268,8 @@ export function TaskerVerificationApplicationPage() {
       submitted: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
       status: 'Pending',
     }
+    const applications = readList<StudentTaskerApplication>(STORAGE.taskerApplications)
+    writeList(STORAGE.taskerApplications, [...applications.filter((item) => item.userId !== application.userId), application])
     localStorage.setItem(taskerApplicationKey, JSON.stringify(application))
     localStorage.setItem(taskerVerificationStatusKey, 'Pending')
     const trust = getTaskerTrust(application.userId)
@@ -348,18 +345,13 @@ type BusinessVerificationApplication = {
 const businessApplicationKey = 'erranders-demo-business-application'
 const businessVerificationStatusKey = 'erranders-demo-business-verification-status'
 
-function readBusinessApplication(): BusinessVerificationApplication | null {
-  try {
-    const value = localStorage.getItem(businessApplicationKey)
-    return value ? JSON.parse(value) as BusinessVerificationApplication : null
-  } catch {
-    return null
-  }
+function readBusinessApplication(userId: string): BusinessVerificationApplication | null {
+  return readList<BusinessVerificationApplication>(STORAGE.businessApplications).find((item) => item.userId === userId) || null
 }
 
 export function BusinessVerificationApplicationPage() {
   const { user } = useAuth()
-  const [existing, setExisting] = useState<BusinessVerificationApplication | null>(readBusinessApplication)
+  const [existing, setExisting] = useState<BusinessVerificationApplication | null>(() => readBusinessApplication(user?.id || 'demo-business'))
   const [businessName, setBusinessName] = useState('')
   const [type, setType] = useState<BusinessVerificationApplication['type']>('Product Vendor')
   const [description, setDescription] = useState('')
@@ -389,6 +381,8 @@ export function BusinessVerificationApplicationPage() {
       submitted: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
       status: 'Pending',
     }
+    const applications = readList<BusinessVerificationApplication>(STORAGE.businessApplications)
+    writeList(STORAGE.businessApplications, [...applications.filter((item) => item.userId !== application.userId), application])
     localStorage.setItem(businessApplicationKey, JSON.stringify(application))
     localStorage.setItem(businessVerificationStatusKey, 'Pending')
     const currentBusinesses = getBusinesses()
