@@ -11,7 +11,9 @@ import {
   Store,
   X,
 } from "lucide-react";
-import { getBusinesses } from "../../lib/erranders-demo";\n\nconst zones = [
+import { getBusinesses } from "../../lib/erranders-demo";
+
+const zones = [
   "All FUTO areas",
   "Umuchima",
   "Eziobodo",
