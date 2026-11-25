@@ -176,11 +176,12 @@ export function MessagesPage() {
 }
 
 export function TaskerEarningsPage() {
-  return (
-    <DashboardLayout title="Earnings" description="Review your tasker earnings and payout information.">
-      <div className="space-y-5"><DemoNotice>All amounts below are illustrative. Payouts, wallet balances and payment history are not connected to a live account.</DemoNotice><section className="rounded-2xl bg-[#31545A] p-7 text-white sm:p-9"><div className="flex items-center gap-3 text-white/70"><Wallet size={19} /><span className="text-sm">Demo earnings balance</span></div><p className="mt-4 text-4xl font-semibold">₦38,500</p><p className="mt-2 text-xs text-white/65">Sample lifetime earnings · Not withdrawable</p></section><div className="grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">Completed jobs</p><p className="mt-3 text-2xl font-semibold">12</p></div><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">Pending payout</p><p className="mt-3 text-2xl font-semibold">₦4,500</p></div></div><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex items-center gap-2"><BadgeCheck className="text-[#78916A]" size={19} /><h2 className="font-semibold">Payout eligibility</h2></div><p className="mt-2 text-sm leading-6 text-[#737B73]">Real payouts will require verified tasker status, completed jobs and the payment system to be connected.</p></div></div>
-    </DashboardLayout>
-  )
+  const { user } = useAuth()
+  const jobs = getErrands().filter((item) => item.assignedTaskerId === user?.id)
+  const completed = jobs.filter((item) => item.status === 'Completed')
+  const total = completed.reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0)
+  const pending = jobs.filter((item) => item.status !== 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0)
+  return <DashboardLayout title="Earnings" description="Review your tasker earnings and payout information."><div className="space-y-5"><DemoNotice>These figures are based on customer-confirmed demo jobs. Wallet payouts and payment settlement are not connected.</DemoNotice><section className="rounded-2xl bg-[#31545A] p-7 text-white sm:p-9"><div className="flex items-center gap-3 text-white/70"><Wallet size={19} /><span className="text-sm">Completed task earnings</span></div><p className="mt-4 text-4xl font-semibold">{formatNaira(total)}</p><p className="mt-2 text-xs text-white/65">Taskers receive the full agreed task price. Erranders commission is paid separately by customers.</p></section><div className="grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">Customer-confirmed jobs</p><p className="mt-3 text-2xl font-semibold">{completed.length}</p></div><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><p className="text-sm text-[#737B73]">Value of active jobs</p><p className="mt-3 text-2xl font-semibold">{formatNaira(pending)}</p></div></div><div className="rounded-2xl border border-[#DFE2D9] bg-white p-5"><div className="flex items-center gap-2"><BadgeCheck className="text-[#78916A]" size={19} /><h2 className="font-semibold">Payout eligibility</h2></div><p className="mt-2 text-sm leading-6 text-[#737B73]">Completed tasks are counted after customer confirmation. Real payouts will be enabled when the payment backend is connected.</p></div></div></DashboardLayout>
 }
 
 
