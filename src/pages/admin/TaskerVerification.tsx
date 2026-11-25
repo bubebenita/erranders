@@ -78,6 +78,21 @@ const initialApplications: TaskerApplication[] = [
   },
 ]
 
+const taskerApplicationKey = 'erranders-demo-tasker-application'
+const taskerVerificationStatusKey = 'erranders-demo-tasker-verification-status'
+
+function getInitialApplications(): TaskerApplication[] {
+  try {
+    const saved = localStorage.getItem(taskerApplicationKey)
+    if (!saved) return initialApplications
+    const application = JSON.parse(saved) as TaskerApplication
+    if (!application || typeof application.id !== 'number') return initialApplications
+    return [...initialApplications.filter((item) => item.id !== application.id), application]
+  } catch {
+    return initialApplications
+  }
+}
+
 const statusStyles: Record<ApplicationStatus, string> = {
   Pending: 'bg-amber-50 text-amber-700',
   Approved: 'bg-green-50 text-green-700',
@@ -85,7 +100,7 @@ const statusStyles: Record<ApplicationStatus, string> = {
 }
 
 export default function TaskerVerification() {
-  const [applications, setApplications] = useState(initialApplications)
+  const [applications, setApplications] = useState(getInitialApplications)
   const [activeFilter, setActiveFilter] = useState('All')
   const [search, setSearch] = useState('')
   const [selectedApplication, setSelectedApplication] =
@@ -95,13 +110,31 @@ export default function TaskerVerification() {
     id: number,
     status: ApplicationStatus,
   ) => {
-    setApplications((current) =>
-      current.map((application) =>
+    setApplications((current) => {
+      const updated = current.map((application) =>
         application.id === id
           ? { ...application, status }
           : application,
-      ),
-    )
+      )
+
+      try {
+        const saved = localStorage.getItem(taskerApplicationKey)
+        if (saved) {
+          const submittedApplication = JSON.parse(saved) as TaskerApplication
+          if (submittedApplication.id === id) {
+            localStorage.setItem(
+              taskerApplicationKey,
+              JSON.stringify({ ...submittedApplication, status }),
+            )
+            localStorage.setItem(taskerVerificationStatusKey, status)
+          }
+        }
+      } catch {
+        // Keep the current admin session usable if demo storage is unavailable.
+      }
+
+      return updated
+    })
 
     setSelectedApplication(null)
   }
