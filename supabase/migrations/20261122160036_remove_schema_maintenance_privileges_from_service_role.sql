@@ -1,0 +1,5 @@
+
+    REVOKE TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
+    ON ALL TABLES IN SCHEMA public
+    FROM service_role;
+  ;

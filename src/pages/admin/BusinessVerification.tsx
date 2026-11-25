@@ -1,0 +1,406 @@
+import { useState } from 'react'
+import {
+  ArrowLeft,
+  Building2,
+  CheckCircle2,
+  Clock3,
+  Eye,
+  Search,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+import DashboardLayout from '../../components/dashboard/DashboardLayout'
+
+type Status = 'Pending' | 'Approved' | 'Rejected'
+type BusinessType = 'Product Vendor' | 'Service Provider' | 'Hybrid'
+
+interface Business {
+  id: number
+  name: string
+  owner: string
+  email: string
+  type: BusinessType
+  description: string
+  location: string
+  coverage: string[]
+  submitted: string
+  status: Status
+}
+
+const initialBusinesses: Business[] = [
+  {
+    id: 1,
+    name: 'Campus Bites',
+    owner: 'Amara Okafor',
+    email: 'amara@campusbites.demo',
+    type: 'Product Vendor',
+    description: 'A campus food business offering affordable meals and snacks.',
+    location: 'Eziobodo',
+    coverage: ['Eziobodo', 'Umuchima', 'NDDC Hostel'],
+    submitted: '24 Nov 2026',
+    status: 'Pending',
+  },
+  {
+    id: 2,
+    name: 'The Beauty Edit',
+    owner: 'Chisom Nwosu',
+    email: 'chisom@beautyedit.demo',
+    type: 'Product Vendor',
+    description: 'Skincare, makeup and beauty essentials.',
+    location: 'Owerri',
+    coverage: ['Owerri', 'FUTO'],
+    submitted: '22 Nov 2026',
+    status: 'Pending',
+  },
+  {
+    id: 3,
+    name: 'Glow Studio',
+    owner: 'Adaobi Eze',
+    email: 'adaobi@glowstudio.demo',
+    type: 'Service Provider',
+    description: 'Nail care, makeup and beauty appointments.',
+    location: 'Umuchima',
+    coverage: ['Umuchima', 'Eziobodo'],
+    submitted: '20 Nov 2026',
+    status: 'Approved',
+  },
+  {
+    id: 4,
+    name: 'Fresh Finds',
+    owner: 'Daniel Obi',
+    email: 'daniel@freshfinds.demo',
+    type: 'Hybrid',
+    description: 'Groceries, household products and local delivery services.',
+    location: 'Eziobodo',
+    coverage: ['Eziobodo', 'FUTO'],
+    submitted: '18 Nov 2026',
+    status: 'Rejected',
+  },
+]
+
+const statusStyles: Record<Status, string> = {
+  Pending: 'bg-amber-50 text-amber-700',
+  Approved: 'bg-green-50 text-green-700',
+  Rejected: 'bg-red-50 text-red-700',
+}
+
+export default function BusinessVerification() {
+  const [businesses, setBusinesses] = useState(initialBusinesses)
+  const [activeFilter, setActiveFilter] = useState('All')
+  const [search, setSearch] = useState('')
+  const [selectedBusiness, setSelectedBusiness] =
+    useState<Business | null>(null)
+
+  const updateStatus = (id: number, status: Status) => {
+    setBusinesses((current) =>
+      current.map((business) =>
+        business.id === id ? { ...business, status } : business,
+      ),
+    )
+
+    setSelectedBusiness(null)
+  }
+
+  const filteredBusinesses = businesses.filter((business) => {
+    const matchesFilter =
+      activeFilter === 'All' || business.status === activeFilter
+
+    const query = search.toLowerCase()
+
+    const matchesSearch =
+      business.name.toLowerCase().includes(query) ||
+      business.owner.toLowerCase().includes(query) ||
+      business.type.toLowerCase().includes(query) ||
+      business.location.toLowerCase().includes(query)
+
+    return matchesFilter && matchesSearch
+  })
+
+  const counts = {
+    All: businesses.length,
+    Pending: businesses.filter((item) => item.status === 'Pending').length,
+    Approved: businesses.filter((item) => item.status === 'Approved').length,
+    Rejected: businesses.filter((item) => item.status === 'Rejected').length,
+  }
+
+  return (
+    <DashboardLayout
+      title="Business verification"
+      description="Review businesses applying to join the Erranders marketplace."
+    >
+      <div className="space-y-7">
+        <Link
+          to="/admin"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#426FAE] hover:underline"
+        >
+          <ArrowLeft size={16} />
+          Back to dashboard
+        </Link>
+
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+          <strong>Demo mode:</strong> These are sample business applications.
+          Approval changes are temporary and reset when the page refreshes.
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <StatCard
+            label="Total applications"
+            value={counts.All}
+            icon={<Building2 size={20} />}
+          />
+          <StatCard
+            label="Awaiting review"
+            value={counts.Pending}
+            icon={<Clock3 size={20} />}
+          />
+          <StatCard
+            label="Approved businesses"
+            value={counts.Approved}
+            icon={<CheckCircle2 size={20} />}
+          />
+        </div>
+
+        <section className="rounded-2xl border border-[#DCE5F2] bg-white p-5 sm:p-6">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div>
+              <h2 className="text-lg font-bold text-[#102A56]">
+                Business applications
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Inspect business information before approving storefront access.
+              </p>
+            </div>
+
+            <div className="relative w-full lg:max-w-xs">
+              <Search
+                size={18}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="search"
+                placeholder="Search businesses..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-[#426FAE]"
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {(['All', 'Pending', 'Approved', 'Rejected'] as const).map(
+              (filter) => (
+                <button
+                  key={filter}
+                  onClick={() => setActiveFilter(filter)}
+                  className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                    activeFilter === filter
+                      ? 'bg-[#102A56] text-white'
+                      : 'bg-[#F1F5FA] text-gray-600 hover:bg-[#E3EAF4]'
+                  }`}
+                >
+                  {filter} ({counts[filter]})
+                </button>
+              ),
+            )}
+          </div>
+
+          <div className="mt-6 space-y-3">
+            {filteredBusinesses.length === 0 ? (
+              <div className="rounded-xl bg-[#F4F7FC] px-5 py-10 text-center">
+                <p className="font-medium text-gray-700">
+                  No businesses found.
+                </p>
+                <p className="mt-1 text-sm text-gray-500">
+                  Try another search or filter.
+                </p>
+              </div>
+            ) : (
+              filteredBusinesses.map((business) => (
+                <div
+                  key={business.id}
+                  className="flex flex-col justify-between gap-4 rounded-xl border border-gray-100 p-4 sm:flex-row sm:items-center"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF0F8] text-[#426FAE]">
+                      <Building2 size={21} />
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold text-[#102A56]">
+                        {business.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-500">
+                        {business.type} · {business.location}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-400">
+                        Owner: {business.owner} · {business.submitted}
+                      </p>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[business.status]}`}
+                        >
+                          {business.status}
+                        </span>
+
+                        {business.status === 'Approved' && (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700">
+                            <ShieldCheck size={14} />
+                            Verified Business
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setSelectedBusiness(business)}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE5F2] px-4 py-2.5 text-sm font-semibold text-[#315C91] transition hover:bg-[#F4F7FC]"
+                  >
+                    <Eye size={16} />
+                    Review business
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
+        {selectedBusiness && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            onClick={() => setSelectedBusiness(null)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="business-title"
+              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2
+                    id="business-title"
+                    className="text-xl font-bold text-[#102A56]"
+                  >
+                    Business application
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Review the submitted business information.
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => setSelectedBusiness(null)}
+                  aria-label="Close business details"
+                  className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+                >
+                  <XCircle size={21} />
+                </button>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                <Detail label="Business name" value={selectedBusiness.name} />
+                <Detail label="Owner" value={selectedBusiness.owner} />
+                <Detail label="Email" value={selectedBusiness.email} />
+                <Detail label="Business type" value={selectedBusiness.type} />
+                <Detail
+                  label="Description"
+                  value={selectedBusiness.description}
+                />
+                <Detail
+                  label="Physical location"
+                  value={selectedBusiness.location}
+                />
+                <Detail
+                  label="Application date"
+                  value={selectedBusiness.submitted}
+                />
+
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    Service coverage
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {selectedBusiness.coverage.map((area) => (
+                      <span
+                        key={area}
+                        className="rounded-full bg-[#F1F5FA] px-3 py-1.5 text-xs font-medium text-[#315C91]"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {selectedBusiness.status === 'Pending' ? (
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <button
+                    onClick={() =>
+                      updateStatus(selectedBusiness.id, 'Approved')
+                    }
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                  >
+                    <CheckCircle2 size={17} />
+                    Approve business
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      updateStatus(selectedBusiness.id, 'Rejected')
+                    }
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                  >
+                    <XCircle size={17} />
+                    Reject
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-7 rounded-lg bg-[#F4F7FC] p-4 text-sm text-gray-600">
+                  This business has already been {selectedBusiness.status.toLowerCase()}.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </DashboardLayout>
+  )
+}
+
+function StatCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string
+  value: number
+  icon: React.ReactNode
+}) {
+  return (
+    <div className="rounded-xl border border-[#DCE5F2] bg-white p-5">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-gray-500">{label}</p>
+        <span className="rounded-lg bg-[#EAF0F8] p-2 text-[#426FAE]">
+          {icon}
+        </span>
+      </div>
+      <p className="mt-4 text-3xl font-bold text-[#102A56]">{value}</p>
+    </div>
+  )
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border-b border-gray-100 pb-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+        {label}
+      </p>
+      <p className="mt-1 text-sm font-medium text-gray-800">{value}</p>
+    </div>
+  )
+}

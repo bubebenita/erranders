@@ -1,0 +1,310 @@
+import { Link } from 'react-router-dom'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BriefcaseBusiness,
+  CheckCircle2,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Wallet,
+} from 'lucide-react'
+
+import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { useAuth } from '../../context/AuthContext'
+const stats = [
+  {
+    label: 'Active jobs',
+    value: '03',
+    detail: 'Jobs currently assigned',
+    icon: BriefcaseBusiness,
+  },
+  {
+    label: 'Completed jobs',
+    value: '12',
+    detail: 'Successfully completed',
+    icon: CheckCircle2,
+  },
+  {
+    label: 'Total earnings',
+    value: '₦38,500',
+    detail: 'Demo earnings',
+    icon: Wallet,
+  },
+]
+
+const opportunities = [
+  {
+    id: 'OP-001',
+    title: 'Grocery pickup and delivery',
+    location: 'Eziobodo',
+    budget: '₦2,500',
+    category: 'Shopping',
+  },
+  {
+    id: 'OP-002',
+    title: 'Pick up a parcel',
+    location: 'NDDC Hostel',
+    budget: '₦1,500',
+    category: 'Delivery',
+  },
+  {
+    id: 'OP-003',
+    title: 'Laundry drop-off',
+    location: 'Hostel B',
+    budget: '₦2,000',
+    category: 'Laundry',
+  },
+]
+
+const recentJobs = [
+  {
+    title: 'Food delivery',
+    date: 'Today',
+    amount: '₦1,500',
+    status: 'In progress',
+  },
+  {
+    title: 'Document collection',
+    date: 'Yesterday',
+    amount: '₦2,000',
+    status: 'Completed',
+  },
+]
+
+export default function TaskerDashboard() {
+  const { user } = useAuth()
+
+  const firstName = user?.name.split(' ')[0] || 'there'
+
+  return (
+    <DashboardLayout
+      title="Tasker overview"
+      description="Manage your jobs and discover opportunities."
+    >
+      <div className="space-y-8">
+
+        {/* Welcome banner */}
+        <section className="flex flex-col justify-between gap-5 rounded-2xl bg-[#31545A] p-6 text-white sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <p className="text-sm text-white/70">Tasker workspace</p>
+
+            <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">
+              Welcome back, {firstName}.
+            </h2>
+
+            <p className="mt-2 max-w-md text-sm leading-6 text-white/75">
+              Discover nearby errands, manage your jobs and grow your
+              earnings with Erranders.
+            </p>
+          </div>
+
+          <Link
+            to="/tasker/opportunities"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#c6d69f]"
+          >
+            Find opportunities
+            <ArrowUpRight size={17} />
+          </Link>
+        </section>
+
+        {/* Demo notice */}
+        <div className="flex items-start gap-3 rounded-lg border border-[#DFE2D9] bg-white px-4 py-3">
+          <div className="mt-0.5 rounded-full bg-[#E8EBE2] p-1.5 text-[#31545A]">
+            <BriefcaseBusiness size={15} />
+          </div>
+
+          <p className="text-xs leading-5 text-[#737B73]">
+            <span className="font-semibold text-[#252925]">
+              Demo dashboard.
+            </span>{' '}
+            Statistics and job listings are sample data. No real earnings
+            or job assignments are being processed.
+          </p>
+        </div>
+
+        {/* Verification status */}
+        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="flex items-start gap-4">
+            <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]">
+              <ShieldCheck size={23} />
+            </div>
+
+            <div>
+              <h3 className="font-semibold">Tasker verification</h3>
+
+              <p className="mt-1 text-sm text-[#858C83]">
+                Your demo account has not completed verification.
+              </p>
+            </div>
+          </div>
+
+          <span className="w-fit rounded-full bg-[#F5EEDB] px-3 py-1.5 text-xs font-semibold text-[#92712F]">
+            Not verified
+          </span>
+        </section>
+
+        {/* Statistics */}
+        <section>
+          <div className="mb-4">
+            <h3 className="text-lg font-semibold">Your performance</h3>
+
+            <p className="mt-1 text-sm text-[#858C83]">
+              Your tasker activity at a glance.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {stats.map(({ label, value, detail, icon: Icon }) => (
+              <div
+                key={label}
+                className="rounded-xl border border-[#DFE2D9] bg-white p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-[#737B73]">{label}</span>
+
+                  <div className="rounded-lg bg-[#E8EBE2] p-2 text-[#31545A]">
+                    <Icon size={19} />
+                  </div>
+                </div>
+
+                <p className="mt-5 text-2xl font-semibold">{value}</p>
+
+                <p className="mt-1 text-xs text-[#858C83]">{detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Opportunities */}
+        <section className="overflow-hidden rounded-xl border border-[#DFE2D9] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0EA] px-5 py-5 sm:px-6">
+            <div>
+              <h3 className="font-semibold">Available opportunities</h3>
+
+              <p className="mt-1 text-xs text-[#858C83]">
+                Errands you may be interested in.
+              </p>
+            </div>
+
+            <Link
+              to="/tasker/opportunities"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#31545A] hover:underline"
+            >
+              View all
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-[#EEF0EA]">
+            {opportunities.map((opportunity) => (
+              <div
+                key={opportunity.id}
+                className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-sm font-semibold">
+                      {opportunity.title}
+                    </h4>
+
+                    <span className="rounded-full bg-[#F5F5F0] px-2.5 py-1 text-[11px] text-[#737B73]">
+                      {opportunity.category}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 flex items-center gap-1 text-xs text-[#858C83]">
+                    <MapPin size={13} />
+                    {opportunity.location}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <span className="text-sm font-semibold">
+                    {opportunity.budget}
+                  </span>
+
+                  <Link
+                    to="/tasker/opportunities"
+                    className="rounded-lg border border-[#DFE2D9] px-4 py-2 text-xs font-semibold text-[#31545A] transition hover:bg-[#E8EBE2]"
+                  >
+                    View errand
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Recent jobs */}
+        <section className="rounded-xl border border-[#DFE2D9] bg-white">
+          <div className="flex items-center justify-between border-b border-[#EEF0EA] px-5 py-5 sm:px-6">
+            <div>
+              <h3 className="font-semibold">Recent jobs</h3>
+
+              <p className="mt-1 text-xs text-[#858C83]">
+                Your latest task activity.
+              </p>
+            </div>
+
+            <Link
+              to="/tasker/jobs"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#31545A] hover:underline"
+            >
+              View all
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-[#EEF0EA]">
+            {recentJobs.map((job) => (
+              <div
+                key={job.title}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6"
+              >
+                <div>
+                  <h4 className="text-sm font-semibold">{job.title}</h4>
+                  <p className="mt-1 text-xs text-[#858C83]">{job.date}</p>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <span className="text-sm font-semibold">{job.amount}</span>
+
+                  <span
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                      job.status === 'Completed'
+                        ? 'bg-[#E8EBE2] text-[#42634A]'
+                        : 'bg-[#F5EEDB] text-[#92712F]'
+                    }`}
+                  >
+                    {job.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Bottom action */}
+        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+          <div>
+            <h3 className="font-semibold">Ready for your next job?</h3>
+
+            <p className="mt-1 text-sm text-[#858C83]">
+              Explore more errands around your selected locations.
+            </p>
+          </div>
+
+          <Link
+            to="/tasker/opportunities"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#31545A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#244248]"
+          >
+            Browse errands
+            <Search size={16} />
+          </Link>
+        </section>
+
+      </div>
+    </DashboardLayout>
+  )
+}

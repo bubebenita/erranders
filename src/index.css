@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* =========================================
+   1. DESIGN TOKENS
+========================================= */
+
+:root {
+  /* Main Erranders brand */
+  --color-petrol: #31545A;
+  --color-petrol-dark: #244248;
+  --color-sage: #B6C98A;
+  --color-off-white: #F5F5F0;
+  --color-charcoal: #252925;
+  --color-warm-grey: #DFE2D9;
+
+  /* Admin dashboard */
+  --color-admin-navy: #102A56;
+  --color-admin-blue: #315E9B;
+  --color-admin-blue-dark: #244A7D;
+  --color-admin-light: #EDF3FB;
+  --color-admin-background: #F4F7FC;
+  --color-admin-border: #DCE5F2;
+
+  /* Marketplace accent colours */
+  --color-market-orange: #F28A36;
+  --color-market-blue: #4779D8;
+  --color-market-yellow: #F2C94C;
+  --color-market-pink: #E9A6AD;
+
+  /* Neutral colours */
+  --color-white: #FFFFFF;
+  --color-text-primary: #252925;
+  --color-text-secondary: #6B746D;
+  --color-border: #E3E5DE;
+  --color-surface: #FFFFFF;
+
+  /* Typography */
+  --font-main: Inter, system-ui, -apple-system, sans-serif;
+
+  /* Effects */
+  --shadow-soft: 0 4px 20px rgba(37, 41, 37, 0.05);
+  --shadow-card: 0 8px 30px rgba(37, 41, 37, 0.07);
+
+  /* Layout */
+  --radius-card: 18px;
+  --radius-button: 10px;
+}
+
+/* =========================================
+   2. GLOBAL RESET
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  font-family: var(--font-main);
+  font-size: 15px;
+  line-height: 1.6;
+
+  color: var(--color-text-primary);
+  background: var(--color-off-white);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =========================================
+   3. TYPOGRAPHY
+========================================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  font-family: var(--font-main);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+p {
+  margin-top: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* =========================================
+   4. ACCESSIBILITY
+========================================= */
+
+:focus-visible {
+  outline: 3px solid var(--color-sage);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-sage);
+  color: var(--color-charcoal);
+}
+
+/* =========================================
+   5. SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-off-white);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B9C1B5;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-petrol);
+}
+
+/* =========================================
+   6. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

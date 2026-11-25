@@ -1,0 +1,829 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  MapPin,
+  Menu,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  X,
+} from "lucide-react";
+const zones = [
+  "All FUTO areas",
+  "Umuchima",
+  "Eziobodo",
+  "NDDC Hostel",
+  "Tetfund Boys",
+  "Tetfund Girls",
+  "Hostel A",
+  "Hostel B",
+  "Hostel C",
+  "Hostel D",
+  "Hostel E",
+  "Inside School",
+];
+
+const categories = [
+  {
+    name: "Food & groceries",
+    description: "Get food, snacks and everyday essentials.",
+    number: "01",
+    symbol: "食",
+  },
+  {
+    name: "Pickup & delivery",
+    description: "Move packages and belongings around campus.",
+    number: "02",
+    symbol: "↗",
+  },
+  {
+    name: "Laundry",
+    description: "Get help with washing and clothing care.",
+    number: "03",
+    symbol: "◌",
+  },
+  {
+    name: "Shopping",
+    description: "Have someone shop for you.",
+    number: "04",
+    symbol: "▤",
+  },
+  {
+    name: "Academic support",
+    description: "Find legitimate study and academic assistance.",
+    number: "05",
+    symbol: "⌑",
+  },
+  {
+    name: "Other errands",
+    description: "Something else? Post what you need.",
+    number: "06",
+    symbol: "+",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Tell us what you need",
+    description:
+      "Choose a service or describe your errand. Add your location and proposed price.",
+  },
+  {
+    number: "02",
+    title: "Find your tasker",
+    description:
+      "Browse available students or receive offers from taskers around your area.",
+  },
+  {
+    number: "03",
+    title: "Get it done",
+    description:
+      "Agree on the details, make payment through the platform and track your errand.",
+  },
+];
+
+const featuredBusinesses = [
+  {
+    name: "Campus Bites",
+    category: "Food & drinks",
+    description: "Meals, snacks and everyday cravings.",
+    location: "Eziobodo",
+    initials: "CB",
+  },
+  {
+    name: "The Beauty Edit",
+    category: "Beauty & skincare",
+    description: "Beauty essentials and skincare products.",
+    location: "Umuchima",
+    initials: "BE",
+  },
+  {
+    name: "Fresh Finds",
+    category: "Groceries",
+    description: "Everyday essentials delivered conveniently.",
+    location: "FUTO",
+    initials: "FF",
+  },
+];
+
+const businessCategories = [
+  "Food & groceries",
+  "Beauty & skincare",
+  "Fashion & accessories",
+  "Laundry",
+  "Beauty services",
+  "Other services",
+];
+
+export default function HomePage() {
+  const [activeBusiness, setActiveBusiness] = useState(0);
+
+useEffect(() => {
+  const interval = window.setInterval(() => {
+    setActiveBusiness((current) =>
+      (current + 1) % featuredBusinesses.length
+    );
+  }, 5000);
+
+  return () => window.clearInterval(interval);
+}, []);
+  const [search, setSearch] = useState("");
+  const [selectedZone, setSelectedZone] = useState("All FUTO areas");
+  const [selectedCategory, setSelectedCategory] = useState("All services");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const filteredCategories = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return categories.filter((category) => {
+      const matchesSearch =
+        !query ||
+        category.name.toLowerCase().includes(query) ||
+        category.description.toLowerCase().includes(query);
+
+      const matchesCategory =
+        selectedCategory === "All services" ||
+        category.name === selectedCategory;
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [search, selectedCategory]);
+
+  const scrollToServices = () => {
+    document.getElementById("services")?.scrollIntoView({
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <main className="min-h-screen bg-[#F5F5F0] text-[#252925]">
+      {/* Navigation */}
+      <header className="sticky top-0 z-50 border-b border-[#DFE2D9] bg-[#F5F5F0]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          <a href="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#31545A] text-lg font-bold text-white">
+              e.
+            </span>
+
+            <span className="text-[22px] font-bold tracking-[-1.2px]">
+              erranders<span className="text-[#78916A]">.</span>
+            </span>
+          </a>
+
+          <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#626A63] md:flex">
+            <a href="#services" className="transition hover:text-[#31545A]">
+              Explore services
+            </a>
+            <a href="#marketplace" className="transition hover:text-[#31545A]">
+  Marketplace
+</a>
+            <a href="#how-it-works" className="transition hover:text-[#31545A]">
+              How it works
+            </a>
+            <a href="#locations" className="transition hover:text-[#31545A]">
+              Locations
+            </a>
+          </nav>
+
+          <div className="hidden items-center gap-5 md:flex">
+            <a
+              href="/login"
+              className="text-[13px] font-semibold transition hover:text-[#78916A]"
+            >
+              Log in
+            </a>
+
+            <a
+              href="/signup"
+            className="rounded-lg bg-[#31545A] px-5 py-3 font-semibold !text-white transition hover:bg-[#244248]"
+            >
+              Get started
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="rounded-lg p-2 text-[#31545A] md:hidden"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+          >
+            {menuOpen ? <X size={23} /> : <Menu size={23} />}
+          </button>
+        </div>
+
+        {menuOpen && (
+          <div className="border-t border-[#DFE2D9] bg-[#F5F5F0] px-5 py-6 md:hidden">
+            <nav className="flex flex-col gap-5 text-sm font-medium">
+              <a href="#services" onClick={() => setMenuOpen(false)}>
+                Explore services
+              </a>
+              <a href="#marketplace" onClick={() => setMenuOpen(false)}>
+  Marketplace
+</a>
+              <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
+                How it works
+              </a>
+              <a href="#locations" onClick={() => setMenuOpen(false)}>
+                Locations
+              </a>
+              <a href="/login">Log in</a>
+              <a
+                href="/signup"
+                className="w-fit rounded-lg bg-[#31545A] px-5 py-3 text-white"
+              >
+                Get started
+              </a>
+            </nav>
+          </div>
+        )}
+      </header>
+
+      {/* Hero */}
+      <section className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 pb-20 pt-16 sm:px-8 md:pb-28 md:pt-24 lg:grid-cols-[1.05fr_0.95fr] lg:px-12">
+        <div>
+          <div className="mb-7 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[2px] text-[#6C8267]">
+          <span className="h-2 w-2 rounded-full bg-[#B6C98A]" />
+            Made for campus life
+          </div>
+
+          <h1 className="max-w-[720px] text-[clamp(3.3rem,7vw,6.3rem)] font-semibold leading-[0.99] tracking-[-0.075em]">
+            Campus life,
+            <br />
+            <span className="text-[#31545A]">minus the</span>
+            <br />
+            extra stress.
+          </h1>
+
+          <p className="mt-7 max-w-[470px] text-[15px] leading-7 text-[#69716A] sm:text-base">
+            Need something done around FUTO? Find another student who can help.
+            From everyday errands to quick deliveries, getting help is easier
+            here.
+          </p>
+
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a
+              href="/signup"
+              className="inline-flex items-center gap-3 rounded-lg bg-[#31545A] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#244248]"
+            >
+              Find a tasker
+              <ArrowUpRight size={17} />
+            </a>
+
+            <a
+              href="/signup"
+              className="inline-flex items-center gap-3 rounded-lg border border-[#C9CEC4] px-6 py-4 text-sm font-semibold transition hover:border-[#31545A] hover:text-[#31545A]"
+            >
+              Become a tasker
+              <ArrowRight size={16} />
+            </a>
+          </div>
+
+          <div className="mt-12 flex items-center gap-3 border-t border-[#DFE2D9] pt-6">
+            <MapPin size={17} className="text-[#78916A]" />
+            <span className="text-sm text-[#69716A]">
+              Starting at{" "}
+              <strong className="font-semibold text-[#252925]">
+                Federal University of Technology, Owerri
+              </strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Search panel */}
+        <div className="relative lg:pl-8">
+          <div className="border border-[#DFE2D9] bg-white p-6 shadow-[0_15px_50px_rgba(37,41,37,0.05)] sm:p-9">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">
+                Find help around you
+              </span>
+              <Sparkles size={18} className="text-[#9BAA80]" />
+            </div>
+
+            <h2 className="mt-5 text-2xl font-semibold tracking-[-1px] sm:text-3xl">
+              What do you need done?
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-[#7A817A]">
+              Search for a service or tell us what you have in mind.
+            </p>
+
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                scrollToServices();
+              }}
+              className="mt-8"
+            >
+              <label
+                htmlFor="service-search"
+                className="mb-2 block text-xs font-semibold"
+              >
+                Search services
+              </label>
+
+              <div className="flex items-center gap-3 border border-[#DDE1D8] px-4 py-4 transition focus-within:border-[#31545A]">
+                <Search size={19} className="shrink-0 text-[#819084]" />
+
+                <input
+                  id="service-search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="e.g. Food delivery, laundry..."
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-[#A3AAA1]"
+                />
+              </div>
+
+              <label
+                htmlFor="zone-select"
+                className="mb-2 mt-6 block text-xs font-semibold"
+              >
+                Where do you need help?
+              </label>
+
+              <div className="relative">
+                <MapPin
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#819084]"
+                />
+
+                <select
+                  id="zone-select"
+                  value={selectedZone}
+                  onChange={(event) => setSelectedZone(event.target.value)}
+                  className="w-full appearance-none border border-[#DDE1D8] bg-white py-4 pl-11 pr-10 text-sm outline-none focus:border-[#31545A]"
+                >
+                  {zones.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </select>
+
+                <ChevronDown
+                  size={17}
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#819084]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="mt-5 flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248]"
+              >
+                Explore services
+                <ArrowRight size={17} />
+              </button>
+            </form>
+
+            <div className="mt-6 flex items-center gap-2 border-t border-[#EEF0EA] pt-5 text-xs text-[#818981]">
+              <ShieldCheck size={16} className="text-[#78916A]" />
+              Student-focused. Built around campus.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Service categories */}
+      <section
+        id="services"
+        className="scroll-mt-24 border-y border-[#DFE2D9] bg-[#ECEFE7] py-20 sm:py-24"
+      >
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+                Browse what you need
+              </p>
+
+              <h2 className="mt-4 text-4xl font-semibold tracking-[-2px] sm:text-5xl">
+                Services around campus.
+              </h2>
+
+              <p className="mt-4 max-w-[490px] text-sm leading-7 text-[#727A72]">
+                Whatever is taking up your time, there may be a student nearby
+                who can help.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {["All services", ...categories.map((item) => item.name)].map(
+                (category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`rounded-full border px-4 py-2.5 text-xs font-medium transition ${
+                      selectedCategory === category
+                        ? "border-[#31545A] bg-[#31545A] text-white"
+                        : "border-[#CFD5CB] text-[#69716A] hover:border-[#31545A]"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-px border border-[#D7DDD3] bg-[#D7DDD3] sm:grid-cols-2 lg:grid-cols-3">
+            {filteredCategories.map((category) => (
+              <button
+                key={category.number}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(category.name);
+                  setSearch("");
+                }}
+                className="group flex min-h-[205px] flex-col bg-[#F5F5F0] p-7 text-left transition hover:bg-white sm:p-9"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="text-xs font-semibold text-[#9AA398]">
+                    {category.number}
+                  </span>
+
+                  <span className="text-2xl text-[#31545A] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">
+                    {category.symbol}
+                  </span>
+                </div>
+
+                <div className="mt-auto">
+                  <h3 className="text-xl font-semibold tracking-[-0.6px]">
+                    {category.name}
+                  </h3>
+
+                  <p className="mt-2 max-w-[260px] text-sm leading-6 text-[#7A817A]">
+                    {category.description}
+                  </p>
+
+                  <div className="mt-5 flex items-center gap-2 text-xs font-bold text-[#31545A]">
+                    Explore category
+                    <ArrowUpRight size={15} />
+                  </div>
+                </div>
+              </button>
+            ))}
+
+            {filteredCategories.length === 0 && (
+              <div className="col-span-full bg-[#F5F5F0] px-6 py-16 text-center">
+                <Search
+                  size={25}
+                  className="mx-auto mb-4 text-[#78916A]"
+                />
+                <h3 className="text-lg font-semibold">No matching services</h3>
+                <p className="mt-2 text-sm text-[#7A817A]">
+                  Try another search or browse all services.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedCategory("All services");
+                  }}
+                  className="mt-5 text-sm font-semibold text-[#31545A] underline"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </div>
+
+          <p className="mt-5 text-xs text-[#818981]">
+            Selected location:{" "}
+            <strong className="font-semibold text-[#31545A]">
+              {selectedZone}
+            </strong>
+          </p>
+        </div>
+      </section>
+
+{/* Business marketplace */}
+<section
+  id="marketplace"
+  className="scroll-mt-24 border-y border-[#DFE2D9] bg-white py-20 sm:py-24"
+>
+  <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+
+    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+          Discover local businesses
+        </p>
+
+        <h2 className="mt-4 max-w-[650px] text-4xl font-semibold tracking-[-2px] sm:text-5xl">
+          Your favourite campus finds, all in one place.
+        </h2>
+
+        <p className="mt-4 max-w-[480px] text-sm leading-7 text-[#737B73]">
+          Discover food vendors, beauty brands, shops and service providers
+          around campus and beyond.
+        </p>
+      </div>
+
+      <a
+        href="/marketplace"
+        className="inline-flex w-fit items-center gap-2 border-b border-[#31545A] pb-2 text-sm font-semibold text-[#31545A]"
+      >
+        Explore marketplace
+        <ArrowUpRight size={17} />
+      </a>
+    </div>
+
+    {/* Featured business carousel */}
+    <div className="mt-12 overflow-hidden rounded-2xl bg-[#31545A] p-7 text-white sm:p-10">
+      <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-[#D5E2B8]">
+            <Sparkles size={14} />
+            Featured business
+          </span>
+
+          <h3 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
+            {featuredBusinesses[activeBusiness].name}
+          </h3>
+
+          <p className="mt-3 text-sm text-white/75">
+            {featuredBusinesses[activeBusiness].description}
+          </p>
+
+          <div className="mt-5 flex flex-wrap gap-4 text-xs text-white/65">
+            <span>{featuredBusinesses[activeBusiness].category}</span>
+            <span>
+              <MapPin size={13} className="mr-1 inline" />
+              {featuredBusinesses[activeBusiness].location}
+            </span>
+          </div>
+
+          <a
+            href="/marketplace"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#C8D7A5]"
+          >
+            Discover business
+            <ArrowRight size={16} />
+          </a>
+        </div>
+
+        <div className="flex gap-2 md:flex-col">
+          {featuredBusinesses.map((business, index) => (
+            <button
+              key={business.name}
+              type="button"
+              onClick={() => setActiveBusiness(index)}
+              aria-label={`Show ${business.name}`}
+              aria-pressed={activeBusiness === index}
+              className={`h-2 rounded-full transition-all md:h-10 md:w-2 ${
+                activeBusiness === index
+                  ? "w-10 bg-[#B6C98A]"
+                  : "w-2 bg-white/30"
+              }`}
+            />
+          ))}
+        </div>
+
+      </div>
+    </div>
+
+    {/* Business categories */}
+    <div className="mt-14">
+      <div className="flex items-center justify-between gap-4">
+        <h3 className="text-xl font-semibold tracking-tight">
+          Explore business categories
+        </h3>
+
+        <Store size={21} className="text-[#31545A]" />
+      </div>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {businessCategories.map((category, index) => (
+          <a
+            key={category}
+            href="/marketplace"
+            className="group flex items-center justify-between border border-[#DFE2D9] bg-[#F5F5F0] p-5 transition hover:border-[#31545A] hover:bg-white"
+          >
+            <div>
+              <span className="text-xs font-semibold text-[#91A183]">
+                0{index + 1}
+              </span>
+
+              <h4 className="mt-2 font-semibold">{category}</h4>
+            </div>
+
+            <ArrowUpRight
+              size={18}
+              className="text-[#31545A] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+            />
+          </a>
+        ))}
+      </div>
+    </div>
+
+    {/* Business owner CTA */}
+    <div className="mt-14 flex flex-col justify-between gap-6 border border-[#DFE2D9] bg-[#ECEFE7] p-7 sm:p-9 md:flex-row md:items-center">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">
+          For business owners
+        </p>
+
+        <h3 className="mt-3 text-2xl font-semibold tracking-tight">
+          Have a business? Bring it to Erranders.
+        </h3>
+
+        <p className="mt-3 max-w-[500px] text-sm leading-7 text-[#737B73]">
+          Create your storefront, showcase your products or services
+          and connect with customers around you.
+        </p>
+      </div>
+
+      <a
+        href="/signup"
+        className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg bg-[#31545A] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#244248]"
+      >
+        Register your business
+        <ArrowUpRight size={17} />
+      </a>
+    </div>
+
+  </div>
+</section>
+
+      {/* Marketplace explanation */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24 lg:px-12">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+              More than a delivery app
+            </p>
+
+            <h2 className="mt-5 max-w-[470px] text-4xl font-semibold leading-[1.1] tracking-[-2px] sm:text-5xl">
+              Your campus has people who can help.
+            </h2>
+
+            <p className="mt-6 max-w-[410px] text-sm leading-7 text-[#737B73]">
+              Erranders connects students who need things done with other
+              students willing to do them. You can request an errand, browse
+              available services or earn by becoming a tasker.
+            </p>
+
+            <a
+              href="/signup"
+              className="mt-8 inline-flex items-center gap-3 border-b border-[#31545A] pb-2 text-sm font-semibold text-[#31545A]"
+            >
+              Join Erranders
+              <ArrowUpRight size={17} />
+            </a>
+          </div>
+
+          <div id="how-it-works" className="scroll-mt-28">
+            <div className="border-t border-[#DDE1D8]">
+              {steps.map((step) => (
+                <div
+                  key={step.number}
+                  className="grid gap-4 border-b border-[#DDE1D8] py-8 sm:grid-cols-[70px_1fr] sm:gap-7"
+                >
+                  <span className="text-sm font-semibold text-[#91A183]">
+                    {step.number}
+                  </span>
+
+                  <div>
+                    <h3 className="text-xl font-semibold tracking-[-0.5px]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-3 max-w-[450px] text-sm leading-7 text-[#788078]">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tasker section */}
+      <section className="bg-[#31545A] py-20 text-white sm:py-24">
+        <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 sm:px-8 md:grid-cols-[1fr_auto] lg:px-12">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#C2D19E]">
+              For students who want to earn
+            </p>
+
+            <h2 className="mt-5 max-w-[700px] text-4xl font-semibold leading-[1.08] tracking-[-2px] sm:text-6xl">
+              Turn your free time into something useful.
+            </h2>
+
+            <p className="mt-5 max-w-[530px] text-sm leading-7 text-[#D2DEDA]">
+              Apply to become an Erranders tasker. Choose the areas you can
+              cover, receive errand requests and earn for helping other
+              students.
+            </p>
+          </div>
+
+          <a
+            href="/signup"
+            className="inline-flex w-fit items-center gap-4 rounded-lg bg-white px-6 py-4 text-sm font-bold !text-black transition hover:bg-[#D0DDB1]"
+          >
+            Become a tasker
+            <ArrowUpRight size={18} />
+          </a>
+        </div>
+      </section>
+
+      {/* Locations */}
+      <section
+        id="locations"
+        className="scroll-mt-20 py-20 sm:py-24"
+      >
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+          <div className="max-w-[600px]">
+            <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+              Where we operate
+            </p>
+
+            <h2 className="mt-4 text-4xl font-semibold tracking-[-2px] sm:text-5xl">
+              Around FUTO.
+            </h2>
+
+            <p className="mt-4 text-sm leading-7 text-[#737B73]">
+              Erranders is being built around the places students live, study
+              and move through every day.
+            </p>
+          </div>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            {zones.slice(1).map((zone) => (
+              <span
+                key={zone}
+                className="inline-flex items-center gap-2 border border-[#DDE1D8] bg-white px-4 py-3 text-sm text-[#525C54]"
+              >
+                <MapPin size={14} className="text-[#78916A]" />
+                {zone}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="px-5 pb-16 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 bg-[#E8EBE2] px-7 py-12 sm:px-12 sm:py-16 md:flex-row md:items-center">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">
+              Get started
+            </p>
+
+            <h2 className="mt-4 max-w-[570px] text-3xl font-semibold tracking-[-1.5px] sm:text-4xl">
+              A little help can make a big difference.
+            </h2>
+          </div>
+
+          <a
+            href="/signup"
+            className="inline-flex w-fit shrink-0 items-center gap-3 rounded-lg bg-[#31545A] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#244248]"
+          >
+            Create an account
+            <ArrowRight size={17} />
+          </a>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-[#DFE2D9] bg-[#F5F5F0]">
+        <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center lg:px-12">
+          <div>
+            <a href="/" className="text-xl font-bold tracking-[-1px]">
+              erranders<span className="text-[#78916A]">.</span>
+            </a>
+            <p className="mt-2 text-xs text-[#858C83]">
+              Making campus life a little easier.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-6 text-xs font-medium text-[#737B73]">
+            <a href="#services" className="hover:text-[#31545A]">
+              Services
+            </a>
+            <a href="#how-it-works" className="hover:text-[#31545A]">
+              How it works
+            </a>
+            <a href="#locations" className="hover:text-[#31545A]">
+              Locations
+            </a>
+            <a href="/login" className="hover:text-[#31545A]">
+              Log in
+            </a>
+            <a href="#marketplace" onClick={() => setMenuOpen(false)}>
+  Marketplace
+</a>
+          </div>
+
+          <span className="text-xs text-[#969D94]">
+            © {new Date().getFullYear()} Erranders
+          </span>
+        </div>
+      </footer>
+    </main>
+  );
+}

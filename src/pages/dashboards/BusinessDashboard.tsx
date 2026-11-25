@@ -1,0 +1,313 @@
+import { Link } from 'react-router-dom'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  Eye,
+  MessageSquare,
+  Package,
+  Plus,
+  ShoppingBag,
+  Store,
+  Wallet,
+} from 'lucide-react'
+
+import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { useAuth } from '../../context/AuthContext'
+
+const stats = [
+  {
+    label: 'Total products',
+    value: '24',
+    detail: 'Products and services listed',
+    icon: Package,
+  },
+  {
+    label: 'Orders received',
+    value: '18',
+    detail: 'Across your storefront',
+    icon: ShoppingBag,
+  },
+  {
+    label: 'Demo revenue',
+    value: '₦86,500',
+    detail: 'Sample revenue figure',
+    icon: Wallet,
+  },
+]
+
+const recentOrders = [
+  {
+    id: 'ORD-001',
+    customer: 'Demo Customer',
+    item: 'Skincare bundle',
+    date: 'Today',
+    amount: '₦12,500',
+    status: 'Pending',
+  },
+  {
+    id: 'ORD-002',
+    customer: 'Demo Customer',
+    item: 'Body lotion',
+    date: 'Yesterday',
+    amount: '₦8,000',
+    status: 'Processing',
+  },
+  {
+    id: 'ORD-003',
+    customer: 'Demo Customer',
+    item: 'Perfume',
+    date: 'Nov 20',
+    amount: '₦15,000',
+    status: 'Completed',
+  },
+]
+
+const quickActions = [
+  {
+    title: 'Add product or service',
+    description: 'Expand your storefront catalogue.',
+    icon: Plus,
+    href: '/business/products',
+  },
+  {
+    title: 'Manage storefront',
+    description: 'Update your business information.',
+    icon: Store,
+    href: '/business/storefront',
+  },
+  {
+    title: 'View orders',
+    description: 'Manage customer orders and enquiries.',
+    icon: ShoppingBag,
+    href: '/business/orders',
+  },
+]
+
+export default function BusinessDashboard() {
+  const { user } = useAuth()
+
+  const firstName = user?.name.split(' ')[0] || 'there'
+
+  return (
+    <DashboardLayout
+      title="Business overview"
+      description="Manage your business on Erranders."
+    >
+      <div className="space-y-8">
+
+        {/* Welcome banner */}
+        <section className="flex flex-col justify-between gap-5 rounded-2xl bg-[#31545A] p-6 text-white sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <p className="text-sm text-white/70">Business workspace</p>
+
+            <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">
+              Welcome back, {firstName}.
+            </h2>
+
+            <p className="mt-2 max-w-md text-sm leading-6 text-white/75">
+              Your business deserves to be discovered. Manage your
+              storefront, connect with customers and grow your reach.
+            </p>
+          </div>
+
+          <Link
+            to="/business/storefront"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#c6d69f]"
+          >
+            Manage storefront
+            <ArrowUpRight size={17} />
+          </Link>
+        </section>
+
+        {/* Demo notice */}
+        <div className="flex items-start gap-3 rounded-lg border border-[#DFE2D9] bg-white px-4 py-3">
+          <div className="mt-0.5 rounded-full bg-[#E8EBE2] p-1.5 text-[#31545A]">
+            <Store size={15} />
+          </div>
+
+          <p className="text-xs leading-5 text-[#737B73]">
+            <span className="font-semibold text-[#252925]">
+              Demo dashboard.
+            </span>{' '}
+            All products, orders and revenue figures are sample data.
+            No real transactions are being processed.
+          </p>
+        </div>
+
+        {/* Storefront status */}
+        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="flex items-start gap-4">
+            <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]">
+              <BadgeCheck size={23} />
+            </div>
+
+            <div>
+              <h3 className="font-semibold">Storefront approval</h3>
+
+              <p className="mt-1 text-sm text-[#858C83]">
+                Your demo business has not been reviewed by an administrator.
+              </p>
+            </div>
+          </div>
+
+          <span className="w-fit rounded-full bg-[#F5EEDB] px-3 py-1.5 text-xs font-semibold text-[#92712F]">
+            Pending review
+          </span>
+        </section>
+
+        {/* Statistics */}
+        <section>
+          <div className="mb-4">
+            <h3 className="text-lg font-semibold">Business performance</h3>
+
+            <p className="mt-1 text-sm text-[#858C83]">
+              An overview of your storefront activity.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {stats.map(({ label, value, detail, icon: Icon }) => (
+              <div
+                key={label}
+                className="rounded-xl border border-[#DFE2D9] bg-white p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-[#737B73]">{label}</span>
+
+                  <div className="rounded-lg bg-[#E8EBE2] p-2 text-[#31545A]">
+                    <Icon size={19} />
+                  </div>
+                </div>
+
+                <p className="mt-5 text-2xl font-semibold">{value}</p>
+
+                <p className="mt-1 text-xs text-[#858C83]">{detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Quick actions */}
+        <section>
+          <div className="mb-4">
+            <h3 className="text-lg font-semibold">Quick actions</h3>
+
+            <p className="mt-1 text-sm text-[#858C83]">
+              Manage your business more easily.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {quickActions.map(({ title, description, icon: Icon, href }) => (
+              <Link
+                key={title}
+                to={href}
+                className="group flex items-center justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 transition hover:border-[#31545A] hover:shadow-sm"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]">
+                    <Icon size={21} />
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-semibold">{title}</h4>
+
+                    <p className="mt-1 text-xs text-[#858C83]">
+                      {description}
+                    </p>
+                  </div>
+                </div>
+
+                <ArrowRight
+                  size={17}
+                  className="shrink-0 text-[#858C83] transition group-hover:translate-x-1 group-hover:text-[#31545A]"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Recent orders */}
+        <section className="overflow-hidden rounded-xl border border-[#DFE2D9] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0EA] px-5 py-5 sm:px-6">
+            <div>
+              <h3 className="font-semibold">Recent orders</h3>
+
+              <p className="mt-1 text-xs text-[#858C83]">
+                Keep track of customer purchases.
+              </p>
+            </div>
+
+            <Link
+              to="/business/orders"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#31545A] hover:underline"
+            >
+              View all
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-[#EEF0EA]">
+            {recentOrders.map((order) => (
+              <div
+                key={order.id}
+                className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+              >
+                <div>
+                  <h4 className="text-sm font-semibold">{order.item}</h4>
+
+                  <p className="mt-1 text-xs text-[#858C83]">
+                    {order.id} · {order.customer} · {order.date}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <span className="text-sm font-semibold">{order.amount}</span>
+
+                  <span
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                      order.status === 'Completed'
+                        ? 'bg-[#E8EBE2] text-[#42634A]'
+                        : order.status === 'Processing'
+                          ? 'bg-[#E8EDF0] text-[#486774]'
+                          : 'bg-[#F5EEDB] text-[#92712F]'
+                    }`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Storefront preview */}
+        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="flex items-start gap-4">
+            <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]">
+              <Eye size={22} />
+            </div>
+
+            <div>
+              <h3 className="font-semibold">Your storefront matters</h3>
+
+              <p className="mt-1 text-sm text-[#858C83]">
+                Keep your business details and catalogue up to date.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/business/storefront"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#31545A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#244248]"
+          >
+            Edit storefront
+            <ArrowRight size={16} />
+          </Link>
+        </section>
+
+      </div>
+    </DashboardLayout>
+  )
+}
