@@ -12,13 +12,14 @@ import {
 import { Link } from 'react-router-dom'
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
-import { getBusinesses, saveBusinesses } from '../../lib/erranders-demo'
+import { STORAGE, getBusinesses, readList, saveBusinesses, writeList } from '../../lib/erranders-demo'
 
 type Status = 'Pending' | 'Approved' | 'Rejected'
 type BusinessType = 'Product Vendor' | 'Service Provider' | 'Hybrid'
 
 interface Business {
   id: number
+  userId?: string
   name: string
   owner: string
   email: string
@@ -87,10 +88,11 @@ const businessVerificationStatusKey = 'erranders-demo-business-verification-stat
 function getInitialBusinesses(): Business[] {
   try {
     const saved = localStorage.getItem(businessApplicationKey)
-    if (!saved) return initialBusinesses
-    const application = JSON.parse(saved) as Business
-    if (!application || typeof application.id !== 'number') return initialBusinesses
-    return [...initialBusinesses.filter((item) => item.id !== application.id), application]
+    const legacy = saved ? [JSON.parse(saved) as Business] : []
+    const submitted = readList<Business>(STORAGE.businessApplications)
+    const unique = new Map([...legacy, ...submitted].map((item) => [item.id, item]))
+    const demo = initialBusinesses.filter((item) => !Array.from(unique.values()).some((savedItem) => savedItem.id === item.id))
+    return [...demo, ...Array.from(unique.values())]
   } catch {
     return initialBusinesses
   }
@@ -117,18 +119,18 @@ export default function BusinessVerification() {
     )
 
     try {
+      const applications = readList<Business>(STORAGE.businessApplications)
+      const selected = applications.find((item) => item.id === id)
+      writeList(STORAGE.businessApplications, applications.map((item) => item.id === id ? { ...item, status } : item))
       const saved = localStorage.getItem(businessApplicationKey)
       if (saved) {
-        const submittedApplication = JSON.parse(saved) as Business
-        if (submittedApplication.id === id) {
-          localStorage.setItem(
-            businessApplicationKey,
-            JSON.stringify({ ...submittedApplication, status }),
-          )
-          localStorage.setItem(businessVerificationStatusKey, status)
-          const records = getBusinesses()
-          saveBusinesses(records.map((record) => record.ownerId === (submittedApplication as Business & { userId?: string }).userId ? { ...record, reviewStatus: status, verified: status === 'Approved' } : record))
-        }
+        const legacy = JSON.parse(saved) as Business
+        if (legacy.id === id) localStorage.setItem(businessApplicationKey, JSON.stringify({ ...legacy, status }))
+      }
+      if (selected?.userId) {
+        localStorage.setItem(businessVerificationStatusKey, status)
+        const records = getBusinesses()
+        saveBusinesses(records.map((record) => record.ownerId === selected.userId ? { ...record, reviewStatus: status, verified: status === 'Approved' } : record))
       }
     } catch {
       // Keep the current admin session usable if demo storage is unavailable.
