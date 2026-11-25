@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-import { FUTO_AREAS, getTaskerTrust, saveTaskerTrust } from '../../lib/erranders-demo'
+import { FUTO_AREAS, STORAGE, getBusinesses, getTaskerTrust, readList, saveBusinesses, saveTaskerTrust, type BusinessRecord, type BusinessListing } from '../../lib/erranders-demo'
 
 type DemoProduct = {
   id: string
@@ -50,104 +50,86 @@ function DemoNotice({ children }: { children: string }) {
 
 export function BusinessStorefrontManagerPage() {
   const { user } = useAuth()
-  const [name, setName] = useState(() => localStorage.getItem(storefrontKey + '-name') || (user?.name ? user.name + "'s Store" : 'My Store'))
-  const [category, setCategory] = useState(() => localStorage.getItem(storefrontKey + '-category') || 'Food & groceries')
-  const [location, setLocation] = useState(() => localStorage.getItem(storefrontKey + '-location') || 'Eziobodo')
-  const [description, setDescription] = useState(() => localStorage.getItem(storefrontKey + '-description') || 'Tell students what your business offers and why they should visit.')
+  const ownerId = user?.id || 'demo-business'
+  const existing = getBusinesses().find((item) => item.ownerId === ownerId)
+  const [name, setName] = useState(existing?.name || (user?.name ? user.name + "'s Store" : 'My Store'))
+  const [category, setCategory] = useState(existing?.category || 'Food & groceries')
+  const [location, setLocation] = useState(existing?.primaryLocation || 'Eziobodo')
+  const [description, setDescription] = useState(existing?.description || '')
+  const [coverage, setCoverage] = useState<string[]>(existing?.serviceAreas || ['Eziobodo'])
+  const [onlineOnly, setOnlineOnly] = useState(existing?.onlineOnly || false)
+  const [phone, setPhone] = useState(existing?.phone || '')
+  const [whatsapp, setWhatsapp] = useState(existing?.whatsapp || '')
+  const [openingHours, setOpeningHours] = useState(existing?.openingHours || '')
   const [saved, setSaved] = useState(false)
-
+  const toggleArea = (area: string) => setCoverage((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    localStorage.setItem(storefrontKey + '-name', name.trim())
-    localStorage.setItem(storefrontKey + '-category', category)
-    localStorage.setItem(storefrontKey + '-location', location)
-    localStorage.setItem(storefrontKey + '-description', description.trim())
+    const current = getBusinesses()
+    const previous = current.find((item) => item.ownerId === ownerId)
+    const next: BusinessRecord = {
+      id: previous?.id || 'business-' + ownerId,
+      ownerId,
+      name: name.trim(),
+      category,
+      type: previous?.type || 'Hybrid',
+      description: description.trim(),
+      primaryLocation: onlineOnly ? 'Online' : location,
+      serviceAreas: onlineOnly ? [] : coverage,
+      onlineOnly,
+      phone: phone.trim(),
+      whatsapp: whatsapp.trim(),
+      openingHours: openingHours.trim(),
+      logoDataUrl: previous?.logoDataUrl,
+      coverImageDataUrl: previous?.coverImageDataUrl,
+      verified: previous?.verified || false,
+      reviewStatus: previous?.reviewStatus || 'Pending',
+      featured: previous?.featured || false,
+      products: previous?.products || [],
+    }
+    saveBusinesses([...current.filter((item) => item.ownerId !== ownerId), next])
     setSaved(true)
   }
-
   const input = 'w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm text-[#252925] outline-none focus:border-[#78916A]'
-
-  return (
-    <DashboardLayout title="My storefront" description="Set up how your business appears to students in the marketplace.">
-      <div className="mx-auto max-w-4xl space-y-5">
-        <DemoNotice>Your storefront details are saved in this browser only. Public marketplace publishing and admin approval require the backend.</DemoNotice>
-        <form onSubmit={save} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8">
-          <div className="mb-6 flex items-center gap-3"><div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><Store size={22} /></div><div><h2 className="font-semibold">Store information</h2><p className="mt-1 text-xs text-[#858C83]">Keep your business details accurate and easy to recognise.</p></div></div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Business name</span><input required maxLength={70} value={name} onChange={(event) => { setName(event.target.value); setSaved(false) }} className={input} /></label>
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Business category</span><select value={category} onChange={(event) => { setCategory(event.target.value); setSaved(false) }} className={input}>{['Food & groceries', 'Food & drinks', 'Beauty & skincare', 'Fashion & accessories', 'Laundry', 'Beauty services', 'Other services'].map((item) => <option key={item}>{item}</option>)}</select></label>
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Business location</span><select value={location} onChange={(event) => { setLocation(event.target.value); setSaved(false) }} className={input}>{['Eziobodo', 'Umuchima', 'NDDC Hostel', 'Tetfund Boys', 'Tetfund Girls', 'Inside School', 'FUTO'].map((item) => <option key={item}>{item}</option>)}</select></label>
-            <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Store description</span><textarea rows={4} maxLength={500} value={description} onChange={(event) => { setDescription(event.target.value); setSaved(false) }} className={input} /><span className="mt-1 block text-right text-xs text-[#858C83]">{description.length}/500</span></label>
-          </div>
-          <div className="mt-6 flex flex-col-reverse justify-between gap-3 border-t border-[#EEF0EA] pt-5 sm:flex-row sm:items-center">
-            <p className="text-xs text-[#858C83]">Changes are saved locally for this demo.</p>
-            <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Save size={16} /> Save storefront</button>
-          </div>
-          {saved && <p role="status" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#52664C]"><Check size={16} /> Storefront details saved.</p>}
-        </form>
-        <div className="rounded-2xl bg-[#31545A] p-6 text-white"><p className="text-xs font-semibold uppercase tracking-[1.5px] text-white/60">Storefront checklist</p><div className="mt-4 grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-white/10 p-4"><Check size={17} /><p className="mt-2 text-sm font-semibold">Basic details</p><p className="mt-1 text-xs text-white/65">Add your name and location.</p></div><div className="rounded-xl bg-white/10 p-4"><Package size={17} /><p className="mt-2 text-sm font-semibold">Add listings</p><p className="mt-1 text-xs text-white/65">Create products and services.</p></div><div className="rounded-xl bg-white/10 p-4"><ShieldCheck size={17} /><p className="mt-2 text-sm font-semibold">Get verified</p><p className="mt-1 text-xs text-white/65">Admin approval is required.</p></div></div></div>
-      </div>
-    </DashboardLayout>
-  )
+  return <DashboardLayout title="My storefront" description="Build the public business page customers will discover in the Erranders marketplace."><div className="mx-auto max-w-4xl space-y-5"><DemoNotice>Your storefront profile and catalogue share the same demo records as the public marketplace. It becomes visible after admin approval.</DemoNotice><form onSubmit={save} className="space-y-6 rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8"><div><h2 className="font-semibold">Store information</h2><p className="mt-1 text-xs text-[#858C83]">Your public storefront details.</p></div><div className="grid gap-5 sm:grid-cols-2"><label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Business name</span><input required maxLength={70} value={name} onChange={(event) => { setName(event.target.value); setSaved(false) }} className={input} /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Business category</span><select value={category} onChange={(event) => setCategory(event.target.value)} className={input}>{['Food & groceries', 'Food & drinks', 'Beauty & skincare', 'Fashion & accessories', 'Laundry', 'Beauty services', 'Other services'].map((item) => <option key={item}>{item}</option>)}</select></label><label className="block"><span className="mb-2 block text-sm font-semibold">Primary location</span><select value={location} onChange={(event) => setLocation(event.target.value)} disabled={onlineOnly} className={input}>{FUTO_AREAS.map((item) => <option key={item}>{item}</option>)}</select></label><label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Store description</span><textarea required rows={4} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} className={input} /><span className="mt-1 block text-right text-xs text-[#858C83]">{description.length}/500</span></label><label className="block"><span className="mb-2 block text-sm font-semibold">Phone</span><input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className={input} /></label><label className="block"><span className="mb-2 block text-sm font-semibold">WhatsApp number</span><input type="tel" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} className={input} /></label><label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Opening hours</span><input value={openingHours} onChange={(event) => setOpeningHours(event.target.value)} placeholder="e.g. Mon–Sat, 9am–7pm" className={input} /></label></div><label className="flex items-center gap-3 rounded-xl border border-[#DFE2D9] p-4 text-sm"><input type="checkbox" checked={onlineOnly} onChange={(event) => setOnlineOnly(event.target.checked)} className="h-4 w-4 accent-[#31545A]" />This business operates online only</label>{!onlineOnly && <fieldset><legend className="text-sm font-semibold">Areas you serve</legend><div className="mt-3 grid gap-2 sm:grid-cols-2">{FUTO_AREAS.map((area) => <label key={area} className="flex items-center gap-3 rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm"><input type="checkbox" checked={coverage.includes(area)} onChange={() => toggleArea(area)} className="h-4 w-4 accent-[#31545A]" />{area}</label>)}</div></fieldset>}<div className="flex flex-col-reverse justify-between gap-3 border-t border-[#EEF0EA] pt-5 sm:flex-row sm:items-center"><p className="text-xs text-[#858C83]">Changes update your marketplace storefront record.</p><button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Save size={16} /> Save storefront</button></div>{saved && <p role="status" className="text-sm font-semibold text-[#52664C]">Storefront details saved.</p>}</form><div className="rounded-2xl bg-[#31545A] p-6 text-white"><p className="text-xs font-semibold uppercase tracking-[1.5px] text-white/60">Storefront checklist</p><div className="mt-4 grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-white/10 p-4"><Check size={17} /><p className="mt-2 text-sm font-semibold">Basic details</p></div><div className="rounded-xl bg-white/10 p-4"><Package size={17} /><p className="mt-2 text-sm font-semibold">Catalogue</p></div><div className="rounded-xl bg-white/10 p-4"><ShieldCheck size={17} /><p className="mt-2 text-sm font-semibold">Admin approval</p></div></div></div></div></DashboardLayout>
 }
-
 export function BusinessProductsPage() {
-  const [products, setProducts] = useState<DemoProduct[]>(readProducts)
+  const { user } = useAuth()
+  const ownerId = user?.id || 'demo-business'
+  const business = getBusinesses().find((item) => item.ownerId === ownerId)
+  const [products, setProducts] = useState<BusinessListing[]>(business?.products || [])
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
   const [category, setCategory] = useState('Products')
+  const [images, setImages] = useState<string[]>([])
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
-
-  const persist = (next: DemoProduct[]) => {
+  const persist = (next: BusinessListing[]) => {
     setProducts(next)
-    localStorage.setItem(productKey, JSON.stringify(next))
+    const current = getBusinesses()
+    const existing = current.find((item) => item.ownerId === ownerId)
+    const record: BusinessRecord = existing || { id: 'business-' + ownerId, ownerId, name: user?.name ? user.name + "'s Store" : 'My Store', category: 'Other services', type: 'Hybrid', description: '', primaryLocation: 'Eziobodo', serviceAreas: ['Eziobodo'], onlineOnly: false, verified: false, reviewStatus: 'Pending', featured: false, products: [] }
+    saveBusinesses([...current.filter((item) => item.ownerId !== ownerId), { ...record, products: next }])
     setSaved(true)
   }
-
   const addProduct = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const amount = Number(price)
-    if (!name.trim() || !Number.isFinite(amount) || amount <= 0) {
-      setError('Enter a product name and a valid price.')
-      return
-    }
-    const next = [{ id: 'P-' + Date.now(), name: name.trim(), description: description.trim(), price: amount, category }, ...products]
-    persist(next)
-    setName('')
-    setDescription('')
-    setPrice('')
-    setError('')
+    if (!name.trim() || !Number.isFinite(amount) || amount <= 0) { setError('Enter a product or service name and a valid price.'); return }
+    persist([{ id: 'P-' + Date.now(), name: name.trim(), description: description.trim(), price: amount, category, imageDataUrl: images[0], images, available: true }, ...products])
+    setName(''); setDescription(''); setPrice(''); setImages([]); setError('')
   }
-
+  const readImages = (files: FileList | null) => {
+    if (!files) return
+    const selected = Array.from(files).filter((file) => file.type.startsWith('image/')).slice(0, 5)
+    if (selected.some((file) => file.size > 2 * 1024 * 1024)) { setError('Each image must be 2MB or smaller.'); return }
+    Promise.all(selected.map((file) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(file) }))).then(setImages).catch(() => setError('Could not read one of the selected images.'))
+  }
   const removeProduct = (id: string) => persist(products.filter((item) => item.id !== id))
-
-  return (
-    <DashboardLayout title="Products & services" description="Create and manage the listings customers can discover in your store.">
-      <div className="space-y-5">
-        <DemoNotice>Listings are stored in this browser. Image uploads, live publishing and inventory sync are not connected yet.</DemoNotice>
-        <form onSubmit={addProduct} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7">
-          <div className="mb-5 flex items-center gap-3"><div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><Plus size={20} /></div><div><h2 className="font-semibold">Add a listing</h2><p className="mt-1 text-xs text-[#858C83]">Add a product or service to your demo catalogue.</p></div></div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Name</span><input required value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="e.g. Fresh fruit bowl" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Price (₦)</span><input required type="number" min="1" step="1" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="2500" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Listing type</span><select value={category} onChange={(event) => setCategory(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]"><option>Products</option><option>Services</option><option>Food</option><option>Personal care</option><option>Other</option></select></label>
-            <label className="block"><span className="mb-2 block text-sm font-semibold">Short description</span><input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={160} placeholder="What should customers know?" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
-          </div>
-          {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
-          <button type="submit" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Plus size={16} /> Add listing</button>
-          {saved && <span className="ml-3 text-xs font-semibold text-[#52664C]">Saved in this browser</span>}
-        </form>
-        <section className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7">
-          <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Your catalogue</h2><p className="mt-1 text-xs text-[#858C83]">{products.length} listings</p></div><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">Demo inventory</span></div>
-          {products.length ? <div className="mt-5 divide-y divide-[#EEF0EA]">{products.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-[#78916A]">{item.category}</p><h3 className="mt-1 font-semibold">{item.name}</h3><p className="mt-1 text-sm text-[#737B73]">{item.description || 'No description added.'}</p></div><div className="flex items-center justify-between gap-4 sm:justify-end"><p className="font-semibold text-[#31545A]">₦{item.price.toLocaleString('en-NG')}</p><button onClick={() => removeProduct(item.id)} aria-label={'Remove ' + item.name} className="rounded-lg border border-red-100 p-2.5 text-red-600 transition hover:bg-red-50"><Trash2 size={16} /></button></div></article>)}</div> : <p className="py-10 text-center text-sm text-[#858C83]">Your catalogue is empty. Add your first listing above.</p>}
-        </section>
-      </div>
-    </DashboardLayout>
-  )
+  const input = 'w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]'
+  return <DashboardLayout title="Products & services" description="Manage the catalogue shown on your public business storefront."><div className="space-y-5"><DemoNotice>Catalogue edits update the same storefront record used by the public marketplace. Image files are stored in this browser demo; production uploads will use Supabase Storage.</DemoNotice><form onSubmit={addProduct} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7"><h2 className="font-semibold">Add a product or service</h2><div className="mt-5 grid gap-4 md:grid-cols-2"><label className="block"><span className="mb-2 block text-sm font-semibold">Name</span><input required value={name} onChange={(event) => setName(event.target.value)} maxLength={80} className={input} /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Price (₦)</span><input required type="number" min="1" step="1" value={price} onChange={(event) => setPrice(event.target.value)} className={input} /></label><label className="block"><span className="mb-2 block text-sm font-semibold">Listing type</span><select value={category} onChange={(event) => setCategory(event.target.value)} className={input}><option>Products</option><option>Services</option><option>Food</option><option>Personal care</option><option>Other</option></select></label><label className="block"><span className="mb-2 block text-sm font-semibold">Description</span><input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} className={input} /></label><label className="block md:col-span-2"><span className="mb-2 block text-sm font-semibold">Product gallery (up to 5 images, 2MB each)</span><input type="file" accept="image/*" multiple onChange={(event) => readImages(event.target.files)} className="w-full rounded-xl border border-[#DFE2D9] p-3 text-sm" /><span className="mt-1 block text-xs text-[#858C83]">{images.length} images selected</span></label></div>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}<button type="submit" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white"><Plus size={16} /> Add listing</button>{saved && <span className="ml-3 text-xs font-semibold text-[#52664C]">Saved</span>}</form><section className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-7"><div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Your catalogue</h2><p className="mt-1 text-xs text-[#858C83]">{products.length} listings</p></div><span className="rounded-full bg-[#E8EBE2] px-3 py-1 text-xs font-semibold text-[#52664C]">Storefront catalogue</span></div>{products.length ? <div className="mt-5 divide-y divide-[#EEF0EA]">{products.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">{item.imageDataUrl && <img src={item.imageDataUrl} alt={item.name} className="h-16 w-16 rounded-lg object-cover" />}<div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-wide text-[#78916A]">{item.category}</p><h3 className="mt-1 font-semibold">{item.name}</h3><p className="mt-1 text-sm text-[#737B73]">{item.description || 'No description added.'}</p><p className="mt-2 font-semibold text-[#31545A]">₦{item.price.toLocaleString('en-NG')}</p></div><button type="button" onClick={() => removeProduct(item.id)} aria-label={'Remove ' + item.name} className="rounded-lg border border-red-100 p-2.5 text-red-600 hover:bg-red-50"><Trash2 size={16} /></button></article>)}</div> : <p className="py-10 text-center text-sm text-[#858C83]">Your catalogue is empty. Add your first listing above.</p>}</section></div></DashboardLayout>
 }
-
 type DemoOrder = { id: string; customer: string; item: string; amount: number; status: 'New' | 'Processing' | 'Completed' }
 
 const defaultOrders: DemoOrder[] = [
