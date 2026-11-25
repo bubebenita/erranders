@@ -450,7 +450,8 @@ export function CustomerErrandsPage() {
 }
 
 export function TaskerOpportunitiesPage() {
-  const [errands, setErrands] = useState<Errand[]>(() => [...readStoredErrands(), ...sampleErrands])
+  const isVerified = localStorage.getItem('erranders-demo-tasker-verification-status') === 'Approved'
+  const [errands] = useState<Errand[]>(() => [...readStoredErrands(), ...sampleErrands])
   const [category, setCategory] = useState('All')
   const [search, setSearch] = useState('')
   const [applied, setApplied] = useState<string[]>(() => {
@@ -473,6 +474,12 @@ export function TaskerOpportunitiesPage() {
     <DashboardLayout title="Errand opportunities" description="Find open errands around campus and apply to take them on.">
       <div className="space-y-5">
         <DemoNotice>These are sample opportunities and browser-only demo errands. Applying does not notify a real customer.</DemoNotice>
+        {!isVerified && (
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
+            <div><p className="text-sm font-semibold text-amber-900">Tasker verification required</p><p className="mt-1 text-xs leading-5 text-amber-800">You can browse opportunities, but you must be approved before applying for an errand.</p></div>
+            <Link to="/tasker/verification" className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#31545A] underline">Complete verification <ArrowUpRight size={15} /></Link>
+          </div>
+        )}
         <div className="grid gap-3 rounded-2xl border border-[#DFE2D9] bg-white p-4 sm:grid-cols-[1fr_220px]">
           <label className="relative"><span className="sr-only">Search opportunities</span><Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#899188]" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search errands or locations..." className="w-full rounded-xl border border-[#DFE2D9] py-3 pl-10 pr-4 text-sm outline-none focus:border-[#78916A]" /></label>
           <select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-xl border border-[#DFE2D9] bg-white px-3 py-3 text-sm outline-none focus:border-[#78916A]"><option>All</option>{['Shopping', 'Pickup & delivery', 'Laundry', 'Food pickup', 'Other'].map((item) => <option key={item}>{item}</option>)}</select>
@@ -484,7 +491,7 @@ export function TaskerOpportunitiesPage() {
             <h3 className="mt-4 font-semibold">{item.title}</h3>
             <p className="mt-2 text-sm leading-6 text-[#737B73]">{item.description}</p>
             <div className="mt-4 space-y-2 text-xs text-[#737B73]"><p className="flex items-center gap-2"><MapPin size={14} />Pickup: {item.pickup}</p><p className="flex items-center gap-2"><MapPin size={14} />Drop-off: {item.destination}</p></div>
-            <div className="mt-5 flex items-center justify-between border-t border-[#EEF0EA] pt-4"><div><p className="text-[11px] text-[#858C83]">Proposed fee</p><p className="text-lg font-semibold text-[#31545A]">{money(item.price)}</p></div><button disabled={applied.includes(item.id)} onClick={() => apply(item.id)} className="rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#244248] disabled:cursor-not-allowed disabled:bg-[#E8EBE2] disabled:text-[#52664C]">{applied.includes(item.id) ? 'Application sent' : 'Apply for errand'}</button></div>
+            <div className="mt-5 flex items-center justify-between border-t border-[#EEF0EA] pt-4"><div><p className="text-[11px] text-[#858C83]">Proposed fee</p><p className="text-lg font-semibold text-[#31545A]">{money(item.price)}</p></div><button disabled={!isVerified || applied.includes(item.id)} onClick={() => apply(item.id)} className="rounded-xl bg-[#31545A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#244248] disabled:cursor-not-allowed disabled:bg-[#E8EBE2] disabled:text-[#52664C]">{applied.includes(item.id) ? 'Application sent' : isVerified ? 'Apply for errand' : 'Verification required'}</button></div>
           </article>
         ))}</div> : <div className="rounded-2xl border border-dashed border-[#C9D0C4] bg-white px-6 py-14 text-center"><Search className="mx-auto text-[#78916A]" size={28} /><h3 className="mt-3 font-semibold">No matching opportunities</h3><p className="mt-1 text-sm text-[#858C83]">Try a different category or search term.</p></div>}
       </div>
