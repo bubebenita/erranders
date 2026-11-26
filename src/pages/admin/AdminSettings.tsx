@@ -21,6 +21,7 @@ interface PlatformSettings {
   carouselInterval: number
   maxFeaturedBusinesses: number
   productListingsVisible: boolean
+  commissionRate: number
 }
 
 const STORAGE_KEY = 'erranders-admin-settings'
@@ -33,6 +34,7 @@ const defaultSettings: PlatformSettings = {
   carouselInterval: 5,
   maxFeaturedBusinesses: 5,
   productListingsVisible: true,
+  commissionRate: 5,
 }
 
 function Toggle({
@@ -153,7 +155,9 @@ export default function AdminSettings() {
 
   const handleSave = () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+      const safeSettings = { ...settings, commissionRate: Number.isFinite(settings.commissionRate) ? Math.min(100, Math.max(0, settings.commissionRate)) : defaultSettings.commissionRate }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeSettings))
+      setSettings(safeSettings)
       setSaved(true)
     } catch {
       setSaved(false)
@@ -417,12 +421,29 @@ export default function AdminSettings() {
         >
           <SettingCard
             title="Platform commission"
-            description="Customer-paid commission on accepted errands and tasker-service bookings."
+            description="Customer-paid commission on accepted errands and tasker-service bookings. Enter a percentage from 0 to 100."
           >
-            <div className="rounded-xl bg-[#EDF3FB] px-4 py-3">
-              <p className="text-lg font-bold text-[#315E9B]">5%</p>
-              <p className="text-xs text-[#718096]">
-                For agreed prices of ₦1,000 and above
+            <div className="space-y-2">
+              <div className="relative">
+                <input
+                  id="commissionRate"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  inputMode="decimal"
+                  value={settings.commissionRate}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    updateSetting('commissionRate', value === '' ? 0 : Math.min(100, Math.max(0, Number(value))))
+                  }}
+                  className={inputClass + ' pr-10'}
+                  aria-describedby="commissionRateHelp"
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#315E9B]">%</span>
+              </div>
+              <p id="commissionRateHelp" className="text-xs text-[#718096]">
+                Current rate · applies to agreed prices of ₦1,000 and above
               </p>
             </div>
           </SettingCard>
