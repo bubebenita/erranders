@@ -508,3 +508,233 @@ html[data-theme="dark"] [data-theme-scope="admin"] .shadow-md,
 html[data-theme="dark"] [data-theme-scope="admin"] .shadow-lg {
   --tw-shadow-color: rgb(0 0 0 / 0.32);
 }
+
+
+/* =========================================
+   9. ERRANDERS VISUAL POLISH
+   Shared finish for public, workspace and admin screens.
+========================================= */
+
+:root {
+  --color-petrol: #31545A;
+  --color-petrol-deep: #203F44;
+  --color-sage: #B6C98A;
+  --surface-canvas: #F3F4EE;
+  --surface-card: #FFFFFF;
+  --line-soft: #E1E6DC;
+  --shadow-lift: 0 14px 36px rgba(31, 54, 48, 0.09);
+  --shadow-float: 0 22px 60px rgba(31, 54, 48, 0.13);
+}
+
+body {
+  background-image: radial-gradient(ellipse at 12% 0%, rgba(182, 201, 138, 0.10), transparent 34%);
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+a, button, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):active,
+a[class*="rounded"]:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Public homepage */
+main[data-theme-scope="home"] {
+  overflow: clip;
+  background-image:
+    radial-gradient(ellipse at 86% 8%, rgba(182, 201, 138, 0.18), transparent 30%),
+    radial-gradient(ellipse at 0% 46%, rgba(49, 84, 90, 0.045), transparent 32%);
+}
+
+main[data-theme-scope="home"] > header {
+  box-shadow: 0 5px 24px rgba(35, 58, 50, 0.045);
+}
+
+main[data-theme-scope="home"] > header a[href="/"] span:first-child {
+  border-radius: 13px;
+  box-shadow: 0 7px 18px rgba(49, 84, 90, 0.20);
+}
+
+main[data-theme-scope="home"] > section:first-of-type h1 {
+  letter-spacing: -0.082em;
+}
+
+main[data-theme-scope="home"] > section:first-of-type > div:nth-child(2) > div {
+  border-radius: 26px;
+  box-shadow: 0 24px 70px rgba(34, 61, 54, 0.11);
+}
+
+main[data-theme-scope="home"] a[class*="bg-[#31545A]"],
+main[data-theme-scope="home"] button[class*="bg-[#31545A]"] {
+  box-shadow: 0 9px 20px rgba(49, 84, 90, 0.18);
+}
+
+main[data-theme-scope="home"] a[class*="bg-[#31545A]"]:hover,
+main[data-theme-scope="home"] button[class*="bg-[#31545A]"]:hover {
+  box-shadow: 0 13px 26px rgba(49, 84, 90, 0.24);
+  transform: translateY(-2px);
+}
+
+main[data-theme-scope="home"] section [class*="rounded"][class*="border"],
+main[data-theme-scope="home"] section [class*="shadow-"] {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+main[data-theme-scope="home"] section [class*="rounded"][class*="border"]:hover {
+  border-color: rgba(49, 84, 90, 0.28);
+}
+
+/* Customer, tasker and business workspaces */
+[data-theme-scope="workspace"] {
+  background-color: #F2F4EF;
+  background-image:
+    radial-gradient(ellipse at 92% 0%, rgba(182, 201, 138, 0.16), transparent 28%),
+    linear-gradient(180deg, rgba(255,255,255,0.38), transparent 360px);
+}
+
+[data-theme-scope="workspace"] main {
+  position: relative;
+}
+
+[data-theme-scope="workspace"] main section[class*="rounded-2xl"][class*="bg-[#31545A]"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  background-image: linear-gradient(118deg, #24464B 0%, #31545A 56%, #41666A 100%);
+  box-shadow: 0 18px 42px rgba(37, 70, 73, 0.18);
+}
+
+[data-theme-scope="workspace"] main section[class*="rounded-2xl"][class*="bg-[#31545A]"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 240px;
+  height: 240px;
+  right: -90px;
+  top: -130px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(255,255,255,0.035), 0 0 0 58px rgba(255,255,255,0.025);
+  pointer-events: none;
+}
+
+[data-theme-scope="workspace"] main section[class*="rounded-xl"][class*="border"],
+[data-theme-scope="workspace"] main section[class*="rounded-2xl"][class*="border"],
+[data-theme-scope="workspace"] main div[class*="rounded-xl"][class*="border"],
+[data-theme-scope="workspace"] main div[class*="rounded-2xl"][class*="border"] {
+  box-shadow: 0 7px 22px rgba(35, 54, 45, 0.045);
+}
+
+[data-theme-scope="workspace"] main a[class*="bg-[#31545A]"],
+[data-theme-scope="workspace"] main button[class*="bg-[#31545A]"] {
+  box-shadow: 0 7px 16px rgba(49, 84, 90, 0.15);
+}
+
+[data-theme-scope="workspace"] main a[class*="bg-[#31545A]"]:hover,
+[data-theme-scope="workspace"] main button[class*="bg-[#31545A]"]:hover {
+  box-shadow: 0 11px 22px rgba(49, 84, 90, 0.22);
+  transform: translateY(-1px);
+}
+
+/* Admin workspace: retain its separate navy identity, with clearer depth. */
+[data-theme-scope="admin"] {
+  background-image:
+    radial-gradient(ellipse at 92% 0%, rgba(90, 139, 202, 0.12), transparent 30%),
+    linear-gradient(180deg, rgba(255,255,255,0.32), transparent 380px);
+}
+
+[data-theme-scope="admin"] main section[class*="rounded-2xl"][class*="bg-[#102A56]"] {
+  box-shadow: 0 18px 42px rgba(16, 42, 86, 0.18);
+}
+
+[data-theme-scope="admin"] main section[class*="rounded-xl"][class*="border"],
+[data-theme-scope="admin"] main section[class*="rounded-2xl"][class*="border"],
+[data-theme-scope="admin"] main div[class*="rounded-xl"][class*="border"],
+[data-theme-scope="admin"] main div[class*="rounded-2xl"][class*="border"] {
+  box-shadow: 0 7px 22px rgba(16, 42, 86, 0.045);
+}
+
+/* Form controls should feel deliberate and remain easy to use on mobile. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  border-radius: 12px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #78916A;
+  box-shadow: 0 0 0 4px rgba(182, 201, 138, 0.20);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  [data-theme-scope="workspace"] main,
+  [data-theme-scope="admin"] main {
+    padding-top: 1.35rem;
+    padding-bottom: 2rem;
+  }
+
+  [data-theme-scope="workspace"] main section[class*="rounded-2xl"][class*="bg-[#31545A]"] {
+    border-radius: 22px;
+  }
+
+  main[data-theme-scope="home"] > section:first-of-type {
+    gap: 2.25rem;
+    padding-top: 3.25rem;
+    padding-bottom: 4rem;
+  }
+
+  main[data-theme-scope="home"] > section:first-of-type h1 {
+    font-size: clamp(3rem, 14vw, 4.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main[data-theme-scope="home"] > section:first-of-type > div:nth-child(2) > div,
+  [data-theme-scope="workspace"] main section[class*="rounded-xl"][class*="border"],
+  [data-theme-scope="workspace"] main section[class*="rounded-2xl"][class*="border"],
+  [data-theme-scope="admin"] main section[class*="rounded-xl"][class*="border"],
+  [data-theme-scope="admin"] main section[class*="rounded-2xl"][class*="border"] {
+    transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms ease;
+  }
+}
+
+/* Dark mode keeps the new depth without introducing bright surfaces. */
+html[data-theme="dark"] body {
+  background-image: radial-gradient(ellipse at 12% 0%, rgba(83, 122, 98, 0.12), transparent 36%);
+}
+
+html[data-theme="dark"] [data-theme-scope="workspace"] {
+  background-image: radial-gradient(ellipse at 92% 0%, rgba(111, 145, 99, 0.12), transparent 30%);
+}
+
+html[data-theme="dark"] [data-theme-scope="workspace"] main section[class*="rounded-2xl"][class*="bg-[#31545A]"] {
+  background-image: linear-gradient(118deg, #1B3638 0%, #24464B 58%, #31545A 100%);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="dark"] [data-theme-scope="workspace"] main section[class*="rounded-xl"][class*="border"],
+html[data-theme="dark"] [data-theme-scope="workspace"] main section[class*="rounded-2xl"][class*="border"],
+html[data-theme="dark"] [data-theme-scope="workspace"] main div[class*="rounded-xl"][class*="border"],
+html[data-theme="dark"] [data-theme-scope="workspace"] main div[class*="rounded-2xl"][class*="border"],
+html[data-theme="dark"] [data-theme-scope="admin"] main section[class*="rounded-xl"][class*="border"],
+html[data-theme="dark"] [data-theme-scope="admin"] main section[class*="rounded-2xl"][class*="border"] {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
