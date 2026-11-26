@@ -369,6 +369,13 @@ type BusinessVerificationApplication = {
   businessEvidenceDataUrl: string
   addressProofDataUrl: string
   declarationsConfirmed: boolean
+  guarantorFullName: string
+  guarantorPhone: string
+  guarantorAddress: string
+  guarantorRelationship: string
+  guarantorIdentityType: string
+  guarantorIdentityDataUrl: string
+  guarantorConsentConfirmed: boolean
   submitted: string
   status: BusinessApplicationStatus
 }
@@ -397,6 +404,13 @@ export function BusinessVerificationApplicationPage() {
   const [businessEvidenceDataUrl, setBusinessEvidenceDataUrl] = useState('')
   const [addressProofDataUrl, setAddressProofDataUrl] = useState('')
   const [declarationsConfirmed, setDeclarationsConfirmed] = useState(false)
+  const [guarantorFullName, setGuarantorFullName] = useState('')
+  const [guarantorPhone, setGuarantorPhone] = useState('')
+  const [guarantorAddress, setGuarantorAddress] = useState('')
+  const [guarantorRelationship, setGuarantorRelationship] = useState('')
+  const [guarantorIdentityType, setGuarantorIdentityType] = useState('National ID / NIN slip')
+  const [guarantorIdentityDataUrl, setGuarantorIdentityDataUrl] = useState('')
+  const [guarantorConsentConfirmed, setGuarantorConsentConfirmed] = useState(false)
   const [error, setError] = useState('')
 
   const areas = [...BUSINESS_AREAS, 'Online only']
@@ -431,6 +445,14 @@ export function BusinessVerificationApplicationPage() {
       setError('Confirm that the information and documents are accurate before submitting.')
       return
     }
+    if (!guarantorFullName.trim() || !guarantorPhone.trim() || !guarantorAddress.trim() || !guarantorRelationship.trim() || !guarantorIdentityDataUrl) {
+      setError('Complete the guarantor details and attach the guarantor identity document.')
+      return
+    }
+    if (!guarantorConsentConfirmed) {
+      setError('Confirm that the guarantor has given permission to act as your guarantor and share their details.')
+      return
+    }
     const application: BusinessVerificationApplication = {
       id: Date.now(),
       userId: user?.id || 'demo-business',
@@ -450,6 +472,13 @@ export function BusinessVerificationApplicationPage() {
       businessEvidenceDataUrl,
       addressProofDataUrl,
       declarationsConfirmed,
+      guarantorFullName: guarantorFullName.trim(),
+      guarantorPhone: guarantorPhone.trim(),
+      guarantorAddress: guarantorAddress.trim(),
+      guarantorRelationship: guarantorRelationship.trim(),
+      guarantorIdentityType,
+      guarantorIdentityDataUrl,
+      guarantorConsentConfirmed,
       submitted: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
       status: 'Pending',
     }
@@ -498,7 +527,18 @@ export function BusinessVerificationApplicationPage() {
                <label className="block"><span className="mb-2 block text-sm font-semibold">Proof of business address</span><p className="mb-2 text-xs text-[#858C83]">For example: a recent utility bill, tenancy document or other document showing the operating address. Online-only businesses may provide a business platform/profile document.</p><input required type="file" accept="image/*,application/pdf" onChange={(event) => readEvidence(event.target.files?.[0], setAddressProofDataUrl)} className="w-full rounded-xl border border-[#DFE2D9] p-3 text-sm" />{addressProofDataUrl && <span className="mt-1 block text-xs text-green-700">Address evidence attached</span>}</label>
                <label className="flex items-start gap-3 rounded-xl bg-[#F1F3EC] p-4 text-xs leading-5 text-[#65705F]"><input type="checkbox" checked={declarationsConfirmed} onChange={(event) => setDeclarationsConfirmed(event.target.checked)} className="mt-1 h-4 w-4 accent-[#31545A]" /><span>I confirm that I own or am authorised to represent this business, the information is accurate, and I have permission to submit these documents.</span></label>
              </section>
-             <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">What happens next?</h3><p className="mt-2 text-xs leading-5 text-[#65705F]">An administrator checks the owner's identity, business evidence, address and contact details. Erranders may contact the owner or request additional evidence. CAC registration is requested only where the business claims to be registered; informal businesses can still apply.</p></div>
+             <section className="mt-7 space-y-4 rounded-2xl border border-[#DFE2D9] p-5">
+               <div><h3 className="text-sm font-semibold text-[#31545A]">Guarantor details — required</h3><p className="mt-1 text-xs leading-5 text-[#65705F]">Provide an adult who knows you and can confirm your identity and business. Ask for their permission before sharing their details or ID document.</p></div>
+               <label className="block"><span className="mb-2 block text-sm font-semibold">Guarantor's full legal name</span><input required value={guarantorFullName} onChange={(event) => setGuarantorFullName(event.target.value)} maxLength={100} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /></label>
+               <div className="grid gap-4 sm:grid-cols-2">
+                 <label className="block"><span className="mb-2 block text-sm font-semibold">Phone number</span><input required type="tel" value={guarantorPhone} onChange={(event) => setGuarantorPhone(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /></label>
+                 <label className="block"><span className="mb-2 block text-sm font-semibold">Relationship to you</span><input required value={guarantorRelationship} onChange={(event) => setGuarantorRelationship(event.target.value)} placeholder="e.g. Lecturer, employer, family friend" maxLength={80} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /></label>
+               </div>
+               <label className="block"><span className="mb-2 block text-sm font-semibold">Guarantor's residential address</span><textarea required rows={2} value={guarantorAddress} onChange={(event) => setGuarantorAddress(event.target.value)} maxLength={300} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm" /></label>
+               <label className="block"><span className="mb-2 block text-sm font-semibold">Guarantor's identity document</span><select value={guarantorIdentityType} onChange={(event) => setGuarantorIdentityType(event.target.value)} className="mb-2 w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm"><option>National ID / NIN slip</option><option>Voter's card</option><option>Driver's licence</option><option>International passport</option></select><input required type="file" accept="image/*,application/pdf" onChange={(event) => readEvidence(event.target.files?.[0], setGuarantorIdentityDataUrl)} className="w-full rounded-xl border border-[#DFE2D9] p-3 text-sm" />{guarantorIdentityDataUrl && <span className="mt-1 block text-xs text-green-700">Guarantor identity document attached</span>}</label>
+               <label className="flex items-start gap-3 rounded-xl bg-[#F1F3EC] p-4 text-xs leading-5 text-[#65705F]"><input type="checkbox" checked={guarantorConsentConfirmed} onChange={(event) => setGuarantorConsentConfirmed(event.target.checked)} className="mt-1 h-4 w-4 accent-[#31545A]" /><span>I confirm the guarantor has agreed to act as my guarantor and has authorised me to submit their contact details and identity document for verification.</span></label>
+             </section>
+             <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">What happens next?</h3><p className="mt-2 text-xs leading-5 text-[#65705F]">An administrator checks the owner's identity, business evidence, address, and guarantor details. Erranders may contact the owner or guarantor for confirmation. CAC registration is requested only where the business claims to be registered; informal businesses can still apply.</p></div>
             {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
             <button type="submit" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white">Submit for review <ArrowRight size={16} /></button>
           </form>
