@@ -100,6 +100,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       roles: Array.from(new Set([role, ...additionalRoles].filter((item) => item !== 'admin'))),
     }
 
+    if (newUser.roles?.includes('customer')) {
+      const customerQueueKey = 'erranders-customer-verification'
+      try {
+        const existing = JSON.parse(localStorage.getItem(customerQueueKey) || '[]') as Array<Record<string, unknown>>
+        const alreadyRegistered = existing.some((entry) => entry.id === newUser.id || entry.email === newUser.email)
+        if (!alreadyRegistered) {
+          existing.unshift({
+            ...newUser,
+            registeredAt: new Date().toISOString(),
+            verificationStatus: 'Pending',
+          })
+          localStorage.setItem(customerQueueKey, JSON.stringify(existing))
+        }
+      } catch {
+        // Registration should remain usable if demo storage is unavailable.
+      }
+    }
+
     setUser(newUser)
   }
 
