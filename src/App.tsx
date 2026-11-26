@@ -16,6 +16,7 @@ import TaskerVerification from './pages/admin/TaskerVerification'
 import TaskCardVerification from './pages/admin/TaskCardVerification'
 import BusinessVerification from './pages/admin/BusinessVerification'
 import UserManagement from './pages/admin/UserManagement'
+import CustomerVerification from './pages/admin/CustomerVerification'
 import AdminSettings from './pages/admin/AdminSettings'
 
 import {
@@ -95,6 +96,7 @@ function App() {
           <Route path="/admin/tasks" element={<TaskCardVerification />} />
           <Route path="/admin/businesses" element={<BusinessVerification />} />
           <Route path="/admin/users" element={<UserManagement />} />
+          <Route path="/admin/customers" element={<CustomerVerification />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
         </Route>
 
