@@ -355,11 +355,20 @@ type BusinessVerificationApplication = {
   userId: string
   name: string
   owner: string
+  ownerLegalName: string
   email: string
+  phone: string
   type: 'Product Vendor' | 'Service Provider' | 'Hybrid'
   description: string
   location: string
   coverage: string[]
+  registrationType: 'CAC registered' | 'Unregistered / informal business'
+  registrationNumber?: string
+  identityDocumentType: string
+  identityDocumentDataUrl: string
+  businessEvidenceDataUrl: string
+  addressProofDataUrl: string
+  declarationsConfirmed: boolean
   submitted: string
   status: BusinessApplicationStatus
 }
@@ -379,15 +388,47 @@ export function BusinessVerificationApplicationPage() {
   const [description, setDescription] = useState('')
   const [location, setLocation] = useState('Eziobodo')
   const [coverage, setCoverage] = useState<string[]>([])
+  const [ownerLegalName, setOwnerLegalName] = useState(user?.name || '')
+  const [phone, setPhone] = useState('')
+  const [registrationType, setRegistrationType] = useState<BusinessVerificationApplication['registrationType']>('Unregistered / informal business')
+  const [registrationNumber, setRegistrationNumber] = useState('')
+  const [identityDocumentType, setIdentityDocumentType] = useState('National ID / NIN slip')
+  const [identityDocumentDataUrl, setIdentityDocumentDataUrl] = useState('')
+  const [businessEvidenceDataUrl, setBusinessEvidenceDataUrl] = useState('')
+  const [addressProofDataUrl, setAddressProofDataUrl] = useState('')
+  const [declarationsConfirmed, setDeclarationsConfirmed] = useState(false)
   const [error, setError] = useState('')
 
   const areas = [...BUSINESS_AREAS, 'Online only']
+  const readEvidence = (file: File | undefined, setter: (value: string) => void) => {
+    if (!file) return
+    if (!(file.type.startsWith('image/') || file.type === 'application/pdf') || file.size > 400 * 1024) {
+      setError('Upload an image or PDF no larger than 400KB. Use sample documents only in this demo.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => { setter(String(reader.result)); setError('') }
+    reader.onerror = () => setError('The selected file could not be read.')
+    reader.readAsDataURL(file)
+  }
   const toggleArea = (area: string) => setCoverage((current) => current.includes(area) ? current.filter((item) => item !== area) : [...current, area])
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!businessName.trim() || !description.trim() || (!location && coverage.length === 0)) {
-      setError('Add your business name, description and a physical location or service area.')
+    if (!businessName.trim() || !description.trim() || !ownerLegalName.trim() || !phone.trim() || (!location && coverage.length === 0)) {
+      setError('Complete the business, owner, contact and location details.')
+      return
+    }
+    if (!identityDocumentDataUrl || !businessEvidenceDataUrl || !addressProofDataUrl) {
+      setError('Upload an owner identity document, business evidence and proof of business address.')
+      return
+    }
+    if (registrationType === 'CAC registered' && !registrationNumber.trim()) {
+      setError('Enter the CAC registration number or choose the unregistered business option.')
+      return
+    }
+    if (!declarationsConfirmed) {
+      setError('Confirm that the information and documents are accurate before submitting.')
       return
     }
     const application: BusinessVerificationApplication = {
@@ -395,11 +436,20 @@ export function BusinessVerificationApplicationPage() {
       userId: user?.id || 'demo-business',
       name: businessName.trim(),
       owner: user?.name || 'Demo Business Owner',
+      ownerLegalName: ownerLegalName.trim(),
       email: user?.email || 'business@erranders.demo',
+      phone: phone.trim(),
       type,
       description: description.trim(),
       location,
       coverage,
+      registrationType,
+      registrationNumber: registrationType === 'CAC registered' ? registrationNumber.trim() : undefined,
+      identityDocumentType,
+      identityDocumentDataUrl,
+      businessEvidenceDataUrl,
+      addressProofDataUrl,
+      declarationsConfirmed,
       submitted: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
       status: 'Pending',
     }
@@ -418,7 +468,7 @@ export function BusinessVerificationApplicationPage() {
   return (
     <DashboardLayout title="Business verification" description="Submit your business details for administrator review.">
       <div className="mx-auto max-w-3xl space-y-5">
-        <DemoNotice>Your application is stored in this browser for the demo. Document checks, contact verification and admin review are not connected to a live service.</DemoNotice>
+        <DemoNotice>Demo only: uploaded files are stored in this browser's local storage and are not securely transmitted. Use dummy/sample documents only — never upload real identity documents until secure backend storage and access controls are implemented.</DemoNotice>
         {existing ? (
           <section className="rounded-2xl border border-[#DFE2D9] bg-white p-6 sm:p-8">
             <div className="flex items-start gap-4"><div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]"><Store size={23} /></div><div><h2 className="font-semibold">Business application submitted</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Your storefront must be approved before it can be listed publicly.</p><span className={'mt-4 inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + (existing.status === 'Approved' ? 'bg-green-50 text-green-700' : existing.status === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')}>{existing.status}</span></div></div>
@@ -429,15 +479,26 @@ export function BusinessVerificationApplicationPage() {
           </section>
         ) : (
           <form onSubmit={submit} className="rounded-2xl border border-[#DFE2D9] bg-white p-5 sm:p-8">
-            <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">Business onboarding</p><h2 className="mt-2 text-xl font-semibold">Tell us about your business</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Accurate details help the Erranders team review your business before it appears in the marketplace.</p></div>
+            <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">Business onboarding</p><h2 className="mt-2 text-xl font-semibold">Business owner verification</h2><p className="mt-1 text-sm leading-6 text-[#737B73]">Erranders checks the owner's identity, business evidence and operating address before approving a public storefront.</p></div>
             <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Owner's full legal name</span><input required maxLength={100} value={ownerLegalName} onChange={(event) => setOwnerLegalName(event.target.value)} autoComplete="name" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+              <label className="block"><span className="mb-2 block text-sm font-semibold">Owner's phone number</span><input required type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="e.g. 080..." autoComplete="tel" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
+              <label className="block"><span className="mb-2 block text-sm font-semibold">Business registration</span><select value={registrationType} onChange={(event) => setRegistrationType(event.target.value as BusinessVerificationApplication['registrationType'])} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]"><option>Unregistered / informal business</option><option>CAC registered</option></select></label>
+              {registrationType === 'CAC registered' && <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">CAC registration number</span><input required value={registrationNumber} onChange={(event) => setRegistrationNumber(event.target.value)} maxLength={40} className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>}
               <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">Business name</span><input required maxLength={80} value={businessName} onChange={(event) => setBusinessName(event.target.value)} placeholder="Your registered or trading name" className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
               <label className="block"><span className="mb-2 block text-sm font-semibold">Business type</span><select value={type} onChange={(event) => setType(event.target.value as BusinessVerificationApplication['type'])} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]"><option>Product Vendor</option><option>Service Provider</option><option>Hybrid</option></select></label>
               <label className="block"><span className="mb-2 block text-sm font-semibold">Primary location</span><select value={location} onChange={(event) => setLocation(event.target.value)} className="w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm outline-none focus:border-[#78916A]"><option value="">Not specified</option>{areas.map((area) => <option key={area}>{area}</option>)}</select></label>
               <label className="block sm:col-span-2"><span className="mb-2 block text-sm font-semibold">What does your business offer?</span><textarea required rows={4} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe your products or services..." className="w-full rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm outline-none focus:border-[#78916A]" /></label>
             </div>
             <fieldset className="mt-6"><legend className="text-sm font-semibold">Areas you serve</legend><div className="mt-3 grid gap-2 sm:grid-cols-2">{areas.map((area) => <label key={area} className="flex items-center gap-3 rounded-xl border border-[#DFE2D9] px-4 py-3 text-sm"><input type="checkbox" checked={coverage.includes(area)} onChange={() => toggleArea(area)} className="h-4 w-4 accent-[#31545A]" />{area}</label>)}</div></fieldset>
-            <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">Review requirements</h3><p className="mt-2 text-xs leading-5 text-[#65705F]">The platform team reviews your business details, contact information and service coverage. Approval is required before your storefront is made public.</p></div>
+            <section className="mt-7 space-y-4 rounded-2xl border border-[#DFE2D9] p-5">
+               <div><h3 className="text-sm font-semibold text-[#31545A]">Required verification evidence</h3><p className="mt-1 text-xs leading-5 text-[#65705F]">Provide clear, readable documents. Accepted formats: image or PDF, maximum 400KB each.</p></div>
+               <label className="block"><span className="mb-2 block text-sm font-semibold">Owner identity document</span><select value={identityDocumentType} onChange={(event) => setIdentityDocumentType(event.target.value)} className="mb-2 w-full rounded-xl border border-[#DFE2D9] bg-white px-4 py-3 text-sm"><option>National ID / NIN slip</option><option>Voter's card</option><option>Driver's licence</option><option>International passport</option></select><input required type="file" accept="image/*,application/pdf" onChange={(event) => readEvidence(event.target.files?.[0], setIdentityDocumentDataUrl)} className="w-full rounded-xl border border-[#DFE2D9] p-3 text-sm" />{identityDocumentDataUrl && <span className="mt-1 block text-xs text-green-700">Identity document attached</span>}</label>
+               <label className="block"><span className="mb-2 block text-sm font-semibold">Proof that the business operates</span><p className="mb-2 text-xs text-[#858C83]">For example: a photo of your shop/signboard, workspace, products or completed work.</p><input required type="file" accept="image/*,application/pdf" onChange={(event) => readEvidence(event.target.files?.[0], setBusinessEvidenceDataUrl)} className="w-full rounded-xl border border-[#DFE2D9] p-3 text-sm" />{businessEvidenceDataUrl && <span className="mt-1 block text-xs text-green-700">Business evidence attached</span>}</label>
+               <label className="block"><span className="mb-2 block text-sm font-semibold">Proof of business address</span><p className="mb-2 text-xs text-[#858C83]">For example: a recent utility bill, tenancy document or other document showing the operating address. Online-only businesses may provide a business platform/profile document.</p><input required type="file" accept="image/*,application/pdf" onChange={(event) => readEvidence(event.target.files?.[0], setAddressProofDataUrl)} className="w-full rounded-xl border border-[#DFE2D9] p-3 text-sm" />{addressProofDataUrl && <span className="mt-1 block text-xs text-green-700">Address evidence attached</span>}</label>
+               <label className="flex items-start gap-3 rounded-xl bg-[#F1F3EC] p-4 text-xs leading-5 text-[#65705F]"><input type="checkbox" checked={declarationsConfirmed} onChange={(event) => setDeclarationsConfirmed(event.target.checked)} className="mt-1 h-4 w-4 accent-[#31545A]" /><span>I confirm that I own or am authorised to represent this business, the information is accurate, and I have permission to submit these documents.</span></label>
+             </section>
+             <div className="mt-6 rounded-xl bg-[#F1F3EC] p-4"><h3 className="text-sm font-semibold text-[#31545A]">What happens next?</h3><p className="mt-2 text-xs leading-5 text-[#65705F]">An administrator checks the owner's identity, business evidence, address and contact details. Erranders may contact the owner or request additional evidence. CAC registration is requested only where the business claims to be registered; informal businesses can still apply.</p></div>
             {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
             <button type="submit" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#31545A] px-5 py-3 text-sm font-semibold text-white">Submit for review <ArrowRight size={16} /></button>
           </form>
