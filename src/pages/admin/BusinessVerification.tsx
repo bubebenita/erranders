@@ -22,7 +22,16 @@ interface Business {
   userId?: string
   name: string
   owner: string
+  ownerLegalName?: string
   email: string
+  phone?: string
+  registrationType?: string
+  registrationNumber?: string
+  identityDocumentType?: string
+  identityDocumentDataUrl?: string
+  businessEvidenceDataUrl?: string
+  addressProofDataUrl?: string
+  declarationsConfirmed?: boolean
   type: BusinessType
   description: string
   location: string
@@ -112,6 +121,7 @@ export default function BusinessVerification() {
   const [search, setSearch] = useState('')
   const [selectedBusiness, setSelectedBusiness] =
     useState<Business | null>(null)
+  const [reviewChecks, setReviewChecks] = useState<string[]>([])
 
   const toggleFeatured = (business: Business) => {
     if (!business.userId || business.status !== 'Approved') return
@@ -306,7 +316,7 @@ export default function BusinessVerification() {
                   </div>
 
                   <button
-                    onClick={() => setSelectedBusiness(business)}
+                    onClick={() => { setSelectedBusiness(business); setReviewChecks([]) }}
                     className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE5F2] px-4 py-2.5 text-sm font-semibold text-[#315C91] transition hover:bg-[#F4F7FC]"
                   >
                     <Eye size={16} />
@@ -354,8 +364,12 @@ export default function BusinessVerification() {
 
               <div className="mt-6 space-y-4">
                 <Detail label="Business name" value={selectedBusiness.name} />
-                <Detail label="Owner" value={selectedBusiness.owner} />
+                <Detail label="Account name" value={selectedBusiness.owner} />
+                <Detail label="Owner's legal name" value={selectedBusiness.ownerLegalName || 'Not supplied'} />
                 <Detail label="Email" value={selectedBusiness.email} />
+                <Detail label="Phone" value={selectedBusiness.phone || 'Not supplied'} />
+                <Detail label="Registration" value={selectedBusiness.registrationType || 'Not supplied'} />
+                {selectedBusiness.registrationNumber && <Detail label="CAC registration number" value={selectedBusiness.registrationNumber} />}
                 <Detail label="Business type" value={selectedBusiness.type} />
                 <Detail
                   label="Description"
@@ -370,6 +384,15 @@ export default function BusinessVerification() {
                   value={selectedBusiness.submitted}
                 />
 
+                <div className="rounded-xl border border-[#DCE5F2] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Submitted evidence</p>
+                  <div className="mt-3 space-y-3 text-sm">
+                    <EvidenceLink label={selectedBusiness.identityDocumentType || 'Owner identity document'} value={selectedBusiness.identityDocumentDataUrl} />
+                    <EvidenceLink label="Business operation evidence" value={selectedBusiness.businessEvidenceDataUrl} />
+                    <EvidenceLink label="Business address evidence" value={selectedBusiness.addressProofDataUrl} />
+                  </div>
+                  <p className="mt-3 text-xs text-gray-500">Declaration confirmed: {selectedBusiness.declarationsConfirmed ? 'Yes' : 'No'}</p>
+                </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
                     Service coverage
@@ -388,12 +411,25 @@ export default function BusinessVerification() {
               </div>
 
               {selectedBusiness.status === 'Pending' ? (
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                <>
+                <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-sm font-semibold text-amber-900">Mandatory manual review</p>
+                  <p className="mt-1 text-xs leading-5 text-amber-800">Open each submitted file and independently confirm that it is genuine, readable and consistent with the application. Tick each check only after completing it.</p>
+                  <div className="mt-3 space-y-3 text-sm text-amber-950">
+                    {[
+                      ['identity', 'Owner identity matches the applicant and account details'],
+                      ['business', 'Business evidence supports that the business genuinely operates'],
+                      ['address', 'Address evidence and contact details are consistent with the claimed location'],
+                    ].map(([key, label]) => <label key={key} className="flex items-start gap-2"><input type="checkbox" checked={reviewChecks.includes(key)} onChange={(event) => setReviewChecks((current) => event.target.checked ? [...current, key] : current.filter((item) => item !== key))} className="mt-0.5 h-4 w-4 accent-[#31545A]" /><span>{label}</span></label>)}
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                   <button
                     onClick={() =>
                       updateStatus(selectedBusiness.id, 'Approved')
                     }
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                    disabled={reviewChecks.length !== 3}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <CheckCircle2 size={17} />
                     Approve business
@@ -409,6 +445,7 @@ export default function BusinessVerification() {
                     Reject
                   </button>
                 </div>
+                </>
               ) : (
                 <div className="mt-7 rounded-lg bg-[#F4F7FC] p-4 text-sm text-gray-600">
                   This business has already been {selectedBusiness.status.toLowerCase()}.
@@ -430,6 +467,11 @@ export default function BusinessVerification() {
       </div>
     </DashboardLayout>
   )
+}
+
+function EvidenceLink({ label, value }: { label: string; value?: string }) {
+  if (!value) return <p className="text-xs text-red-600">{label}: Not provided</p>
+  return <a href={value} target="_blank" rel="noreferrer" className="inline-flex font-semibold text-[#315C91] underline underline-offset-2">{label} — open attachment</a>
 }
 
 function StatCard({
