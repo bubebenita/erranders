@@ -428,7 +428,7 @@ export default function BusinessVerification() {
                     onClick={() =>
                       updateStatus(selectedBusiness.id, 'Approved')
                     }
-                    disabled={reviewChecks.length !== 3}
+                    disabled={reviewChecks.length !== 3 || !selectedBusiness.identityDocumentDataUrl || !selectedBusiness.businessEvidenceDataUrl || !selectedBusiness.addressProofDataUrl || !selectedBusiness.declarationsConfirmed}
                     className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <CheckCircle2 size={17} />
