@@ -32,6 +32,13 @@ interface Business {
   businessEvidenceDataUrl?: string
   addressProofDataUrl?: string
   declarationsConfirmed?: boolean
+  guarantorFullName?: string
+  guarantorPhone?: string
+  guarantorAddress?: string
+  guarantorRelationship?: string
+  guarantorIdentityType?: string
+  guarantorIdentityDataUrl?: string
+  guarantorConsentConfirmed?: boolean
   type: BusinessType
   description: string
   location: string
@@ -370,6 +377,10 @@ export default function BusinessVerification() {
                 <Detail label="Phone" value={selectedBusiness.phone || 'Not supplied'} />
                 <Detail label="Registration" value={selectedBusiness.registrationType || 'Not supplied'} />
                 {selectedBusiness.registrationNumber && <Detail label="CAC registration number" value={selectedBusiness.registrationNumber} />}
+                <Detail label="Guarantor" value={selectedBusiness.guarantorFullName || 'Not supplied'} />
+                <Detail label="Guarantor phone" value={selectedBusiness.guarantorPhone || 'Not supplied'} />
+                <Detail label="Relationship to owner" value={selectedBusiness.guarantorRelationship || 'Not supplied'} />
+                <Detail label="Guarantor address" value={selectedBusiness.guarantorAddress || 'Not supplied'} />
                 <Detail label="Business type" value={selectedBusiness.type} />
                 <Detail
                   label="Description"
@@ -390,8 +401,10 @@ export default function BusinessVerification() {
                     <EvidenceLink label={selectedBusiness.identityDocumentType || 'Owner identity document'} value={selectedBusiness.identityDocumentDataUrl} />
                     <EvidenceLink label="Business operation evidence" value={selectedBusiness.businessEvidenceDataUrl} />
                     <EvidenceLink label="Business address evidence" value={selectedBusiness.addressProofDataUrl} />
+                    <EvidenceLink label={selectedBusiness.guarantorIdentityType || 'Guarantor identity document'} value={selectedBusiness.guarantorIdentityDataUrl} />
                   </div>
-                  <p className="mt-3 text-xs text-gray-500">Declaration confirmed: {selectedBusiness.declarationsConfirmed ? 'Yes' : 'No'}</p>
+                  <p className="mt-3 text-xs text-gray-500">Owner declaration confirmed: {selectedBusiness.declarationsConfirmed ? 'Yes' : 'No'}</p>
+                  <p className="mt-1 text-xs text-gray-500">Guarantor consent confirmed: {selectedBusiness.guarantorConsentConfirmed ? 'Yes' : 'No'}</p>
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
@@ -420,6 +433,7 @@ export default function BusinessVerification() {
                       ['identity', 'Owner identity matches the applicant and account details'],
                       ['business', 'Business evidence supports that the business genuinely operates'],
                       ['address', 'Address evidence and contact details are consistent with the claimed location'],
+                      ['guarantor', 'Guarantor identity, contact details and relationship have been checked and the guarantor has been contacted or independently confirmed'],
                     ].map(([key, label]) => <label key={key} className="flex items-start gap-2"><input type="checkbox" checked={reviewChecks.includes(key)} onChange={(event) => setReviewChecks((current) => event.target.checked ? [...current, key] : current.filter((item) => item !== key))} className="mt-0.5 h-4 w-4 accent-[#31545A]" /><span>{label}</span></label>)}
                   </div>
                 </div>
@@ -428,7 +442,7 @@ export default function BusinessVerification() {
                     onClick={() =>
                       updateStatus(selectedBusiness.id, 'Approved')
                     }
-                    disabled={reviewChecks.length !== 3 || !selectedBusiness.identityDocumentDataUrl || !selectedBusiness.businessEvidenceDataUrl || !selectedBusiness.addressProofDataUrl || !selectedBusiness.declarationsConfirmed}
+                    disabled={reviewChecks.length !== 4 || !selectedBusiness.identityDocumentDataUrl || !selectedBusiness.businessEvidenceDataUrl || !selectedBusiness.addressProofDataUrl || !selectedBusiness.declarationsConfirmed || !selectedBusiness.guarantorFullName || !selectedBusiness.guarantorPhone || !selectedBusiness.guarantorAddress || !selectedBusiness.guarantorRelationship || !selectedBusiness.guarantorIdentityDataUrl || !selectedBusiness.guarantorConsentConfirmed}
                     className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <CheckCircle2 size={17} />
