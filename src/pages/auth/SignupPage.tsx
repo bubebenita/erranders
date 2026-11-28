@@ -31,9 +31,8 @@ export default function SignupPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F5F5F0] px-5 py-12">
       <div className="w-full max-w-md">
-        <Link to="/" className="inline-flex items-center gap-3 text-2xl font-bold tracking-tight text-[#252925]">
-          <img src="/errandas-mark.svg" alt="" aria-hidden="true" className="brand-mark h-9 w-9" />
-          errandas<span className="text-[#78916A]">.</span>
+        <Link to="/" className="text-2xl font-bold tracking-tight text-[#252925]">
+          erranders<span className="text-[#78916A]">.</span>
         </Link>
 
         <div className="mt-10 border border-[#DFE2D9] bg-white p-7 shadow-sm sm:p-10">

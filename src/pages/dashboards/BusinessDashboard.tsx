@@ -56,7 +56,7 @@ export default function BusinessDashboard() {
   return (
     <DashboardLayout
       title="Business overview"
-      description="Manage your business on Erranders."
+      description="Manage your business on Errandas."
     >
       <div className="space-y-8">
 

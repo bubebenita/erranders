@@ -179,10 +179,12 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 border-b border-[#DFE2D9] bg-[#F5F5F0]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="/" className="flex items-center gap-2.5">
-            <img src="/errandas-mark.svg" alt="" aria-hidden="true" className="brand-mark h-10 w-10 shrink-0" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#31545A] text-lg font-bold text-white">
+              e.
+            </span>
 
             <span className="text-[22px] font-bold tracking-[-1.2px]">
-              errandas<span className="text-[#78916A]">.</span>
+              erranders<span className="text-[#78916A]">.</span>
             </span>
           </a>
 
@@ -643,7 +645,7 @@ export default function HomePage() {
         </p>
 
         <h3 className="mt-3 text-2xl font-semibold tracking-tight">
-          Have a business? Bring it to Errandas.
+          Have a business? Bring it to Erranders.
         </h3>
 
         <p className="mt-3 max-w-[500px] text-sm leading-7 text-[#737B73]">
@@ -677,7 +679,7 @@ export default function HomePage() {
             </h2>
 
             <p className="mt-6 max-w-[410px] text-sm leading-7 text-[#737B73]">
-              Errandas connects students who need things done with other
+              Erranders connects students who need things done with other
               students willing to do them. You can request an errand, browse
               available services or earn by becoming a tasker.
             </p>
@@ -686,7 +688,7 @@ export default function HomePage() {
               href="/signup"
               className="mt-8 inline-flex items-center gap-3 border-b border-[#31545A] pb-2 text-sm font-semibold text-[#31545A]"
             >
-              Join Errandas
+              Join Erranders
               <ArrowUpRight size={17} />
             </a>
           </div>
@@ -730,7 +732,7 @@ export default function HomePage() {
             </h2>
 
             <p className="mt-5 max-w-[530px] text-sm leading-7 text-[#D2DEDA]">
-              Apply to become an Errandas tasker. Choose the areas you can
+              Apply to become an Erranders tasker. Choose the areas you can
               cover, receive errand requests and earn for helping other
               students.
             </p>
@@ -762,7 +764,7 @@ export default function HomePage() {
             </h2>
 
             <p className="mt-4 text-sm leading-7 text-[#737B73]">
-              Errandas is being built around the places students live, study
+              Erranders is being built around the places students live, study
               and move through every day.
             </p>
           </div>
@@ -809,7 +811,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center lg:px-12">
           <div>
             <a href="/" className="text-xl font-bold tracking-[-1px]">
-              errandas<span className="text-[#78916A]">.</span>
+              erranders<span className="text-[#78916A]">.</span>
             </a>
             <p className="mt-2 text-xs text-[#858C83]">
               Making campus life a little easier.
@@ -835,7 +837,7 @@ export default function HomePage() {
           </div>
 
           <span className="text-xs text-[#969D94]">
-            © {new Date().getFullYear()} Errandas
+            © {new Date().getFullYear()} Erranders
           </span>
         </div>
       </footer>

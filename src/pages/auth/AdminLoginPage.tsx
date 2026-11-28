@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#52647D] transition hover:text-[#174EA6]"
         >
           <ArrowLeft size={16} />
-          Back to Erranders
+          Back to Errandas
         </Link>
 
         <section className="mt-7 overflow-hidden rounded-2xl border border-[#DCE5F2] bg-white shadow-[0_24px_70px_rgba(16,42,86,0.10)]">
@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
 
               <p className="mt-2 max-w-xs text-sm leading-6 text-blue-100/80">
                 Sign in with your authorised administrator account to manage
-                the Erranders platform.
+                the Errandas platform.
               </p>
             </div>
 
@@ -81,7 +81,7 @@ export default function AdminLoginPage() {
                   autoComplete="username"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="name@erranders.com"
+                  placeholder="you@example.com"
                   className="w-full rounded-xl border border-[#DCE4EF] bg-[#F8FAFD] px-4 py-3.5 text-sm text-[#182D4C] outline-none transition placeholder:text-[#9AA8BA] focus:border-[#315E9B] focus:ring-4 focus:ring-[#315E9B]/10"
                 />
               </div>
@@ -115,7 +115,7 @@ export default function AdminLoginPage() {
         </section>
 
         <p className="mt-5 text-center text-xs text-[#8795A8]">
-          Erranders Administration · Demo access
+          Errandas Administration · Demo access
         </p>
       </div>
     </main>

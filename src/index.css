@@ -738,20 +738,3 @@ html[data-theme="dark"] [data-theme-scope="admin"] main section[class*="rounded-
 html[data-theme="dark"] [data-theme-scope="admin"] main section[class*="rounded-2xl"][class*="border"] {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
-
-
-/* Errandas visual refinement — preserve petrol, sage and warm cream. */
-.brand-mark{display:inline-block;object-fit:contain;filter:drop-shadow(0 5px 10px rgba(49,84,90,.14))}
-main[data-theme-scope="home"]>header{border-bottom-color:rgba(49,84,90,.12);box-shadow:0 8px 28px rgba(35,58,50,.055)}
-main[data-theme-scope="home"]>header a[href="/"]{transition:opacity 160ms ease,transform 160ms ease}
-main[data-theme-scope="home"]>header a[href="/"]:hover{opacity:.88;transform:translateY(-1px)}
-main[data-theme-scope="home"]>section:first-of-type{position:relative;isolation:isolate;min-height:620px}
-main[data-theme-scope="home"]>section:first-of-type::before{content:"";position:absolute;z-index:-1;width:min(48vw,620px);aspect-ratio:1;right:-9%;top:2%;border:1px solid rgba(49,84,90,.075);border-radius:50%;box-shadow:0 0 0 34px rgba(182,201,138,.045),0 0 0 78px rgba(49,84,90,.025);pointer-events:none}
-main[data-theme-scope="home"]>section:first-of-type h1{max-width:760px;line-height:.98;text-wrap:balance}
-main[data-theme-scope="home"] #services article,main[data-theme-scope="home"] #marketplace article{border-radius:22px;box-shadow:0 8px 24px rgba(35,54,45,.045);transition:transform 200ms ease,box-shadow 200ms ease,border-color 200ms ease}
-main[data-theme-scope="home"] #services article:hover,main[data-theme-scope="home"] #marketplace article:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(31,54,48,.09);border-color:rgba(49,84,90,.24)}
-[data-theme-scope="workspace"]>div>header{box-shadow:0 5px 22px rgba(35,54,45,.045)}
-[data-theme-scope="workspace"] main article[class*="rounded-2xl"][class*="border"]:hover{border-color:rgba(49,84,90,.24);box-shadow:0 12px 30px rgba(35,54,45,.075)}
-[data-theme-scope="workspace"] aside a[aria-current="page"]{box-shadow:inset 3px 0 0 #78916A}
-@media(max-width:640px){main[data-theme-scope="home"]>section:first-of-type{min-height:auto}main[data-theme-scope="home"]>section:first-of-type::before{width:75vw;right:-38%;top:10%}main[data-theme-scope="home"] #services article,main[data-theme-scope="home"] #marketplace article{border-radius:18px}}
-@media(prefers-reduced-motion:reduce){main[data-theme-scope="home"] #services article,main[data-theme-scope="home"] #marketplace article,[data-theme-scope="workspace"] main article{transition:none}}

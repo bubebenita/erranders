@@ -52,7 +52,7 @@ export default function TaskerDashboard() {
 
             <p className="mt-2 max-w-md text-sm leading-6 text-white/75">
               Discover nearby errands, manage your jobs and grow your
-              earnings with Erranders.
+              earnings with Errandas.
             </p>
           </div>
 

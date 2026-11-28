@@ -102,7 +102,7 @@ export default function CustomerDashboard() {
           <div className="mb-4">
             <h3 className="text-lg font-semibold">Your activity</h3>
             <p className="mt-1 text-sm text-[#858C83]">
-              A quick look at your Erranders activity.
+              A quick look at your Errandas activity.
             </p>
           </div>
 

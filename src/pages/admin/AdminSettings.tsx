@@ -27,7 +27,7 @@ interface PlatformSettings {
 const STORAGE_KEY = 'erranders-admin-settings'
 
 const defaultSettings: PlatformSettings = {
-  appName: 'Erranders',
+  appName: 'Errandas',
   supportEmail: 'support@erranders.com',
   supportPhone: '',
   featuredCarousel: true,
@@ -193,7 +193,7 @@ export default function AdminSettings() {
               </h2>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100">
-                Manage how Erranders operates, how businesses appear
+                Manage how Errandas operates, how businesses appear
                 in the marketplace and how platform policies are
                 presented.
               </p>
@@ -205,7 +205,7 @@ export default function AdminSettings() {
         <Section
           icon={Globe}
           title="Platform Information"
-          description="Basic information displayed across Erranders."
+          description="Basic information displayed across Errandas."
         >
           <div className="grid gap-5 pt-4 sm:grid-cols-2">
             <div>
@@ -465,7 +465,7 @@ export default function AdminSettings() {
           </SettingCard>
           <SettingCard
             title="Payment processing fees"
-            description="Paystack processing fees are absorbed by Erranders."
+            description="Paystack processing fees are absorbed by Errandas."
           >
             <span className="font-semibold text-[#182D4C]">
               Platform responsibility

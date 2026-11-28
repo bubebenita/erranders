@@ -139,7 +139,7 @@ export default function AdminDashboard() {
   return (
     <DashboardLayout
       title="Admin overview"
-      description="Monitor and manage the Erranders platform."
+      description="Monitor and manage the Errandas platform."
     >
       <div className="space-y-8">
 
@@ -157,7 +157,7 @@ export default function AdminDashboard() {
               </h2>
 
               <p className="mt-2 max-w-lg text-sm leading-6 text-blue-100/80">
-                Here's what's happening across the Erranders platform.
+                Here's what's happening across the Errandas platform.
                 Monitor activity, review submissions and manage operations.
               </p>
             </div>
