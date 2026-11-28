@@ -151,7 +151,7 @@ export default function UserManagement() {
   return (
     <DashboardLayout
       title="User management"
-      description="Manage registered accounts across the Erranders platform."
+      description="Manage registered accounts across the Errandas platform."
     >
       <div className="space-y-7">
         <Link

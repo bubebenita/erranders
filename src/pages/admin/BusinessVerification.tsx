@@ -163,7 +163,7 @@ export default function BusinessVerification() {
           reviewHistory: [...(current.reviewHistory || []), {
             action: status === 'Approved' ? 'Approved' : status === 'Rejected' ? 'Rejected' : status === 'Needs information' ? 'More information requested' : status === 'Appeal pending' ? 'Appeal received for review' : 'Status updated',
             note: note || (status === 'Approved' ? 'Application approved.' : 'Application status updated.'),
-            actor: 'Erranders admin',
+            actor: 'Errandas admin',
             at: now,
           }],
         }
@@ -221,7 +221,7 @@ export default function BusinessVerification() {
   return (
     <DashboardLayout
       title="Business verification"
-      description="Review businesses applying to join the Erranders marketplace."
+      description="Review businesses applying to join the Errandas marketplace."
     >
       <div className="space-y-7">
         <Link
