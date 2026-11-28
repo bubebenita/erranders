@@ -38,7 +38,7 @@ export default function SignupPage() {
 
         <div className="mt-10 border border-[#DFE2D9] bg-white p-7 shadow-sm sm:p-10">
           <h1 className="text-3xl font-semibold tracking-tight">
-            Join Erranders.
+            Join Errandas.
           </h1>
 
           <p className="mt-2 text-sm text-[#737B73]">

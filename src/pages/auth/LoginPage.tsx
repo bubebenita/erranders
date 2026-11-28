@@ -45,7 +45,7 @@ export default function LoginPage() {
           </h1>
 
           <p className="mt-2 text-sm text-[#737B73]">
-            Sign in to continue with Erranders.
+            Sign in to continue with Errandas.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
@@ -100,7 +100,7 @@ export default function LoginPage() {
 
           <div className="mt-7 border-t border-[#EEF0EA] pt-6">
             <p className="text-center text-sm text-[#737B73]">
-              New to Erranders?{' '}
+              New to Errandas?{' '}
               <Link to="/signup" className="font-semibold text-[#31545A]">
                 Create an account
               </Link>
