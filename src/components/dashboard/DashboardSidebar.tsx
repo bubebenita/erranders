@@ -170,10 +170,10 @@ export default function DashboardSidebar() {
           <NavLink
             to="/"
             onClick={() => setMobileOpen(false)}
-            className={`text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}
+            className={`flex items-center gap-3 text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}
           >
-            erranders
-            <span className={theme.brandAccent}>.</span>
+            <img src="/errandas-mark.svg" alt="" aria-hidden="true" className="brand-mark h-9 w-9 shrink-0" />
+            <span>errandas<span className={theme.brandAccent}>.</span></span>
           </NavLink>
 
           <p className={`mt-2 text-xs font-medium tracking-wide ${theme.muted}`}>
