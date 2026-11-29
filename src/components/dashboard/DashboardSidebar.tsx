@@ -136,17 +136,19 @@ export default function DashboardSidebar() {
 
   return (
     <>
-      {/* Mobile navigation button */}
-      <button
-        type="button"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
-        aria-expanded={mobileOpen}
-        aria-controls="dashboard-sidebar"
-        className={`fixed left-4 top-4 z-[60] rounded-xl border bg-white p-3 shadow-sm transition hover:bg-gray-50 md:hidden ${theme.mobileButton}`}
-      >
-        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
+      {/* Keep the menu trigger outside the drawer; the close control lives inside it. */}
+      {!mobileOpen && (
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open navigation"
+          aria-expanded={false}
+          aria-controls="dashboard-sidebar"
+          className={`fixed left-4 top-4 z-[60] rounded-xl border bg-white p-3 shadow-sm transition hover:bg-gray-50 md:hidden ${theme.mobileButton}`}
+        >
+          <Menu size={20} />
+        </button>
+      )}
 
       {/* Mobile overlay */}
       {mobileOpen && (
@@ -165,16 +167,27 @@ export default function DashboardSidebar() {
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Brand */}
-        <div className={`border-b px-6 py-7 ${theme.divider}`}>
-          <NavLink
-            to="/"
-            onClick={() => setMobileOpen(false)}
-            className={`flex items-center gap-3 text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}
-          >
-            <img src="/errandas-mark.svg" alt="" aria-hidden="true" className="brand-mark h-9 w-9 shrink-0" />
-            <span>errandas<span className={theme.brandAccent}>.</span></span>
-          </NavLink>
+        {/* Brand and mobile close control */}
+        <div className={`border-b px-6 py-6 ${theme.divider}`}>
+          <div className="flex items-center justify-between gap-3">
+            <NavLink
+              to="/"
+              onClick={() => setMobileOpen(false)}
+              className={`flex min-w-0 items-center gap-3 text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}
+            >
+              <img src="/errandas-mark.svg" alt="" aria-hidden="true" className="brand-mark h-9 w-9 shrink-0" />
+              <span>errandas<span className={theme.brandAccent}>.</span></span>
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border md:hidden ${theme.mobileButton}`}
+            >
+              <X size={20} />
+            </button>
+          </div>
 
           <p className={`mt-2 text-xs font-medium tracking-wide ${theme.muted}`}>
             {roleLabels[activeRole]}
