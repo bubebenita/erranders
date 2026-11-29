@@ -173,7 +173,7 @@ export default function DashboardHeader({
               {unreadCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className={`absolute right-[7px] top-[6px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-white ${theme.indicator}`}
+                  className={`absolute -right-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white px-0.5 text-[9px] font-bold leading-none text-white shadow-sm ${theme.indicator}`}
                 >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
@@ -184,9 +184,9 @@ export default function DashboardHeader({
               <section
                 id="dashboard-notifications"
                 aria-label="Notifications"
-                className={`absolute right-0 top-[calc(100%+12px)] z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border shadow-xl ${theme.panel}`}
+                className={`fixed right-3 top-[88px] z-[70] w-[min(340px,calc(100vw-1.5rem))] overflow-hidden rounded-xl border shadow-[0_12px_36px_rgba(20,35,28,0.14)] sm:absolute sm:right-0 sm:top-[calc(100%+10px)] sm:w-[340px] ${theme.panel}`}
               >
-                <div className="flex items-center justify-between gap-3 border-b border-black/5 px-4 py-4">
+                <div className="flex items-center justify-between gap-3 border-b border-black/5 px-4 py-3.5">
                   <div>
                     <h2 className={`text-sm font-semibold ${theme.panelTitle}`}>Notifications</h2>
                     <p className={`mt-0.5 text-xs ${theme.panelMuted}`}>
@@ -205,7 +205,7 @@ export default function DashboardHeader({
                   )}
                 </div>
 
-                <div className="max-h-[min(420px,65vh)] overflow-y-auto">
+                <div className="max-h-[min(360px,60vh)] overflow-y-auto">
                   {notifications.length > 0 ? (
                     <ul className="divide-y divide-black/5">
                       {notifications.map((notification) => (
