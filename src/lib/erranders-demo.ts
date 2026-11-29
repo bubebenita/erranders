@@ -66,6 +66,15 @@ export interface TaskerServiceBooking {
   createdAt: string
 }
 
+export interface TaskerOfferMessage {
+  id: string
+  senderId: string
+  senderRole: 'customer' | 'tasker'
+  amount: number
+  message?: string
+  createdAt: string
+}
+
 export interface TaskerOffer {
   id: string
   errandId: string
@@ -73,8 +82,11 @@ export interface TaskerOffer {
   taskerName: string
   proposedPrice: number
   customerCounterPrice?: number
+  currentPrice?: number
+  lastOfferBy?: 'customer' | 'tasker'
+  history?: TaskerOfferMessage[]
   message: string
-  status: 'Pending' | 'Accepted' | 'Declined' | 'Countered'
+  status: 'Pending' | 'Countered' | 'TaskerCountered' | 'Accepted' | 'Declined'
   createdAt: string
 }
 
