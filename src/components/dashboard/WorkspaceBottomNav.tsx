@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { Home, ClipboardList, Search, Store, BriefcaseBusiness, Wallet } from 'lucide-react'
+import { Home, ClipboardList, Search, Store, Wallet } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
 const customerItems = [
