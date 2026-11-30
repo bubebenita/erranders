@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import DashboardSidebar from './DashboardSidebar'
 import DashboardHeader from './DashboardHeader'
+import WorkspaceBottomNav from './WorkspaceBottomNav'
 import { useAuth } from '../../context/AuthContext'
 
 interface DashboardLayoutProps {
@@ -31,9 +32,10 @@ export default function DashboardLayout({
       <div className="min-w-0 flex-1">
         <DashboardHeader title={title} description={description} />
 
-        <main className="mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <main className="mx-auto w-full max-w-[1500px] px-5 pt-8 pb-28 sm:px-8 lg:px-10 lg:py-10 md:pb-10">
           {children}
         </main>
+        <WorkspaceBottomNav />
       </div>
     </div>
   )
