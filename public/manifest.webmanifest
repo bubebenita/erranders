@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Errandas",
+  "short_name": "Errandas",
+  "description": "Campus life, made easier. Find trusted help for errands, deliveries and local services.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#111A19",
+  "theme_color": "#1B2927",
+  "categories": ["lifestyle", "shopping", "social"],
+  "icons": [
+    {
+      "src": "/errandas-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/errandas-mark.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
