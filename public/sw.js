@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'errandas-pwa-'
-const CACHE_NAME = `${CACHE_PREFIX}v1`
-const APP_SHELL = ['/', '/index.html', '/offline.html', '/errandas-mark.svg', '/errandas-mark.svg']
+const CACHE_NAME = `${CACHE_PREFIX}v2`
+const APP_SHELL = ['/', '/index.html', '/offline.html', '/errandas-mark.svg', '/icons/apple-touch-icon.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -75,8 +75,8 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'Errandas'
   const options = {
     body: payload.body || 'You have a new update.',
-    icon: '/errandas-mark.svg',
-    badge: '/errandas-mark.svg',
+    icon: '/icons/apple-touch-icon.png',
+    badge: '/icons/apple-touch-icon.png',
     data: { url: payload.url || '/' },
     tag: payload.tag || 'errandas-update',
     renotify: Boolean(payload.renotify),
