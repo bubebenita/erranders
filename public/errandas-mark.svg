@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-<rect width="64" height="64" rx="19" fill="#31545A"/>
-<path d="M32 12.5c-9.1 0-16.5 7.4-16.5 16.5 0 12.1 16.5 25.5 16.5 25.5S48.5 41.1 48.5 29c0-9.1-7.4-16.5-16.5-16.5Z" stroke="#B6C98A" stroke-width="3.2" stroke-linejoin="round"/>
-<path d="M37.5 22.5H26.8v13.2h10.7M26.8 29.1h8.1" stroke="#F5F5F0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="42.7" cy="42.4" r="3.1" fill="#B6C98A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Errandas location and campus mark</title>
+  <rect width="512" height="512" rx="112" fill="#101D3D"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M282 137c20 0 20 26 40 26s20-26 40-26 20 26 40 26"/>
+    <path d="M282 243c20 0 20 26 40 26s20-26 40-26 20 26 40 26"/>
+    <path d="M282 349c20 0 20 26 40 26s20-26 40-26 20 26 40 26"/>
+  </g>
+  <path d="M190 92c-67 0-121 54-121 121 0 86 121 207 121 207s121-121 121-207c0-67-54-121-121-121Z" fill="#FFFFFF"/>
+  <circle cx="190" cy="211" r="43" fill="#101D3D"/>
 </svg>
