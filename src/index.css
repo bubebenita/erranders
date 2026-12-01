@@ -791,3 +791,59 @@ main[data-theme-scope="home"] #services .mt-12.grid > button:hover {
   main[data-theme-scope="home"] #services .mt-12.grid > button,
   [data-theme-scope="workspace"] aside nav a { transition: none; }
 }
+
+
+/* Mobile workspace navigation: explicit theme tokens avoid translucent
+   Tailwind utility colours leaking into the opposite colour scheme. */
+.workspace-bottom-nav {
+  border-top: 1px solid #DFE2D9;
+  background: rgba(255, 255, 255, 0.96);
+  color: #252925;
+  box-shadow: 0 -8px 24px rgba(37, 41, 37, 0.08);
+}
+
+.workspace-bottom-nav__link {
+  color: #737B73;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.workspace-bottom-nav__link:hover {
+  background: #F5F5F0;
+  color: #31545A;
+}
+
+.workspace-bottom-nav__link.is-active {
+  background: #E8EBE2;
+  color: #31545A;
+}
+
+.workspace-bottom-nav__link:focus-visible {
+  outline: 2px solid #78916A;
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .workspace-bottom-nav {
+  border-top-color: #354A40;
+  background: rgba(23, 37, 32, 0.97);
+  color: #EAF1EB;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .workspace-bottom-nav__link {
+  color: #A8B8AD;
+}
+
+html[data-theme="dark"] .workspace-bottom-nav__link:hover {
+  background: #22342D;
+  color: #EAF1EB;
+}
+
+html[data-theme="dark"] .workspace-bottom-nav__link.is-active {
+  background: #2B4036;
+  color: #DCE9C2;
+}
+
+html[data-theme="dark"] .workspace-bottom-nav__link:focus-visible {
+  outline-color: #B6C98A;
+}
