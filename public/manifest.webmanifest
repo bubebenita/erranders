@@ -9,8 +9,18 @@
   "orientation": "portrait-primary",
   "background_color": "#101D3D",
   "theme_color": "#101D3D",
-  "categories": ["lifestyle", "shopping", "social"],
+  "categories": [
+    "lifestyle",
+    "shopping",
+    "social"
+  ],
   "icons": [
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/errandas-mark.svg",
       "sizes": "any",
