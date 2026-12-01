@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-  <title id="title">Errandas location and campus mark</title>
-  <rect width="512" height="512" rx="112" fill="#101D3D"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M282 137c20 0 20 26 40 26s20-26 40-26 20 26 40 26"/>
-    <path d="M282 243c20 0 20 26 40 26s20-26 40-26 20 26 40 26"/>
-    <path d="M282 349c20 0 20 26 40 26s20-26 40-26 20 26 40 26"/>
-  </g>
-  <path d="M190 92c-67 0-121 54-121 121 0 86 121 207 121 207s121-121 121-207c0-67-54-121-121-121Z" fill="#FFFFFF"/>
-  <circle cx="190" cy="211" r="43" fill="#101D3D"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Errandas app icon</title>
+  <rect width="512" height="512" rx="112" fill="#351B2B"/>
+  <path d="M74 185h178l-38 31H36l38-31Zm-5 78h140l-38 31H31l38-31Z" fill="#F28C45"/>
+  <path d="M355 78H190c-25 0-42 16-49 40l-69 276h155l28-75H197l17-65h115l25-76H233l13-53h83l26-47Z" fill="#F7F1E8"/>
+  <path d="M369 236c-43 0-78 35-78 78 0 57 78 132 78 132s78-75 78-132c0-43-35-78-78-78Z" fill="#F28C45"/>
+  <circle cx="369" cy="314" r="27" fill="#351B2B"/>
+  <path d="M151 418c75-35 161-38 244-9" fill="none" stroke="#F28C45" stroke-width="17" stroke-linecap="round"/>
 </svg>
