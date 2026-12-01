@@ -178,12 +178,8 @@ export default function HomePage() {
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#DFE2D9] bg-[#F5F5F0]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <a href="/" className="flex items-center gap-2.5">
-            <img src="/errandas-mark.svg" alt="" aria-hidden="true" className="brand-mark h-10 w-10 shrink-0" />
-
-            <span className="text-[22px] font-bold tracking-[-1.2px]">
-              errandas<span className="text-[#78916A]">.</span>
-            </span>
+          <a href="/" className="flex items-center" aria-label="Errandas home">
+            <img src="/errandas-logo.svg" alt="Errandas" className="h-11 w-auto max-w-[190px]" />
           </a>
 
           <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#626A63] md:flex">
@@ -808,8 +804,8 @@ export default function HomePage() {
       <footer className="border-t border-[#DFE2D9] bg-[#F5F5F0]">
         <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center lg:px-12">
           <div>
-            <a href="/" className="text-xl font-bold tracking-[-1px]">
-              errandas<span className="text-[#78916A]">.</span>
+            <a href="/" className="inline-flex items-center" aria-label="Errandas home">
+              <img src="/errandas-logo.svg" alt="Errandas" className="h-10 w-auto max-w-[180px]" />
             </a>
             <p className="mt-2 text-xs text-[#858C83]">
               Making campus life a little easier.
