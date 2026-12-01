@@ -42,7 +42,7 @@ export default function TaskerDashboard() {
       <div className="space-y-8">
 
         {/* Welcome banner */}
-        <section className="flex flex-col justify-between gap-5 rounded-2xl bg-[#31545A] p-6 text-white sm:flex-row sm:items-center sm:p-8">
+        <section className="flex flex-col justify-between gap-5 rounded-[24px] bg-[#351B2B] p-6 text-white shadow-[0_20px_55px_rgba(53,27,43,0.14)] sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="text-sm text-white/70">Tasker workspace</p>
 
@@ -58,7 +58,7 @@ export default function TaskerDashboard() {
 
           <Link
             to="/tasker/opportunities"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#c6d69f]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F28C45] px-5 py-3 text-sm font-semibold text-[#241820] transition hover:bg-[#F6A66E]"
           >
             Find opportunities
             <ArrowUpRight size={17} />
@@ -66,13 +66,13 @@ export default function TaskerDashboard() {
         </section>
 
         {/* Demo notice */}
-        <div className="flex items-start gap-3 rounded-lg border border-[#DFE2D9] bg-white px-4 py-3">
-          <div className="mt-0.5 rounded-full bg-[#E8EBE2] p-1.5 text-[#31545A]">
+        <div className="flex items-start gap-3 rounded-lg border border-[#E8DCD2] bg-white px-4 py-3">
+          <div className="mt-0.5 rounded-full bg-[#E8EBE2] p-1.5 text-[#351B2B]">
             <BriefcaseBusiness size={15} />
           </div>
 
-          <p className="text-xs leading-5 text-[#737B73]">
-            <span className="font-semibold text-[#252925]">
+          <p className="text-xs leading-5 text-[#74665F]">
+            <span className="font-semibold text-[#241820]">
               Demo dashboard.
             </span>{' '}
             Statistics and job listings are sample data. No real earnings
@@ -81,16 +81,16 @@ export default function TaskerDashboard() {
         </div>
 
         {/* Verification status */}
-        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#E8DCD2] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="flex items-start gap-4">
-            <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]">
+            <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#351B2B]">
               <ShieldCheck size={23} />
             </div>
 
             <div>
               <h3 className="font-semibold">Tasker verification</h3>
 
-              <p className="mt-1 text-sm text-[#858C83]">
+              <p className="mt-1 text-sm text-[#83766E]">
                 {isVerified
                   ? 'Your special Verified Tasker badge is active. Customers can identify you as a trusted tasker.'
                   : isStudentApproved
@@ -110,7 +110,7 @@ export default function TaskerDashboard() {
             </span>
             {isVerified && <span className="rounded-full border border-[#DCE5F2] bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#315C91]">Special trust badge · premium pricing eligible</span>}
             {!isStudentApproved && (
-              <Link to="/tasker/verification" className="text-sm font-semibold text-[#31545A] hover:underline">
+              <Link to="/tasker/verification" className="text-sm font-semibold text-[#351B2B] hover:underline">
                 {verificationStatus === 'Pending' ? 'View application' : 'Start verification'}
               </Link>
             )}
@@ -122,7 +122,7 @@ export default function TaskerDashboard() {
           <div className="mb-4">
             <h3 className="text-lg font-semibold">Your performance</h3>
 
-            <p className="mt-1 text-sm text-[#858C83]">
+            <p className="mt-1 text-sm text-[#83766E]">
               Your tasker activity at a glance.
             </p>
           </div>
@@ -131,45 +131,45 @@ export default function TaskerDashboard() {
             {stats.map(({ label, value, detail, icon: Icon }) => (
               <div
                 key={label}
-                className="rounded-xl border border-[#DFE2D9] bg-white p-5"
+                className="rounded-xl border border-[#E8DCD2] bg-white p-5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#737B73]">{label}</span>
+                  <span className="text-sm text-[#74665F]">{label}</span>
 
-                  <div className="rounded-lg bg-[#E8EBE2] p-2 text-[#31545A]">
+                  <div className="rounded-lg bg-[#E8EBE2] p-2 text-[#351B2B]">
                     <Icon size={19} />
                   </div>
                 </div>
 
                 <p className="mt-5 text-2xl font-semibold">{value}</p>
 
-                <p className="mt-1 text-xs text-[#858C83]">{detail}</p>
+                <p className="mt-1 text-xs text-[#83766E]">{detail}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Opportunities */}
-        <section className="overflow-hidden rounded-xl border border-[#DFE2D9] bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0EA] px-5 py-5 sm:px-6">
+        <section className="overflow-hidden rounded-xl border border-[#E8DCD2] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0E6DE] px-5 py-5 sm:px-6">
             <div>
               <h3 className="font-semibold">Available opportunities</h3>
 
-              <p className="mt-1 text-xs text-[#858C83]">
+              <p className="mt-1 text-xs text-[#83766E]">
                 Errands you may be interested in.
               </p>
             </div>
 
             <Link
               to="/tasker/opportunities"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#31545A] hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#351B2B] hover:underline"
             >
               View all
               <ArrowRight size={15} />
             </Link>
           </div>
 
-          <div className="divide-y divide-[#EEF0EA]">
+          <div className="divide-y divide-[#F0E6DE]">
             {opportunities.map((opportunity) => (
               <div
                 key={opportunity.id}
@@ -181,12 +181,12 @@ export default function TaskerDashboard() {
                       {opportunity.title}
                     </h4>
 
-                    <span className="rounded-full bg-[#F5F5F0] px-2.5 py-1 text-[11px] text-[#737B73]">
+                    <span className="rounded-full bg-[#F7F1E8] px-2.5 py-1 text-[11px] text-[#74665F]">
                       {opportunity.category}
                     </span>
                   </div>
 
-                  <p className="mt-2 flex items-center gap-1 text-xs text-[#858C83]">
+                  <p className="mt-2 flex items-center gap-1 text-xs text-[#83766E]">
                     <MapPin size={13} />
                     {opportunity.location}
                   </p>
@@ -199,7 +199,7 @@ export default function TaskerDashboard() {
 
                   <Link
                     to="/tasker/opportunities"
-                    className="rounded-lg border border-[#DFE2D9] px-4 py-2 text-xs font-semibold text-[#31545A] transition hover:bg-[#E8EBE2]"
+                    className="rounded-lg border border-[#E8DCD2] px-4 py-2 text-xs font-semibold text-[#351B2B] transition hover:bg-[#E8EBE2]"
                   >
                     View errand
                   </Link>
@@ -210,26 +210,26 @@ export default function TaskerDashboard() {
         </section>
 
         {/* Recent jobs */}
-        <section className="rounded-xl border border-[#DFE2D9] bg-white">
-          <div className="flex items-center justify-between border-b border-[#EEF0EA] px-5 py-5 sm:px-6">
+        <section className="rounded-xl border border-[#E8DCD2] bg-white">
+          <div className="flex items-center justify-between border-b border-[#F0E6DE] px-5 py-5 sm:px-6">
             <div>
               <h3 className="font-semibold">Recent jobs</h3>
 
-              <p className="mt-1 text-xs text-[#858C83]">
+              <p className="mt-1 text-xs text-[#83766E]">
                 Your latest task activity.
               </p>
             </div>
 
             <Link
               to="/tasker/jobs"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#31545A] hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#351B2B] hover:underline"
             >
               View all
               <ArrowRight size={15} />
             </Link>
           </div>
 
-          <div className="divide-y divide-[#EEF0EA]">
+          <div className="divide-y divide-[#F0E6DE]">
             {recentJobs.map((job) => (
               <div
                 key={job.title}
@@ -237,7 +237,7 @@ export default function TaskerDashboard() {
               >
                 <div>
                   <h4 className="text-sm font-semibold">{job.title}</h4>
-                  <p className="mt-1 text-xs text-[#858C83]">{job.date}</p>
+                  <p className="mt-1 text-xs text-[#83766E]">{job.date}</p>
                 </div>
 
                 <div className="flex items-center gap-4">
@@ -259,18 +259,18 @@ export default function TaskerDashboard() {
         </section>
 
         {/* Bottom action */}
-        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#E8DCD2] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
           <div>
             <h3 className="font-semibold">Ready for your next job?</h3>
 
-            <p className="mt-1 text-sm text-[#858C83]">
+            <p className="mt-1 text-sm text-[#83766E]">
               Explore more errands around your selected locations.
             </p>
           </div>
 
           <Link
             to="/tasker/opportunities"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#31545A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#244248]"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#351B2B] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#241820]"
           >
             Browse errands
             <Search size={16} />

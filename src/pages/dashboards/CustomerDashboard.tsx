@@ -61,7 +61,7 @@ export default function CustomerDashboard() {
     >
       <div className="space-y-8">
         {/* Welcome section */}
-        <section className="flex flex-col justify-between gap-5 rounded-2xl bg-[#31545A] p-6 text-white sm:flex-row sm:items-center sm:p-8">
+        <section className="flex flex-col justify-between gap-5 rounded-[24px] bg-[#351B2B] p-6 text-white shadow-[0_20px_55px_rgba(53,27,43,0.14)] sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="text-sm text-white/70">Your customer dashboard</p>
 
@@ -77,7 +77,7 @@ export default function CustomerDashboard() {
 
           <Link
             to="/dashboard/post-errand"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#c6d69f]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F28C45] px-5 py-3 text-sm font-semibold text-[#241820] transition hover:bg-[#F6A66E]"
           >
             Post an errand
             <ArrowUpRight size={17} />
@@ -85,13 +85,13 @@ export default function CustomerDashboard() {
         </section>
 
         {/* Demo notice */}
-        <div className="flex items-start gap-3 rounded-lg border border-[#DFE2D9] bg-white px-4 py-3">
-          <div className="mt-0.5 rounded-full bg-[#E8EBE2] p-1.5 text-[#31545A]">
+        <div className="flex items-start gap-3 rounded-lg border border-[#E8DCD2] bg-white px-4 py-3">
+          <div className="mt-0.5 rounded-full bg-[#E8EBE2] p-1.5 text-[#351B2B]">
             <Package size={15} />
           </div>
 
-          <p className="text-xs leading-5 text-[#737B73]">
-            <span className="font-semibold text-[#252925]">Demo dashboard.</span>{' '}
+          <p className="text-xs leading-5 text-[#74665F]">
+            <span className="font-semibold text-[#241820]">Demo dashboard.</span>{' '}
             The activity and figures below are sample data. Real account
             activity will appear when the backend is connected.
           </p>
@@ -101,7 +101,7 @@ export default function CustomerDashboard() {
         <section>
           <div className="mb-4">
             <h3 className="text-lg font-semibold">Your activity</h3>
-            <p className="mt-1 text-sm text-[#858C83]">
+            <p className="mt-1 text-sm text-[#83766E]">
               A quick look at your Errandas activity.
             </p>
           </div>
@@ -110,12 +110,12 @@ export default function CustomerDashboard() {
             {stats.map(({ label, value, detail, icon: Icon }) => (
               <div
                 key={label}
-                className="rounded-xl border border-[#DFE2D9] bg-white p-5"
+                className="rounded-xl border border-[#E8DCD2] bg-white p-5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#737B73]">{label}</span>
+                  <span className="text-sm text-[#74665F]">{label}</span>
 
-                  <div className="rounded-lg bg-[#E8EBE2] p-2 text-[#31545A]">
+                  <div className="rounded-lg bg-[#E8EBE2] p-2 text-[#351B2B]">
                     <Icon size={19} />
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export default function CustomerDashboard() {
                   {value}
                 </p>
 
-                <p className="mt-1 text-xs text-[#858C83]">{detail}</p>
+                <p className="mt-1 text-xs text-[#83766E]">{detail}</p>
               </div>
             ))}
           </div>
@@ -134,7 +134,7 @@ export default function CustomerDashboard() {
         <section>
           <div className="mb-4">
             <h3 className="text-lg font-semibold">Quick actions</h3>
-            <p className="mt-1 text-sm text-[#858C83]">
+            <p className="mt-1 text-sm text-[#83766E]">
               Get things moving.
             </p>
           </div>
@@ -144,16 +144,16 @@ export default function CustomerDashboard() {
               <Link
                 key={title}
                 to={href}
-                className="group flex items-center justify-between gap-4 rounded-xl border border-[#DFE2D9] bg-white p-5 transition hover:border-[#31545A] hover:shadow-sm"
+                className="group flex items-center justify-between gap-4 rounded-xl border border-[#E8DCD2] bg-white p-5 transition hover:border-[#351B2B] hover:shadow-sm"
               >
                 <div className="flex items-center gap-4">
-                  <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#31545A]">
+                  <div className="rounded-xl bg-[#E8EBE2] p-3 text-[#351B2B]">
                     <Icon size={21} />
                   </div>
 
                   <div>
                     <h4 className="text-sm font-semibold">{title}</h4>
-                    <p className="mt-1 text-xs text-[#858C83]">
+                    <p className="mt-1 text-xs text-[#83766E]">
                       {description}
                     </p>
                   </div>
@@ -161,7 +161,7 @@ export default function CustomerDashboard() {
 
                 <ArrowRight
                   size={17}
-                  className="shrink-0 text-[#858C83] transition group-hover:translate-x-1 group-hover:text-[#31545A]"
+                  className="shrink-0 text-[#83766E] transition group-hover:translate-x-1 group-hover:text-[#351B2B]"
                 />
               </Link>
             ))}
@@ -169,39 +169,39 @@ export default function CustomerDashboard() {
         </section>
 
         {/* Recent errands */}
-        <section className="overflow-hidden rounded-xl border border-[#DFE2D9] bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0EA] px-5 py-5 sm:px-6">
+        <section className="overflow-hidden rounded-xl border border-[#E8DCD2] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0E6DE] px-5 py-5 sm:px-6">
             <div>
               <h3 className="font-semibold">Recent errands</h3>
-              <p className="mt-1 text-xs text-[#858C83]">
+              <p className="mt-1 text-xs text-[#83766E]">
                 Keep track of your latest requests.
               </p>
             </div>
 
             <Link
               to="/dashboard/errands"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#31545A] hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#351B2B] hover:underline"
             >
               View all
               <ArrowRight size={15} />
             </Link>
           </div>
 
-          <div className="divide-y divide-[#EEF0EA]">
+          <div className="divide-y divide-[#F0E6DE]">
             {recentErrands.map((errand) => (
               <div
                 key={errand.id}
                 className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
               >
                 <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-[#F5F5F0] p-3 text-[#31545A]">
+                  <div className="rounded-lg bg-[#F7F1E8] p-3 text-[#351B2B]">
                     <Package size={19} />
                   </div>
 
                   <div>
                     <h4 className="text-sm font-semibold">{errand.title}</h4>
 
-                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#858C83]">
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#83766E]">
                       <span className="inline-flex items-center gap-1">
                         <MapPin size={13} />
                         {errand.location}

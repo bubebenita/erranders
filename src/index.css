@@ -19,16 +19,16 @@
   --color-warm-grey: #E9DDD5;
 
   /* Admin dashboard */
-  --color-admin-navy: #102A56;
-  --color-admin-blue: #315E9B;
-  --color-admin-blue-dark: #244A7D;
-  --color-admin-light: #EDF3FB;
-  --color-admin-background: #F4F7FC;
-  --color-admin-border: #DCE5F2;
+  --color-admin-navy: #351B2B;
+  --color-admin-blue: #6B354F;
+  --color-admin-blue-dark: #241820;
+  --color-admin-light: #F0E6DE;
+  --color-admin-background: #F7F1E8;
+  --color-admin-border: #E8DCD2;
 
   /* Marketplace accent colours */
   --color-market-orange: #F28C45;
-  --color-market-blue: #4779D8;
+  --color-market-blue: #6B354F;
   --color-market-yellow: #F2C94C;
   --color-market-pink: #E9A6AD;
 

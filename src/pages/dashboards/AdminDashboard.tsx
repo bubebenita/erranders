@@ -193,7 +193,7 @@ export default function AdminDashboard() {
           <div className="mb-4">
             <h3 className="text-lg font-semibold">Platform overview</h3>
 
-            <p className="mt-1 text-sm text-[#858C83]">
+            <p className="mt-1 text-sm text-[#83766E]">
               A snapshot of the platform's activity.
             </p>
           </div>
@@ -205,7 +205,7 @@ export default function AdminDashboard() {
                 className="rounded-xl border border-blue-100 bg-white p-5 transition hover:border-blue-300"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#737B73]">{label}</span>
+                  <span className="text-sm text-[#74665F]">{label}</span>
 
                   <div className="rounded-lg bg-blue-50 p-2 text-blue-700">
                     <Icon size={20} />
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
           <div className="mb-4">
             <h3 className="text-lg font-semibold">Verification centre</h3>
 
-            <p className="mt-1 text-sm text-[#858C83]">
+            <p className="mt-1 text-sm text-[#83766E]">
               Three separate approval processes require your attention.
             </p>
           </div>
@@ -251,7 +251,7 @@ export default function AdminDashboard() {
 
                   <h4 className="mt-5 font-semibold">{title}</h4>
 
-                  <p className="mt-2 text-sm leading-5 text-[#858C83]">
+                  <p className="mt-2 text-sm leading-5 text-[#83766E]">
                     {description}
                   </p>
 
@@ -274,7 +274,7 @@ export default function AdminDashboard() {
             <div>
               <h3 className="font-semibold">Recent platform activity</h3>
 
-              <p className="mt-1 text-xs text-[#858C83]">
+              <p className="mt-1 text-xs text-[#83766E]">
                 A record of recent platform events.
               </p>
             </div>
@@ -300,14 +300,14 @@ export default function AdminDashboard() {
                       {activity.title}
                     </h4>
 
-                    <p className="mt-1 text-xs text-[#858C83]">
+                    <p className="mt-1 text-xs text-[#83766E]">
                       {activity.description}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
-                  <span className="text-xs text-[#858C83]">
+                  <span className="text-xs text-[#83766E]">
                     {activity.time}
                   </span>
 
@@ -325,7 +325,7 @@ export default function AdminDashboard() {
           <div className="mb-4">
             <h3 className="text-lg font-semibold">Platform management</h3>
 
-            <p className="mt-1 text-sm text-[#858C83]">
+            <p className="mt-1 text-sm text-[#83766E]">
               Access important administration areas.
             </p>
           </div>
@@ -350,7 +350,7 @@ export default function AdminDashboard() {
 
                 <h4 className="mt-5 text-sm font-semibold">{title}</h4>
 
-                <p className="mt-2 text-xs leading-5 text-[#858C83]">
+                <p className="mt-2 text-xs leading-5 text-[#83766E]">
                   {description}
                 </p>
               </Link>
