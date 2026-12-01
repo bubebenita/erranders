@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-<rect width="64" height="64" rx="19" fill="#31545A"/>
-<path d="M32 12.5c-9.1 0-16.5 7.4-16.5 16.5 0 12.1 16.5 25.5 16.5 25.5S48.5 41.1 48.5 29c0-9.1-7.4-16.5-16.5-16.5Z" stroke="#B6C98A" stroke-width="3.2" stroke-linejoin="round"/>
-<path d="M37.5 22.5H26.8v13.2h10.7M26.8 29.1h8.1" stroke="#F5F5F0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="42.7" cy="42.4" r="3.1" fill="#B6C98A"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Errandas</title><rect width="512" height="512" rx="112" fill="#351B2B"/><path d="M74 185h178l-38 31H36l38-31Zm-5 78h140l-38 31H31l38-31Z" fill="#F28C45"/><path d="M355 78H190c-25 0-42 16-49 40l-69 276h155l28-75H197l17-65h115l25-76H233l13-53h83l26-47Z" fill="#F7F1E8"/><path d="M369 236c-43 0-78 35-78 78 0 57 78 132 78 132s78-75 78-132c0-43-35-78-78-78Z" fill="#F28C45"/><circle cx="369" cy="314" r="27" fill="#351B2B"/></svg>

@@ -5,13 +5,18 @@
 ========================================= */
 
 :root {
-  /* Main Erranders brand */
-  --color-petrol: #31545A;
-  --color-petrol-dark: #244248;
-  --color-sage: #B6C98A;
-  --color-off-white: #F5F5F0;
-  --color-charcoal: #252925;
-  --color-warm-grey: #DFE2D9;
+  /* Errandas brand refresh */
+  --color-burgundy: #351B2B;
+  --color-burgundy-deep: #241820;
+  --color-orange: #F28C45;
+  --color-cream: #F7F1E8;
+  --color-rose: #C99AA8;
+  --color-petrol: #351B2B;
+  --color-petrol-dark: #241820;
+  --color-sage: #F28C45;
+  --color-off-white: #F7F1E8;
+  --color-charcoal: #241820;
+  --color-warm-grey: #E9DDD5;
 
   /* Admin dashboard */
   --color-admin-navy: #102A56;
@@ -22,7 +27,7 @@
   --color-admin-border: #DCE5F2;
 
   /* Marketplace accent colours */
-  --color-market-orange: #F28A36;
+  --color-market-orange: #F28C45;
   --color-market-blue: #4779D8;
   --color-market-yellow: #F2C94C;
   --color-market-pink: #E9A6AD;
@@ -117,13 +122,13 @@ a {
 ========================================= */
 
 :focus-visible {
-  outline: 3px solid var(--color-sage);
+  outline: 3px solid var(--color-orange);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--color-sage);
-  color: var(--color-charcoal);
+  background: var(--color-orange);
+  color: var(--color-burgundy-deep);
 }
 
 /* =========================================
@@ -144,7 +149,7 @@ a {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-petrol);
+  background: var(--color-burgundy);
 }
 
 /* =========================================
