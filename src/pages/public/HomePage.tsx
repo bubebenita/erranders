@@ -174,25 +174,25 @@ export default function HomePage() {
   };
 
   return (
-    <main data-theme-scope="home" className="min-h-screen bg-[#F5F5F0] text-[#252925]">
+    <main data-theme-scope="home" className="min-h-screen overflow-hidden bg-[#F7F1E8] text-[#241820]">
       {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-[#DFE2D9] bg-[#F5F5F0]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[#E8DCD2] bg-[#F7F1E8]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="/" className="flex items-center" aria-label="Errandas home">
             <img src="/errandas-logo.svg" alt="Errandas" className="h-11 w-auto max-w-[190px]" />
           </a>
 
-          <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#626A63] md:flex">
-            <a href="#services" className="transition hover:text-[#31545A]">
+          <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#74665F] md:flex">
+            <a href="#services" className="transition hover:text-[#351B2B]">
               Explore services
             </a>
-            <a href="#marketplace" className="transition hover:text-[#31545A]">
+            <a href="#marketplace" className="transition hover:text-[#351B2B]">
   Marketplace
 </a>
-            <a href="#how-it-works" className="transition hover:text-[#31545A]">
+            <a href="#how-it-works" className="transition hover:text-[#351B2B]">
               How it works
             </a>
-            <a href="#locations" className="transition hover:text-[#31545A]">
+            <a href="#locations" className="transition hover:text-[#351B2B]">
               Locations
             </a>
           </nav>
@@ -201,14 +201,14 @@ export default function HomePage() {
             <ThemeToggle />
             <a
               href="/login"
-              className="text-[13px] font-semibold transition hover:text-[#78916A]"
+              className="text-[13px] font-semibold transition hover:text-[#F28C45]"
             >
               Log in
             </a>
 
             <a
               href="/signup"
-            className="rounded-lg bg-[#31545A] px-5 py-3 font-semibold !text-white transition hover:bg-[#244248]"
+            className="rounded-lg bg-[#351B2B] px-5 py-3 font-semibold !text-white transition hover:bg-[#241820]"
             >
               Get started
             </a>
@@ -218,7 +218,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="rounded-lg p-2 text-[#31545A] md:hidden"
+            className="rounded-lg p-2 text-[#351B2B] md:hidden"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
             {menuOpen ? <X size={23} /> : <Menu size={23} />}
@@ -226,7 +226,7 @@ export default function HomePage() {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-[#DFE2D9] bg-[#F5F5F0] px-5 py-6 md:hidden">
+          <div className="border-t border-[#E8DCD2] bg-[#F7F1E8] px-5 py-6 md:hidden">
             <nav className="flex flex-col gap-5 text-sm font-medium">
               <a href="#services" onClick={() => setMenuOpen(false)}>
                 Explore services
@@ -243,7 +243,7 @@ export default function HomePage() {
               <a href="/login">Log in</a>
               <a
                 href="/signup"
-                className="w-fit rounded-lg bg-[#31545A] px-5 py-3 text-white"
+                className="w-fit rounded-lg bg-[#351B2B] px-5 py-3 text-white"
               >
                 Get started
               </a>
@@ -253,22 +253,22 @@ export default function HomePage() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 pb-20 pt-16 sm:px-8 md:pb-28 md:pt-24 lg:grid-cols-[1.05fr_0.95fr] lg:px-12">
+      <section className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-5 pb-20 pt-14 sm:px-8 md:pb-28 md:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-12">
         <div>
           <div className="mb-7 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[2px] text-[#6C8267]">
-          <span className="h-2 w-2 rounded-full bg-[#B6C98A]" />
+          <span className="h-2 w-2 rounded-full bg-[#F28C45]" />
             Made for campus life
           </div>
 
           <h1 className="max-w-[720px] text-[clamp(3.3rem,7vw,6.3rem)] font-semibold leading-[0.99] tracking-[-0.075em]">
             Campus life,
             <br />
-            <span className="text-[#31545A]">minus the</span>
+            <span className="relative inline-block text-[#F28C45]">minus the<span className="absolute -bottom-1 left-1 h-2 w-[88%] -rotate-2 rounded-full bg-[#F28C45]/20" /></span>
             <br />
             extra stress.
           </h1>
 
-          <p className="mt-7 max-w-[470px] text-[15px] leading-7 text-[#69716A] sm:text-base">
+          <p className="mt-7 max-w-[470px] text-[15px] leading-7 text-[#74665F] sm:text-base">
             Need something done around FUTO? Find another student who can help.
             From everyday errands to quick deliveries, getting help is easier
             here.
@@ -277,7 +277,7 @@ export default function HomePage() {
           <div className="mt-9 flex flex-wrap gap-3">
             <a
               href="/signup"
-              className="inline-flex items-center gap-3 rounded-lg bg-[#31545A] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#244248]"
+              className="inline-flex items-center gap-3 rounded-lg bg-[#351B2B] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#241820]"
             >
               Find a tasker
               <ArrowUpRight size={17} />
@@ -285,18 +285,18 @@ export default function HomePage() {
 
             <a
               href="/signup"
-              className="inline-flex items-center gap-3 rounded-lg border border-[#C9CEC4] px-6 py-4 text-sm font-semibold transition hover:border-[#31545A] hover:text-[#31545A]"
+              className="inline-flex items-center gap-3 rounded-lg border border-[#D9C9BF] px-6 py-4 text-sm font-semibold transition hover:border-[#351B2B] hover:text-[#351B2B]"
             >
               Become a tasker
               <ArrowRight size={16} />
             </a>
           </div>
 
-          <div className="mt-12 flex items-center gap-3 border-t border-[#DFE2D9] pt-6">
-            <MapPin size={17} className="text-[#78916A]" />
-            <span className="text-sm text-[#69716A]">
+          <div className="mt-12 flex items-center gap-3 border-t border-[#E8DCD2] pt-6">
+            <MapPin size={17} className="text-[#F28C45]" />
+            <span className="text-sm text-[#74665F]">
               Starting at{" "}
-              <strong className="font-semibold text-[#252925]">
+              <strong className="font-semibold text-[#241820]">
                 Federal University of Technology, Owerri
               </strong>
             </span>
@@ -304,10 +304,10 @@ export default function HomePage() {
         </div>
 
         {/* Search panel */}
-        <div className="relative lg:pl-8">
-          <div className="border border-[#DFE2D9] bg-white p-6 shadow-[0_15px_50px_rgba(37,41,37,0.05)] sm:p-9">
+        <div className="relative isolate lg:pl-8">
+          <div className="relative z-10 rounded-[28px] border border-white/80 bg-white p-6 shadow-[0_28px_80px_rgba(53,27,43,0.13)] sm:p-9">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">
+              <span className="text-xs font-bold uppercase tracking-[1.5px] text-[#F28C45]">
                 Find help around you
               </span>
               <Sparkles size={18} className="text-[#9BAA80]" />
@@ -317,7 +317,7 @@ export default function HomePage() {
               What do you need done?
             </h2>
 
-            <p className="mt-2 text-sm leading-6 text-[#7A817A]">
+            <p className="mt-2 text-sm leading-6 text-[#83766E]">
               Search for a service or tell us what you have in mind.
             </p>
 
@@ -335,8 +335,8 @@ export default function HomePage() {
                 Search services
               </label>
 
-              <div className="flex items-center gap-3 border border-[#DDE1D8] px-4 py-4 transition focus-within:border-[#31545A]">
-                <Search size={19} className="shrink-0 text-[#819084]" />
+              <div className="flex items-center gap-3 rounded-xl border border-[#E8DCD2] bg-[#FBF8F4] px-4 py-4 transition focus-within:border-[#351B2B]">
+                <Search size={19} className="shrink-0 text-[#8D7B72]" />
 
                 <input
                   id="service-search"
@@ -357,14 +357,14 @@ export default function HomePage() {
               <div className="relative">
                 <MapPin
                   size={18}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#819084]"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8D7B72]"
                 />
 
                 <select
                   id="zone-select"
                   value={selectedZone}
                   onChange={(event) => setSelectedZone(event.target.value)}
-                  className="w-full appearance-none border border-[#DDE1D8] bg-white py-4 pl-11 pr-10 text-sm outline-none focus:border-[#31545A]"
+                  className="w-full rounded-xl border border-[#E8DCD2] bg-[#FBF8F4] py-4 pl-11 pr-10 text-sm outline-none focus:border-[#351B2B]"
                 >
                   {zones.map((zone) => (
                     <option key={zone} value={zone}>
@@ -375,21 +375,21 @@ export default function HomePage() {
 
                 <ChevronDown
                   size={17}
-                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#819084]"
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#8D7B72]"
                 />
               </div>
 
               <button
                 type="submit"
-                className="mt-5 flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248]"
+                className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-[#351B2B] py-4 text-sm font-semibold text-white shadow-lg shadow-[#351B2B]/15 transition hover:-translate-y-0.5 hover:bg-[#241820]"
               >
                 Explore services
                 <ArrowRight size={17} />
               </button>
             </form>
 
-            <div className="mt-6 flex items-center gap-2 border-t border-[#EEF0EA] pt-5 text-xs text-[#818981]">
-              <ShieldCheck size={16} className="text-[#78916A]" />
+            <div className="mt-6 flex items-center gap-2 border-t border-[#F0E6DE] pt-5 text-xs text-[#83766E]">
+              <ShieldCheck size={16} className="text-[#F28C45]" />
               Student-focused. Built around campus.
             </div>
           </div>
@@ -399,12 +399,12 @@ export default function HomePage() {
       {/* Service categories */}
       <section
         id="services"
-        className="scroll-mt-24 border-y border-[#DFE2D9] bg-[#ECEFE7] py-20 sm:py-24"
+        className="scroll-mt-24 border-y border-[#E8DCD2] bg-[#EFE3D9] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+              <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#F28C45]">
                 Browse what you need
               </p>
 
@@ -412,7 +412,7 @@ export default function HomePage() {
                 Services around campus.
               </h2>
 
-              <p className="mt-4 max-w-[490px] text-sm leading-7 text-[#727A72]">
+              <p className="mt-4 max-w-[490px] text-sm leading-7 text-[#74665F]">
                 Whatever is taking up your time, there may be a student nearby
                 who can help.
               </p>
@@ -427,8 +427,8 @@ export default function HomePage() {
                     onClick={() => setSelectedCategory(category)}
                     className={`rounded-full border px-4 py-2.5 text-xs font-medium transition ${
                       selectedCategory === category
-                        ? "border-[#31545A] bg-[#31545A] text-white"
-                        : "border-[#CFD5CB] text-[#69716A] hover:border-[#31545A]"
+                        ? "border-[#351B2B] bg-[#351B2B] text-white"
+                        : "border-[#D9C9BF] text-[#74665F] hover:border-[#351B2B]"
                     }`}
                   >
                     {category}
@@ -438,7 +438,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-12 grid gap-px border border-[#D7DDD3] bg-[#D7DDD3] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filteredCategories.map((category) => (
               <button
                 key={category.number}
@@ -447,14 +447,14 @@ export default function HomePage() {
                   setSelectedCategory(category.name);
                   setSearch("");
                 }}
-                className="group flex min-h-[205px] flex-col bg-[#F5F5F0] p-7 text-left transition hover:bg-white sm:p-9"
+                className="group flex min-h-[225px] flex-col rounded-2xl bg-[#F7F1E8] p-7 text-left transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_45px_rgba(53,27,43,0.09)] sm:p-9"
               >
                 <div className="flex items-start justify-between">
-                  <span className="text-xs font-semibold text-[#9AA398]">
+                  <span className="text-xs font-semibold text-[#A78F82]">
                     {category.number}
                   </span>
 
-                  <span className="text-2xl text-[#31545A] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">
+                  <span className="text-2xl text-[#351B2B] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">
                     {category.symbol}
                   </span>
                 </div>
@@ -464,11 +464,11 @@ export default function HomePage() {
                     {category.name}
                   </h3>
 
-                  <p className="mt-2 max-w-[260px] text-sm leading-6 text-[#7A817A]">
+                  <p className="mt-2 max-w-[260px] text-sm leading-6 text-[#83766E]">
                     {category.description}
                   </p>
 
-                  <div className="mt-5 flex items-center gap-2 text-xs font-bold text-[#31545A]">
+                  <div className="mt-5 flex items-center gap-2 text-xs font-bold text-[#351B2B]">
                     Explore category
                     <ArrowUpRight size={15} />
                   </div>
@@ -477,13 +477,13 @@ export default function HomePage() {
             ))}
 
             {filteredCategories.length === 0 && (
-              <div className="col-span-full bg-[#F5F5F0] px-6 py-16 text-center">
+              <div className="col-span-full bg-[#F7F1E8] px-6 py-16 text-center">
                 <Search
                   size={25}
-                  className="mx-auto mb-4 text-[#78916A]"
+                  className="mx-auto mb-4 text-[#F28C45]"
                 />
                 <h3 className="text-lg font-semibold">No matching services</h3>
-                <p className="mt-2 text-sm text-[#7A817A]">
+                <p className="mt-2 text-sm text-[#83766E]">
                   Try another search or browse all services.
                 </p>
                 <button
@@ -492,7 +492,7 @@ export default function HomePage() {
                     setSearch("");
                     setSelectedCategory("All services");
                   }}
-                  className="mt-5 text-sm font-semibold text-[#31545A] underline"
+                  className="mt-5 text-sm font-semibold text-[#351B2B] underline"
                 >
                   Clear filters
                 </button>
@@ -500,9 +500,9 @@ export default function HomePage() {
             )}
           </div>
 
-          <p className="mt-5 text-xs text-[#818981]">
+          <p className="mt-5 text-xs text-[#83766E]">
             Selected location:{" "}
-            <strong className="font-semibold text-[#31545A]">
+            <strong className="font-semibold text-[#351B2B]">
               {selectedZone}
             </strong>
           </p>
@@ -512,13 +512,13 @@ export default function HomePage() {
 {/* Business marketplace */}
 <section
   id="marketplace"
-  className="scroll-mt-24 border-y border-[#DFE2D9] bg-white py-20 sm:py-24"
+  className="scroll-mt-24 border-y border-[#E8DCD2] bg-white py-20 sm:py-24"
 >
   <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
 
     <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+        <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#F28C45]">
           Discover local businesses
         </p>
 
@@ -526,7 +526,7 @@ export default function HomePage() {
           Your favourite campus finds, all in one place.
         </h2>
 
-        <p className="mt-4 max-w-[480px] text-sm leading-7 text-[#737B73]">
+        <p className="mt-4 max-w-[480px] text-sm leading-7 text-[#74665F]">
           Discover food vendors, beauty brands, shops and service providers
           around campus and beyond.
         </p>
@@ -534,7 +534,7 @@ export default function HomePage() {
 
       <a
         href="/marketplace"
-        className="inline-flex w-fit items-center gap-2 border-b border-[#31545A] pb-2 text-sm font-semibold text-[#31545A]"
+        className="inline-flex w-fit items-center gap-2 border-b border-[#351B2B] pb-2 text-sm font-semibold text-[#351B2B]"
       >
         Explore marketplace
         <ArrowUpRight size={17} />
@@ -542,7 +542,7 @@ export default function HomePage() {
     </div>
 
     {featuredEnabled && (
-          <div className="mt-12 overflow-hidden rounded-2xl bg-[#31545A] p-7 text-white sm:p-10">
+          <div className="relative mt-12 overflow-hidden rounded-[28px] bg-[#351B2B] p-7 text-white shadow-[0_24px_70px_rgba(53,27,43,0.18)] sm:p-10">
             <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
       
               <div>
@@ -569,7 +569,7 @@ export default function HomePage() {
       
                 <a
                   href={"/business/" + featuredBusinesses[activeBusiness].id}
-                  className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#C8D7A5]"
+                  className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#F28C45] px-5 py-3 text-sm font-semibold text-[#241820] transition hover:bg-[#F6A66E]"
                 >
                   Discover business
                   <ArrowRight size={16} />
@@ -586,7 +586,7 @@ export default function HomePage() {
                     aria-pressed={activeBusiness === index}
                     className={`h-2 rounded-full transition-all md:h-10 md:w-2 ${
                       activeBusiness === index
-                        ? "w-10 bg-[#B6C98A]"
+                        ? "w-10 bg-[#F28C45]"
                         : "w-2 bg-white/30"
                     }`}
                   />
@@ -604,7 +604,7 @@ export default function HomePage() {
           Explore business categories
         </h3>
 
-        <Store size={21} className="text-[#31545A]" />
+        <Store size={21} className="text-[#351B2B]" />
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -612,10 +612,10 @@ export default function HomePage() {
           <a
             key={category}
             href="/marketplace"
-            className="group flex items-center justify-between border border-[#DFE2D9] bg-[#F5F5F0] p-5 transition hover:border-[#31545A] hover:bg-white"
+            className="group flex items-center justify-between rounded-2xl border border-[#E8DCD2] bg-[#FBF8F4] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#351B2B] hover:bg-white hover:shadow-md"
           >
             <div>
-              <span className="text-xs font-semibold text-[#91A183]">
+              <span className="text-xs font-semibold text-[#C27A4E]">
                 0{index + 1}
               </span>
 
@@ -624,7 +624,7 @@ export default function HomePage() {
 
             <ArrowUpRight
               size={18}
-              className="text-[#31545A] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+              className="text-[#351B2B] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
             />
           </a>
         ))}
@@ -632,9 +632,9 @@ export default function HomePage() {
     </div>
 
     {/* Business owner CTA */}
-    <div className="mt-14 flex flex-col justify-between gap-6 border border-[#DFE2D9] bg-[#ECEFE7] p-7 sm:p-9 md:flex-row md:items-center">
+    <div className="mt-14 flex flex-col justify-between gap-6 border border-[#E8DCD2] bg-[#EFE3D9] p-7 sm:p-9 md:flex-row md:items-center">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">
+        <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#F28C45]">
           For business owners
         </p>
 
@@ -642,7 +642,7 @@ export default function HomePage() {
           Have a business? Bring it to Errandas.
         </h3>
 
-        <p className="mt-3 max-w-[500px] text-sm leading-7 text-[#737B73]">
+        <p className="mt-3 max-w-[500px] text-sm leading-7 text-[#74665F]">
           Create your storefront, showcase your products or services
           and connect with customers around you.
         </p>
@@ -650,7 +650,7 @@ export default function HomePage() {
 
       <a
         href="/signup"
-        className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg bg-[#31545A] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#244248]"
+        className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg bg-[#351B2B] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#241820]"
       >
         Register your business
         <ArrowUpRight size={17} />
@@ -664,7 +664,7 @@ export default function HomePage() {
       <section className="py-20 sm:py-28">
         <div className="mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24 lg:px-12">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+            <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#F28C45]">
               More than a delivery app
             </p>
 
@@ -672,7 +672,7 @@ export default function HomePage() {
               Your campus has people who can help.
             </h2>
 
-            <p className="mt-6 max-w-[410px] text-sm leading-7 text-[#737B73]">
+            <p className="mt-6 max-w-[410px] text-sm leading-7 text-[#74665F]">
               Errandas connects students who need things done with other
               students willing to do them. You can request an errand, browse
               available services or earn by becoming a tasker.
@@ -680,7 +680,7 @@ export default function HomePage() {
 
             <a
               href="/signup"
-              className="mt-8 inline-flex items-center gap-3 border-b border-[#31545A] pb-2 text-sm font-semibold text-[#31545A]"
+              className="mt-8 inline-flex items-center gap-3 border-b border-[#351B2B] pb-2 text-sm font-semibold text-[#351B2B]"
             >
               Join Errandas
               <ArrowUpRight size={17} />
@@ -688,13 +688,13 @@ export default function HomePage() {
           </div>
 
           <div id="how-it-works" className="scroll-mt-28">
-            <div className="border-t border-[#DDE1D8]">
+            <div className="border-t border-[#E8DCD2]">
               {steps.map((step) => (
                 <div
                   key={step.number}
-                  className="grid gap-4 border-b border-[#DDE1D8] py-8 sm:grid-cols-[70px_1fr] sm:gap-7"
+                  className="grid gap-4 border-b border-[#E8DCD2] py-8 sm:grid-cols-[70px_1fr] sm:gap-7"
                 >
-                  <span className="text-sm font-semibold text-[#91A183]">
+                  <span className="text-sm font-semibold text-[#C27A4E]">
                     {step.number}
                   </span>
 
@@ -702,7 +702,7 @@ export default function HomePage() {
                     <h3 className="text-xl font-semibold tracking-[-0.5px]">
                       {step.title}
                     </h3>
-                    <p className="mt-3 max-w-[450px] text-sm leading-7 text-[#788078]">
+                    <p className="mt-3 max-w-[450px] text-sm leading-7 text-[#83766E]">
                       {step.description}
                     </p>
                   </div>
@@ -714,7 +714,7 @@ export default function HomePage() {
       </section>
 
       {/* Tasker section */}
-      <section className="bg-[#31545A] py-20 text-white sm:py-24">
+      <section className="relative overflow-hidden bg-[#351B2B] py-20 text-white sm:py-24">
         <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 sm:px-8 md:grid-cols-[1fr_auto] lg:px-12">
           <div>
             <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#C2D19E]">
@@ -749,7 +749,7 @@ export default function HomePage() {
       >
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
           <div className="max-w-[600px]">
-            <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#78916A]">
+            <p className="text-xs font-bold uppercase tracking-[1.8px] text-[#F28C45]">
               Where we operate
             </p>
 
@@ -757,7 +757,7 @@ export default function HomePage() {
               Around FUTO.
             </h2>
 
-            <p className="mt-4 text-sm leading-7 text-[#737B73]">
+            <p className="mt-4 text-sm leading-7 text-[#74665F]">
               Errandas is being built around the places students live, study
               and move through every day.
             </p>
@@ -767,9 +767,9 @@ export default function HomePage() {
             {zones.slice(1).map((zone) => (
               <span
                 key={zone}
-                className="inline-flex items-center gap-2 border border-[#DDE1D8] bg-white px-4 py-3 text-sm text-[#525C54]"
+                className="inline-flex items-center gap-2 border border-[#E8DCD2] bg-white px-4 py-3 text-sm text-[#4B3A42]"
               >
-                <MapPin size={14} className="text-[#78916A]" />
+                <MapPin size={14} className="text-[#F28C45]" />
                 {zone}
               </span>
             ))}
@@ -781,7 +781,7 @@ export default function HomePage() {
       <section className="px-5 pb-16 sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 bg-[#E8EBE2] px-7 py-12 sm:px-12 sm:py-16 md:flex-row md:items-center">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#78916A]">
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#F28C45]">
               Get started
             </p>
 
@@ -792,7 +792,7 @@ export default function HomePage() {
 
           <a
             href="/signup"
-            className="inline-flex w-fit shrink-0 items-center gap-3 rounded-lg bg-[#31545A] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#244248]"
+            className="inline-flex w-fit shrink-0 items-center gap-3 rounded-lg bg-[#351B2B] px-6 py-4 text-sm font-semibold !text-white transition hover:bg-[#241820]"
           >
             Create an account
             <ArrowRight size={17} />
@@ -801,28 +801,28 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#DFE2D9] bg-[#F5F5F0]">
+      <footer className="border-t border-[#E8DCD2] bg-[#F7F1E8]">
         <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center lg:px-12">
           <div>
             <a href="/" className="inline-flex items-center" aria-label="Errandas home">
               <img src="/errandas-logo.svg" alt="Errandas" className="h-10 w-auto max-w-[180px]" />
             </a>
-            <p className="mt-2 text-xs text-[#858C83]">
+            <p className="mt-2 text-xs text-[#83766E]">
               Making campus life a little easier.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-6 text-xs font-medium text-[#737B73]">
-            <a href="#services" className="hover:text-[#31545A]">
+          <div className="flex flex-wrap gap-6 text-xs font-medium text-[#74665F]">
+            <a href="#services" className="hover:text-[#351B2B]">
               Services
             </a>
-            <a href="#how-it-works" className="hover:text-[#31545A]">
+            <a href="#how-it-works" className="hover:text-[#351B2B]">
               How it works
             </a>
-            <a href="#locations" className="hover:text-[#31545A]">
+            <a href="#locations" className="hover:text-[#351B2B]">
               Locations
             </a>
-            <a href="/login" className="hover:text-[#31545A]">
+            <a href="/login" className="hover:text-[#351B2B]">
               Log in
             </a>
             <a href="#marketplace" onClick={() => setMenuOpen(false)}>
@@ -830,7 +830,7 @@ export default function HomePage() {
 </a>
           </div>
 
-          <span className="text-xs text-[#969D94]">
+          <span className="text-xs text-[#A78F82]">
             © {new Date().getFullYear()} Errandas
           </span>
         </div>
