@@ -421,7 +421,7 @@ export function PostErrandPage() {
 }
 
 export function CustomerErrandsPage() {
-  const [errands, setErrands] = useState<Errand[]>(readStoredErrands)
+  const [errands] = useState<Errand[]>(readStoredErrands)
   const [filter, setFilter] = useState('All')
 
   const visible = errands.filter((item) => filter === 'All' || item.status === filter)
