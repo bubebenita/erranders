@@ -1,105 +1,179 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
   type ReactNode,
 } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
 
-import type {
-  AuthContextType,
-  DemoUser,
-  UserRole,
-} from '../types/auth'
+import { supabase } from '../lib/supabase'
+import type { AppUser, AuthContextType, UserRole } from '../types/auth'
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
+const TERMS_VERSION = '2026-12-03'
 
-const STORAGE_KEY = 'erranders-demo-user'
+function isPublicRole(value: unknown): value is Exclude<UserRole, 'admin'> {
+  return value === 'customer' || value === 'tasker' || value === 'business'
+}
 
-const demoAccounts: DemoUser[] = [
-  {
-    id: 'demo-customer',
-    name: 'Demo Customer',
-    email: 'customer@erranders.demo',
-    role: 'customer',
-  },
-  {
-    id: 'demo-tasker',
-    name: 'Demo Tasker',
-    email: 'tasker@erranders.demo',
-    role: 'tasker',
-  },
-  {
-    id: 'demo-business',
-    name: 'Demo Business',
-    email: 'business@erranders.demo',
-    role: 'business',
-  },
-  {
-    id: 'demo-admin',
-    name: 'Demo Administrator',
-    email: 'admin@erranders.demo',
-    role: 'admin',
-  },
-]
+async function mapAuthUser(authUser: User): Promise<AppUser> {
+  const [{ data: profile }, { data: adminRole }] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', authUser.id)
+      .maybeSingle(),
+    supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', authUser.id)
+      .eq('role', 'admin')
+      .maybeSingle(),
+  ])
+
+  const metadata = authUser.user_metadata ?? {}
+  const role: UserRole = adminRole?.role === 'admin'
+    ? 'admin'
+    : isPublicRole(metadata.account_type)
+      ? metadata.account_type
+      : 'customer'
+
+  return {
+    id: authUser.id,
+    name: profile?.full_name || metadata.full_name || authUser.email?.split('@')[0] || 'Errandas user',
+    email: authUser.email ?? '',
+    role,
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<DemoUser | null>(() => {
-    try {
-      const savedUser = localStorage.getItem(STORAGE_KEY)
-      return savedUser ? JSON.parse(savedUser) as DemoUser : null
-    } catch {
-      return null
+  const [user, setUser] = useState<AppUser | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const syncSession = useCallback(async (session: Session | null) => {
+    if (!session?.user) {
+      setUser(null)
+      setLoading(false)
+      return
     }
-  })
+
+    try {
+      const appUser = await mapAuthUser(session.user)
+      setUser(appUser)
+    } catch (error) {
+      console.error('Unable to load the signed-in Errandas user:', error)
+      setUser(null)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user))
-    } else {
-      localStorage.removeItem(STORAGE_KEY)
+    let active = true
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (active) void syncSession(session)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Defer database reads until Supabase has released its internal auth lock.
+      window.setTimeout(() => {
+        if (active) void syncSession(session)
+      }, 0)
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
     }
-  }, [user])
+  }, [syncSession])
 
-  const login = (email: string, role: UserRole) => {
-    const account = demoAccounts.find(
-      (item) =>
-        item.email.toLowerCase() === email.trim().toLowerCase() &&
-        item.role === role,
-    )
+  const login = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    })
 
-    if (!account) {
-      throw new Error('Demo account not found. Check the email and role.')
+    if (error) throw error
+    if (!data.user || !data.session) {
+      throw new Error('Sign-in did not return an active session.')
     }
 
-    setUser(account)
+    const appUser = await mapAuthUser(data.user)
+    setUser(appUser)
+    return appUser.role
   }
 
-  const logout = () => {
+  const logout = async () => {
+    const { error } = await supabase.auth.signOut()
+    if (error) throw error
     setUser(null)
   }
 
-  const register = (name: string, email: string, role: UserRole) => {
-    if (role === 'admin') {
-      throw new Error('Administrator accounts cannot be registered.')
+  const register = async (
+    name: string,
+    email: string,
+    password: string,
+    role: Exclude<UserRole, 'admin'>,
+  ) => {
+    const cleanName = name.trim()
+    const cleanEmail = email.trim().toLowerCase()
+
+    if (!cleanName || !cleanEmail || !password) {
+      throw new Error('Please complete all required fields.')
     }
 
-    if (!name.trim() || !email.trim()) {
-      throw new Error('Please provide your name and email.')
+    const { data, error } = await supabase.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: {
+        data: {
+          full_name: cleanName,
+          account_type: role,
+          accepted_terms_version: TERMS_VERSION,
+        },
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
+    })
+
+    if (error) throw error
+    if (!data.user) throw new Error('Account creation did not complete.')
+
+    if (data.session) {
+      const appUser = await mapAuthUser(data.user)
+      setUser(appUser)
     }
 
-    const newUser: DemoUser = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      role,
-    }
+    return { emailConfirmationRequired: !data.session }
+  }
 
-    setUser(newUser)
+  const sendPasswordReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim().toLowerCase(),
+      { redirectTo: `${window.location.origin}/reset-password` },
+    )
+    if (error) throw error
+  }
+
+  const updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, register }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        logout,
+        register,
+        sendPasswordReset,
+        updatePassword,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )
