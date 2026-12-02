@@ -1,13 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-labelledby="title desc">
-  <title id="title">Errandas</title><desc id="desc">Errandas campus marketplace logo</desc>
-  <g transform="translate(8 10) scale(.30)">
-    <rect width="512" height="512" rx="112" fill="#351B2B"/>
-    <path d="M74 185h178l-38 31H36l38-31Zm-5 78h140l-38 31H31l38-31Z" fill="#F28C45"/>
-    <path d="M355 78H190c-25 0-42 16-49 40l-69 276h155l28-75H197l17-65h115l25-76H233l13-53h83l26-47Z" fill="#F7F1E8"/>
-    <path d="M369 236c-43 0-78 35-78 78 0 57 78 132 78 132s78-75 78-132c0-43-35-78-78-78Z" fill="#F28C45"/>
-    <circle cx="369" cy="314" r="27" fill="#351B2B"/>
-    <path d="M151 418c75-35 161-38 244-9" fill="none" stroke="#F28C45" stroke-width="17" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 562" width="100%" height="100%">
+  <!-- Background -->
+  <rect width="1000" height="562" fill="#132257"/>
+
+  <g id="logo" transform="translate(0, 5)">
+    <!-- Location Pin + Wavy Lines forming the 'E' -->
+    <g id="letter-E" fill="#FFFFFF">
+      <!-- Location Pin -->
+      <path d="M 134 205 C 113 205 97 221 97 242 C 97 271 134 328 134 328 C 134 328 171 271 171 242 C 171 221 155 205 134 205 Z M 134 258 C 124 258 116 250 116 240 C 116 230 124 222 134 222 C 144 222 152 230 152 240 C 152 250 144 258 134 258 Z"/>
+      <!-- Top Wavy Bar -->
+      <path d="M 176 204 C 181 204 185 213 192 213 C 199 213 204 202 213 202 C 222 202 227 213 235 213 C 242 213 245 205 249 205 L 253 217 C 248 223 242 227 235 227 C 226 227 221 216 213 216 C 205 216 200 227 192 227 C 183 227 177 219 172 214 Z"/>
+      <!-- Middle Wavy Bar -->
+      <path d="M 172 254 C 177 250 183 245 190 245 C 199 245 204 256 212 256 C 220 256 225 246 233 246 C 239 246 243 251 246 254 L 241 267 C 237 263 235 260 231 260 C 224 260 219 270 211 270 C 203 270 198 259 190 259 C 183 259 178 265 174 269 L 166 262 Z"/>
+      <!-- Bottom Wavy Bar + Connector to Pin Tip -->
+      <path d="M 164 294 L 151 317 C 156 324 162 329 170 329 C 179 329 184 318 193 318 C 202 318 207 329 216 329 C 225 329 230 318 238 318 C 244 318 248 322 251 325 L 256 312 C 251 307 245 303 238 303 C 229 303 224 314 216 314 C 208 314 203 303 193 303 C 183 303 178 314 170 314 C 165 314 162 309 160 305 L 168 297 Z"/>
+    </g>
+    <!-- First 'r' -->
+    <path id="letter-r1" fill="#FFFFFF" d="M 263 241 L 284 241 L 284 257 C 290 245 301 239 314 239 C 318 239 321 240 323 241 L 323 262 C 320 261 316 260 311 260 C 295 260 286 270 286 289 L 286 328 L 263 328 Z"/>
+    <!-- Second 'r' stylized as a Running Figure -->
+    <g id="letter-r2-runner" fill="#FFFFFF">
+      <circle cx="371" cy="249" r="9.5"/>
+      <path d="M 326 262 L 357 262 C 362 262 365 265 367 269 L 372 278 L 388 269 C 391 267 394 268 396 271 C 397 273 396 277 394 278 L 372 291 C 369 293 365 292 363 289 L 359 282 L 350 295 L 365 304 C 368 306 369 309 368 312 L 361 329 L 336 329 L 341 316 L 354 316 L 357 310 L 342 301 L 322 329 L 309 329 L 346 276 L 343 271 L 326 271 Z"/>
+      <rect x="309" y="284" width="21" height="3.5" rx="1.75"/>
+      <rect x="303" y="293" width="21" height="3.5" rx="1.75"/>
+      <rect x="313" y="302" width="11" height="3.5" rx="1.75"/>
+    </g>
+    <!-- Letter 'a' -->
+    <path id="letter-a1" fill="#FFFFFF" d="M 437 239 C 463 239 477 251 477 276 L 477 328 L 456 328 L 456 317 C 449 325 438 330 425 330 C 405 330 392 319 392 303 C 392 285 407 276 435 276 L 454 276 L 454 274 C 454 262 447 256 434 256 C 423 256 416 260 413 267 L 395 261 C 401 247 416 239 437 239 Z M 431 313 C 445 313 454 305 454 294 L 454 290 L 436 290 C 421 290 414 294 414 302 C 414 309 421 313 431 313 Z"/>
+    <!-- Letter 'n' -->
+    <path id="letter-n" fill="#FFFFFF" d="M 499 241 L 521 241 L 521 254 C 528 244 539 239 552 239 C 573 239 586 252 586 275 L 586 328 L 563 328 L 563 279 C 563 265 556 258 544 258 C 531 258 522 266 522 281 L 522 328 L 499 328 Z"/>
+    <!-- Shopping Bag + Vertical Stem forming the 'd' -->
+    <g id="letter-d-bag">
+      <path fill="#FFFFFF" d="M 684 210 L 699 210 L 699 324 L 684 328 Z"/>
+      <path fill="#F35B04" d="M 684 203 L 705 203 L 701 212 L 684 212 Z"/>
+      <path fill="#F35B04" d="M 696 212 L 700 212 L 700 323 L 696 324 Z"/>
+      <path fill="none" stroke="#C84600" stroke-width="3.5" stroke-linecap="round" d="M 641 244 C 641 224 666 224 666 244"/>
+      <polygon fill="#C84600" points="678,243 687,241 696,323 683,329"/>
+      <polygon fill="#9E3500" points="682,243 687,241 685,268"/>
+      <polygon fill="#F35B04" points="609,243 678,243 683,329 598,329"/>
+      <line x1="609" y1="243.5" x2="678" y2="243.5" stroke="#FF7B2E" stroke-width="1.5"/>
+      <circle cx="628" cy="252" r="2.8" fill="#132257"/>
+      <circle cx="628" cy="252" r="3.5" fill="none" stroke="#FF9E66" stroke-width="0.8"/>
+      <circle cx="662" cy="252" r="2.8" fill="#132257"/>
+      <circle cx="662" cy="252" r="3.5" fill="none" stroke="#FF9E66" stroke-width="0.8"/>
+      <path fill="none" stroke="#F35B04" stroke-width="4" stroke-linecap="round" d="M 628 252 C 628 221 662 221 662 252"/>
+      <path fill="none" stroke="#FF853D" stroke-width="1" stroke-linecap="round" d="M 627 251 C 627 220 663 220 663 251"/>
+    </g>
+    <!-- Second 'a' -->
+    <path id="letter-a2" fill="#FFFFFF" d="M 753 239 C 779 239 793 251 793 276 L 793 328 L 772 328 L 772 317 C 765 325 754 330 741 330 C 721 330 708 319 708 303 C 708 285 723 276 751 276 L 770 276 L 770 274 C 770 262 763 256 750 256 C 739 256 732 260 729 267 L 711 261 C 717 247 732 239 753 239 Z M 747 313 C 761 313 770 305 770 294 L 770 290 L 752 290 C 737 290 730 294 730 302 C 730 309 737 313 747 313 Z"/>
+    <!-- Letter 's' -->
+    <path id="letter-s" fill="#FFFFFF" d="M 852 239 C 874 239 888 248 892 263 L 871 267 C 869 259 862 255 852 255 C 841 255 835 259 835 265 C 835 270 840 273 851 275 L 866 278 C 885 282 894 290 894 303 C 894 320 878 330 853 330 C 829 330 813 320 809 303 L 830 299 C 833 309 841 314 853 314 C 865 314 872 310 872 304 C 872 298 867 295 856 293 L 840 290 C 822 286 813 278 813 265 C 813 249 829 239 852 239 Z"/>
   </g>
-  <text x="190" y="119" fill="#241820" font-family="Arial, Helvetica, sans-serif" font-size="104" font-style="italic" font-weight="800" letter-spacing="-5">Errandas</text>
-  <path d="M196 145c115 8 257 8 410-2" fill="none" stroke="#F28C45" stroke-width="9" stroke-linecap="round"/>
 </svg>

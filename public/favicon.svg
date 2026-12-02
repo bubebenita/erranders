@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Errandas</title><rect width="512" height="512" rx="112" fill="#351B2B"/><path d="M74 185h178l-38 31H36l38-31Zm-5 78h140l-38 31H31l38-31Z" fill="#F28C45"/><path d="M355 78H190c-25 0-42 16-49 40l-69 276h155l28-75H197l17-65h115l25-76H233l13-53h83l26-47Z" fill="#F7F1E8"/><path d="M369 236c-43 0-78 35-78 78 0 57 78 132 78 132s78-75 78-132c0-43-35-78-78-78Z" fill="#F28C45"/><circle cx="369" cy="314" r="27" fill="#351B2B"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Errandas</title>
+  <rect width="512" height="512" rx="112" fill="#101A45"/>
+  <path d="M190 55c-80 0-132 56-132 133 0 94 132 238 132 238s132-144 132-238c0-77-52-133-132-133Z" fill="#FFFFFF"/>
+  <circle cx="190" cy="188" r="43" fill="#101A45"/>
+  <path d="M304 106c33-23 56-23 84 0m-84 72c33-23 56-23 84 0m-84 72c33-23 56-23 84 0" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+  <path d="M304 328h142l-12 127H316l-12-127Zm29 2v-26c0-28 18-45 42-45s42 17 42 45v26" fill="#F05A16" stroke="#F05A16" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M349 328v-22c0-15 10-25 26-25s26 10 26 25v22" fill="none" stroke="#101A45" stroke-width="8"/>
+</svg>
