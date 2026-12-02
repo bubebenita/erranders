@@ -37,18 +37,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (roleError) throw roleError
 
-    const roles = adminRole?.role === 'admin'
-      ? ['admin' as UserRole]
-      : getPublicRoles(metadata.account_roles).length
-        ? getPublicRoles(metadata.account_roles)
+    const publicRoles = getPublicRoles(metadata.account_roles)
+    const roles: UserRole[] = adminRole?.role === 'admin'
+      ? ['admin']
+      : publicRoles.length
+        ? publicRoles
         : getPublicRoles([metadata.account_role])
 
-    if (adminRole?.role !== 'admin' && roles.length === 0) {
+    if (roles.length === 0) {
       throw new Error('Your account has no valid Errandas workspace. Contact support.')
     }
 
     const preferredRole = metadata.account_role
-    const activeRole: UserRole = adminRole?.role === 'admin'
+    const activeRole: UserRole = roles.includes('admin')
       ? 'admin'
       : roles.includes(preferredRole as UserRole)
         ? preferredRole as UserRole
@@ -120,12 +121,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from('profiles').select('full_name').eq('id', data.user.id).maybeSingle(),
       supabase.from('user_roles').select('role').eq('user_id', data.user.id).eq('role', 'admin').maybeSingle(),
     ])
-    if (roleError) throw roleError
+    if (roleError) {
+      await supabase.auth.signOut()
+      throw roleError
+    }
 
-    const roles = adminRole?.role === 'admin'
-      ? ['admin' as UserRole]
-      : getPublicRoles(metadata.account_roles).length
-        ? getPublicRoles(metadata.account_roles)
+    const publicRoles = getPublicRoles(metadata.account_roles)
+    const roles: UserRole[] = adminRole?.role === 'admin'
+      ? ['admin']
+      : publicRoles.length
+        ? publicRoles
         : getPublicRoles([metadata.account_role])
 
     if (!roles.includes(role)) {
@@ -180,6 +185,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return false
   }
 
+  const resendConfirmation: AuthContextType['resendConfirmation'] = async (email) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+      options: { emailRedirectTo: window.location.origin },
+    })
+    if (error) throw error
+  }
+
   const switchRole: AuthContextType['switchRole'] = (role) => {
     if (!user) throw new Error('Sign in before switching workspaces.')
     if (!user.roles.includes(role)) {
@@ -189,7 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, register, switchRole }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, register, resendConfirmation, switchRole }}>
       {children}
     </AuthContext.Provider>
   )
