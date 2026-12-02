@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, LockKeyhole } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { getDashboardPath } from '../../lib/authUtils'
 import type { UserRole } from '../../types/auth'
@@ -14,11 +15,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<PublicRole>('customer')
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [sendingReset, setSendingReset] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
+    setMessage('')
     setSubmitting(true)
     try {
       await login(email, password, role)
@@ -27,6 +31,29 @@ export default function LoginPage() {
       setError(err instanceof Error ? err.message : 'Login failed.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const handlePasswordReset = async () => {
+    setError('')
+    setMessage('')
+    if (!email.trim()) {
+      setError('Enter your email address first, then request a password reset.')
+      return
+    }
+
+    setSendingReset(true)
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        { redirectTo: `${window.location.origin}/reset-password` },
+      )
+      if (resetError) throw resetError
+      setMessage('If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not request a password reset.')
+    } finally {
+      setSendingReset(false)
     }
   }
 
@@ -52,6 +79,9 @@ export default function LoginPage() {
             <div>
               <label htmlFor="password" className="mb-2 block text-sm font-semibold">Password</label>
               <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]" />
+              <button type="button" onClick={handlePasswordReset} disabled={sendingReset} className="mt-2 text-sm font-semibold text-[#31545A] underline disabled:opacity-50">
+                {sendingReset ? 'Sending reset link…' : 'Forgot password?'}
+              </button>
             </div>
 
             <div>
@@ -64,6 +94,7 @@ export default function LoginPage() {
             </div>
 
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {message && <p role="status" className="rounded-lg bg-[#F0F4EC] p-3 text-sm text-[#31545A]">{message}</p>}
 
             <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248] disabled:cursor-not-allowed disabled:opacity-60">
               {submitting ? 'Signing in…' : 'Sign in'} <ArrowRight size={17} />
