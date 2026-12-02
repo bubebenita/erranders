@@ -10,20 +10,23 @@ type PublicRole = Exclude<UserRole, 'admin'>
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
-
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [role, setRole] = useState<PublicRole>('customer')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
-
+    setSubmitting(true)
     try {
-      login(email, role)
+      await login(email, password, role)
       navigate(getDashboardPath(role))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -36,81 +39,41 @@ export default function LoginPage() {
         </Link>
 
         <div className="mt-10 border border-[#DFE2D9] bg-white p-7 shadow-sm sm:p-10">
-          <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E8EBE2] text-[#31545A]">
-            <LockKeyhole size={23} />
-          </div>
-
-          <h1 className="text-3xl font-semibold tracking-tight text-[#252925]">
-            Welcome back.
-          </h1>
-
-          <p className="mt-2 text-sm text-[#737B73]">
-            Sign in to continue with Errandas.
-          </p>
+          <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E8EBE2] text-[#31545A]"><LockKeyhole size={23} /></div>
+          <h1 className="text-3xl font-semibold tracking-tight text-[#252925]">Welcome back.</h1>
+          <p className="mt-2 text-sm text-[#737B73]">Sign in to continue with Errandas.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-                Email address
-              </label>
-
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Enter your demo email"
-                className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]"
-              />
+              <label htmlFor="email" className="mb-2 block text-sm font-semibold">Email address</label>
+              <input id="email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]" />
             </div>
 
             <div>
-              <label htmlFor="role" className="mb-2 block text-sm font-semibold">
-                Account type
-              </label>
+              <label htmlFor="password" className="mb-2 block text-sm font-semibold">Password</label>
+              <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]" />
+            </div>
 
-              <select
-                id="role"
-                value={role}
-                onChange={(event) =>
-                  setRole(event.target.value as PublicRole)
-                }
-                className="w-full border border-[#DDE1D8] bg-white px-4 py-3 text-sm outline-none focus:border-[#31545A]"
-              >
+            <div>
+              <label htmlFor="role" className="mb-2 block text-sm font-semibold">Account type</label>
+              <select id="role" value={role} onChange={(event) => setRole(event.target.value as PublicRole)} className="w-full border border-[#DDE1D8] bg-white px-4 py-3 text-sm outline-none focus:border-[#31545A]">
                 <option value="customer">Customer</option>
                 <option value="tasker">Tasker</option>
                 <option value="business">Business owner</option>
               </select>
             </div>
 
-            {error && (
-              <p role="alert" className="text-sm text-red-600">
-                {error}
-              </p>
-            )}
+            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
-            <button
-              type="submit"
-              className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248]"
-            >
-              Sign in <ArrowRight size={17} />
+            <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248] disabled:cursor-not-allowed disabled:opacity-60">
+              {submitting ? 'Signing in…' : 'Sign in'} <ArrowRight size={17} />
             </button>
           </form>
 
-          <div className="mt-7 border-t border-[#EEF0EA] pt-6">
-            <p className="text-center text-sm text-[#737B73]">
-              New to Errandas?{' '}
-              <Link to="/signup" className="font-semibold text-[#31545A]">
-                Create an account
-              </Link>
-            </p>
-          </div>
+          <p className="mt-7 border-t border-[#EEF0EA] pt-6 text-center text-sm text-[#737B73]">
+            New to Errandas? <Link to="/signup" className="font-semibold text-[#31545A]">Create an account</Link>
+          </p>
         </div>
-
-        <p className="mt-5 text-center text-xs text-[#858C83]">
-          Demo mode · No real accounts or payments
-        </p>
       </div>
     </main>
   )
