@@ -16,5 +16,6 @@ export interface AuthContextType {
   login: (email: string, password: string, role: UserRole) => Promise<void>
   logout: () => Promise<void>
   register: (name: string, email: string, password: string, role: Exclude<UserRole, 'admin'>, additionalRoles?: Exclude<UserRole, 'admin'>[]) => Promise<boolean>
+  resendConfirmation: (email: string) => Promise<void>
   switchRole: (role: UserRole) => void
 }
