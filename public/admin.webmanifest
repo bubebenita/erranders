@@ -4,7 +4,7 @@
   "short_name": "Admin",
   "description": "Errandas administration dashboard",
   "start_url": "/admin",
-  "scope": "/",
+  "scope": "/admin",
   "display": "standalone",
   "background_color": "#F4F7FC",
   "theme_color": "#102A56",
