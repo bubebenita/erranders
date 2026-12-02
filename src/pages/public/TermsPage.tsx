@@ -5,7 +5,7 @@ const sections = [
     title: '1. Introduction',
     paragraphs: [
       'Errandas is a student-focused digital marketplace designed to make everyday life easier, create earning opportunities and help campus businesses reach more customers. The platform initially serves the Federal University of Technology, Owerri (FUTO) community and surrounding areas.',
-      'These Terms and Conditions govern your access to and use of the Errandas website, mobile application and related services. By creating an account or using the platform, you agree to these Terms. If you do not agree, do not use Errandas.',
+      'These Terms and Conditions govern your access to and use of the Errandas website, mobile application and related services. Once finalised and brought into effect, they will form the agreement governing your use of Errandas. This version is a draft for review and is not yet the final effective legal agreement.',
     ],
   },
   {
@@ -146,7 +146,7 @@ const sections = [
     title: '20. General provisions and contact',
     paragraphs: [
       'If any part of these Terms is found invalid or unenforceable, the remaining provisions continue to apply to the extent permitted by law. A failure to enforce a provision is not a waiver of the right to enforce it later. These Terms and the policies referenced in them govern your use of Errandas, subject to any separate written agreement that applies to a particular service.',
-      'For questions, complaints or reports about these Terms, contact Errandas through the support channel published on the website. The operator’s legal name and official support contact should be added here before public launch.',
+      'For questions, complaints or reports, use the support channel once it is made available in Errandas. No public support email has been provided yet. The operator’s legal name and a working support contact must be added before these Terms become effective.',
     ],
   },
 ]
@@ -168,12 +168,12 @@ export default function TermsPage() {
       <article className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">The rules of the platform</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Terms &amp; Conditions</h1>
-        <p className="mt-4 text-sm text-[var(--muted)]">Last updated: 2 December 2026</p>
+        <p className="mt-4 text-sm text-[var(--muted)]">Draft for review · Last updated: 2 December 2026</p>
         <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface-muted)] p-5 text-sm leading-7 text-[var(--ink)]">
-          Errandas is built primarily for students, starting with the FUTO community. These Terms explain the responsibilities of customers, taskers and vendors when using the platform.
+          Errandas is built primarily for students, starting with the FUTO community. These Terms explain the responsibilities of customers, taskers and vendors when using the platform.<br />
         </div>
 
-        <nav aria-label="Terms sections" className="mt-10 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7">
+        <div className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm leading-7 text-[var(--ink)]"><strong>Draft notice:</strong> Errandas business registration is in progress. The operator’s full legal identity, effective date and a working support contact must be added before these Terms become effective. A Nigerian lawyer should review the final document, especially the provisions concerning users under 18 and payments made directly between users.</div>\n\n        <nav aria-label="Terms sections" className="mt-10 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7">
           <h2 className="text-base font-semibold">On this page</h2>
           <ol className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             {sections.map((section, index) => (
@@ -198,7 +198,7 @@ export default function TermsPage() {
         </div>
 
         <div className="mt-14 border-t border-[var(--line)] pt-7 text-sm text-[var(--muted)]">
-          By creating an account or using Errandas, you confirm that you have read and agree to these Terms, subject to rights that cannot be waived under applicable law.
+          This draft is published for review only. Do not treat it as the final effective Terms & Conditions until Errandas has supplied its legal operator details, a working support contact and an effective date, and completed legal review.
         </div>
       </article>
 
