@@ -1,25 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" role="img" aria-labelledby="title desc">
   <title id="title">Errandas</title>
-  <desc id="desc">Errandas wordmark with a location pin, running student and orange shopping bag on a deep navy background.</desc>
-  <rect width="900" height="220" rx="24" fill="#101A45"/>
-  <g fill="#FFFFFF">
-    <path d="M92 30C49 30 22 60 22 101c0 52 70 105 70 105s70-53 70-105c0-41-27-71-70-71Z"/>
-    <circle cx="92" cy="99" r="24" fill="#101A45"/>
-    <path d="M154 57c20-14 34-14 51 0m-51 37c20-14 34-14 51 0m-51 37c20-14 34-14 51 0" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <desc id="desc">Errandas wordmark with a stylized plum E, orange motion lines and location pin.</desc>
+  <g transform="translate(12 20)">
+    <path d="M174 10H76L28 55h126l-29 28H0l42 30h70l-25 27H24l38 31h83l-22 31h-70l31 28h99l37-47H119l27-28h79l38-48h-93l29-29h86l38-48H195Z" fill="#351B2B"/>
+    <path d="M0 92h122l-30 18H0l30-18Zm14 45h86l-28 18H14l26-18Z" fill="#F28C45"/>
+    <path d="M181 170c31-12 65-12 97 0" fill="none" stroke="#F28C45" stroke-width="9" stroke-linecap="round"/>
+    <path d="M240 103c-23 0-42 19-42 42 0 31 42 70 42 70s42-39 42-70c0-23-19-42-42-42Z" fill="#F28C45"/>
+    <circle cx="240" cy="145" r="14" fill="#351B2B"/>
   </g>
-  <text x="220" y="151" fill="#FFFFFF" font-family="Trebuchet MS, Arial, sans-serif" font-size="112" font-weight="600" letter-spacing="-6">Erran</text>
-  <g transform="translate(493 37)">
-    <path d="M10 45h94l-9 115H19L10 45Z" fill="#F05A16"/>
-    <path d="M30 48V31c0-21 13-34 27-34s27 13 27 34v17" fill="none" stroke="#F05A16" stroke-width="10" stroke-linecap="round"/>
-    <path d="M44 45V30c0-10 5-17 13-17s13 7 13 17v15" fill="none" stroke="#101A45" stroke-width="4"/>
-    <circle cx="37" cy="70" r="4" fill="#101A45"/>
-    <circle cx="77" cy="70" r="4" fill="#101A45"/>
-    <path d="M39 88c10 9 25 9 35 0" fill="none" stroke="#101A45" stroke-width="4" stroke-linecap="round"/>
-  </g>
-  <text x="606" y="151" fill="#FFFFFF" font-family="Trebuchet MS, Arial, sans-serif" font-size="112" font-weight="600" letter-spacing="-6">as</text>
-  <g transform="translate(334 84)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="16" cy="0" r="9" fill="#FFFFFF" stroke="none"/>
-    <path d="M14 15 1 35l18 8 17-14 13 11M17 19l18 8 9-12M18 43 5 69m22-26 13 24m-31-32-16 3" stroke-width="9"/>
-    <path d="m-13 17-12 4m17 7-15 4m17 7-14 4" stroke-width="4"/>
-  </g>
+  <text x="330" y="160" fill="#351B2B" font-family="Arial, Helvetica, sans-serif" font-size="112" font-style="italic" font-weight="700" letter-spacing="-5">Errandas</text>
+  <text x="365" y="218" fill="#351B2B" font-family="Arial, Helvetica, sans-serif" font-size="35" font-style="italic">Ask</text>
+  <circle cx="454" cy="205" r="7" fill="#F28C45"/>
+  <text x="480" y="218" fill="#351B2B" font-family="Arial, Helvetica, sans-serif" font-size="35" font-style="italic">Order</text>
+  <circle cx="606" cy="205" r="7" fill="#F28C45"/>
+  <text x="632" y="218" fill="#351B2B" font-family="Arial, Helvetica, sans-serif" font-size="35" font-style="italic">Earn</text>
 </svg>
