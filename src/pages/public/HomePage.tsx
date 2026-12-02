@@ -805,7 +805,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center lg:px-12">
           <div>
             <a href="/" className="inline-flex items-center" aria-label="Errandas home">
-              <img src="/errandas-logo.svg" alt="Errandas" className="h-10 w-auto max-w-[180px]" />
+              <img src="/errandas-logo.svg" alt="Errandas" className="brand-logo h-10 w-auto max-w-[180px]" />
             </a>
             <p className="mt-2 text-xs text-[#858C83]">
               Making campus life a little easier.
