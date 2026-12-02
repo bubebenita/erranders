@@ -5,26 +5,43 @@ import { useAuth } from '../../context/AuthContext'
 import { getDashboardPath } from '../../lib/authUtils'
 import type { UserRole } from '../../types/auth'
 
+type PublicRole = Exclude<UserRole, 'admin'>
+
 export default function SignupPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
-
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [role, setRole] = useState<UserRole>('customer')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [role, setRole] = useState<PublicRole>('customer')
   const [alsoTasker, setAlsoTasker] = useState(false)
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
+    setMessage('')
 
+    if (password !== confirmPassword) {
+      setError('Your passwords do not match.')
+      return
+    }
+
+    setSubmitting(true)
     try {
-      const additionalRoles: UserRole[] = alsoTasker && (role === 'customer' || role === 'tasker') ? [role === 'customer' ? 'tasker' : 'customer'] : []
-      register(name, email, role, additionalRoles)
-      navigate(getDashboardPath(role))
+      const additionalRoles: PublicRole[] = alsoTasker
+        ? [role === 'customer' ? 'tasker' : 'customer']
+        : []
+      const hasSession = await register(name, email, password, role, additionalRoles)
+      if (hasSession) navigate(getDashboardPath(role))
+      else setMessage('Account created. Check your email to confirm your address, then sign in.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -37,54 +54,33 @@ export default function SignupPage() {
         </Link>
 
         <div className="mt-10 border border-[#DFE2D9] bg-white p-7 shadow-sm sm:p-10">
-          <h1 className="text-3xl font-semibold tracking-tight">
-            Join Errandas.
-          </h1>
-
-          <p className="mt-2 text-sm text-[#737B73]">
-            Create an account and get started.
-          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Join Errandas.</h1>
+          <p className="mt-2 text-sm text-[#737B73]">Create your account and get started.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <label htmlFor="name" className="mb-2 block text-sm font-semibold">
-                Full name
-              </label>
-              <input
-                id="name"
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Your name"
-                className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]"
-              />
+              <label htmlFor="name" className="mb-2 block text-sm font-semibold">Full name</label>
+              <input id="name" required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]" />
             </div>
 
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]"
-              />
+              <label htmlFor="email" className="mb-2 block text-sm font-semibold">Email address</label>
+              <input id="email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]" />
             </div>
 
             <div>
-              <label htmlFor="role" className="mb-2 block text-sm font-semibold">
-                I want to join as a
-              </label>
-              <select
-                id="role"
-                value={role}
-                onChange={(event) => setRole(event.target.value as UserRole)}
-                className="w-full border border-[#DDE1D8] bg-white px-4 py-3 text-sm outline-none focus:border-[#31545A]"
-              >
+              <label htmlFor="password" className="mb-2 block text-sm font-semibold">Password</label>
+              <input id="password" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]" />
+            </div>
+
+            <div>
+              <label htmlFor="confirmPassword" className="mb-2 block text-sm font-semibold">Confirm password</label>
+              <input id="confirmPassword" type="password" required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter your password again" className="w-full border border-[#DDE1D8] px-4 py-3 text-sm outline-none focus:border-[#31545A]" />
+            </div>
+
+            <div>
+              <label htmlFor="role" className="mb-2 block text-sm font-semibold">I want to join as a</label>
+              <select id="role" value={role} onChange={(event) => setRole(event.target.value as PublicRole)} className="w-full border border-[#DDE1D8] bg-white px-4 py-3 text-sm outline-none focus:border-[#31545A]">
                 <option value="customer">Customer</option>
                 <option value="tasker">Tasker</option>
                 <option value="business">Business owner</option>
@@ -94,35 +90,22 @@ export default function SignupPage() {
             {(role === 'customer' || role === 'tasker') && (
               <label className="flex items-start gap-3 rounded-xl border border-[#DFE2D9] bg-[#FAFAF7] p-4 text-sm">
                 <input type="checkbox" checked={alsoTasker} onChange={(event) => setAlsoTasker(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#31545A]" />
-                <span><strong className="block">Use one account as both a customer and tasker</strong><span className="mt-1 block text-xs leading-5 text-[#737B73]">Request help when you need it and offer services to other students without creating another account.</span></span>
+                <span><strong className="block">Use one account as both a customer and tasker</strong><span className="mt-1 block text-xs leading-5 text-[#737B73]">Request help and offer services without creating another account.</span></span>
               </label>
             )}
 
-            {error && (
-              <p role="alert" className="text-sm text-red-600">
-                {error}
-              </p>
-            )}
+            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {message && <p role="status" className="text-sm text-green-700">{message}</p>}
 
-            <button
-              type="submit"
-              className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248]"
-            >
-              Create account <ArrowRight size={17} />
+            <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248] disabled:cursor-not-allowed disabled:opacity-60">
+              {submitting ? 'Creating account…' : 'Create account'} <ArrowRight size={17} />
             </button>
           </form>
 
           <p className="mt-7 border-t border-[#EEF0EA] pt-6 text-center text-sm text-[#737B73]">
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-[#31545A]">
-              Sign in
-            </Link>
+            Already have an account? <Link to="/login" className="font-semibold text-[#31545A]">Sign in</Link>
           </p>
         </div>
-
-        <p className="mt-5 text-center text-xs text-[#858C83]">
-          Demo mode · Registration is simulated
-        </p>
       </div>
     </main>
   )
