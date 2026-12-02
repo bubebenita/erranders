@@ -272,96 +272,64 @@ export default function HomePage() {
         )}
       </header>
 
-      <section className="mx-auto max-w-[1440px] px-5 pb-12 pt-7 sm:px-8 sm:pt-10 lg:px-12 lg:pt-12">
+      <section className="home-intro mx-auto max-w-[1440px] px-5 pb-14 pt-7 sm:px-8 sm:pt-10 lg:px-12 lg:pt-12">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#DCCFC6] bg-[#FFFCF8] px-3 py-2 text-[10px] font-black uppercase tracking-[1.7px] text-[#351B2B] dark:border-[#493743] dark:bg-[#241B22] dark:text-[#F5EDF0]">
-            <span className="h-2 w-2 rounded-full bg-[#F28C45]" />
-            Made for campus life
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#D7DCEB] bg-white px-3 py-2 text-[10px] font-black uppercase tracking-[1.7px] text-[#101A45]">
+            <span className="h-2 w-2 rounded-full bg-[#F05A16]" />
+            Built for campus movement
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#766C70] dark:text-[#B9AAB2]">
+          <span className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#66708C]">
             FUTO first · More campuses next
           </span>
         </div>
 
-        <div className="grid gap-3 lg:grid-cols-12 lg:grid-rows-[minmax(270px,1fr)_minmax(190px,.7fr)]">
-          <div className="relative flex min-h-[440px] flex-col overflow-hidden rounded-[28px] bg-[#351B2B] p-7 text-[#F7F1E8] sm:p-10 lg:col-span-7 lg:row-span-2 lg:p-12">
-            <div className="pointer-events-none absolute -right-16 top-16 h-64 w-64 rounded-full border-[36px] border-[#F28C45]/20 sm:h-80 sm:w-80" />
-            <div className="pointer-events-none absolute -right-2 top-32 rotate-12 text-[110px] font-black leading-none text-[#F28C45] sm:right-5 sm:text-[150px]">↗</div>
-
-            <div className="relative z-10 flex items-center gap-2 text-[10px] font-black uppercase tracking-[2px] text-[#E7B6C2]">
-              <Sparkles size={15} /> The campus plug for getting things done
+        <div className="home-hero-grid">
+          <div className="home-hero-copy">
+            <span className="home-eyebrow"><MapPin size={14} /> Your campus. Your people. Your Errandas.</span>
+            <h1>Campus life<br />moves better<br /><em>together.</em></h1>
+            <p>Too busy to leave your room? Need an extra hand? Find a student who can help — or earn by helping somebody else.</p>
+            <div className="home-hero-actions">
+              <a href="/signup" className="home-primary-action">Get things moving <ArrowUpRight size={18} /></a>
+              <a href="/signup" className="home-secondary-action">I want to earn <ArrowRight size={17} /></a>
             </div>
-
-            <h1 className="relative z-10 mt-12 max-w-[720px] text-[clamp(3.5rem,8vw,7.6rem)] font-black leading-[.86] tracking-[-.085em]">
-              Your to-do
-              <br />
-              list is <span className="text-[#F28C45]">not</span>
-              <br />
-              your whole life.
-            </h1>
-
-            <p className="relative z-10 mt-7 max-w-[430px] text-sm leading-7 text-[#E8DCE1] sm:text-base">
-              Too busy for that errand? Need an extra hand? Find a student who can help — or make money helping somebody else.
-            </p>
-
-            <div className="relative z-10 mt-8 flex flex-wrap gap-3">
-              <a
-                href="/signup"
-                className="inline-flex items-center gap-3 rounded-full bg-[#F28C45] px-6 py-4 text-sm font-black text-[#241820] transition hover:-translate-y-0.5 hover:bg-[#FFAA6C]"
-              >
-                Find me a tasker <ArrowUpRight size={17} />
-              </a>
-              <a
-                href="/signup"
-                className="inline-flex items-center gap-3 rounded-full border border-white/35 px-6 py-4 text-sm font-bold text-[#F7F1E8] transition hover:bg-white/10"
-              >
-                I want to earn <ArrowRight size={16} />
-              </a>
+            <div className="home-hero-proof">
+              <span><ShieldCheck size={15} /> Student-first community</span>
+              <span><MapPin size={15} /> FUTO, Owerri</span>
             </div>
-
-            <div className="relative z-10 mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/20 pt-6 text-[11px] font-semibold text-[#E8DCE1]">
-              <span className="inline-flex items-center gap-2"><MapPin size={14} /> FUTO, Owerri</span>
-              <span>Errands · Taskers · Vendors</span>
-            </div>
-
-            <span className="absolute bottom-24 right-7 hidden -rotate-6 rounded-full bg-[#E7B6C2] px-4 py-2 text-[10px] font-black uppercase tracking-[1.4px] text-[#351B2B] sm:block">
-              No long story ↗
-            </span>
           </div>
 
-          <a
-            href="/signup"
-            className="group relative flex min-h-[205px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#F28C45] p-7 text-[#241820] transition hover:-translate-y-1 lg:col-span-5"
-          >
-            <div className="flex items-start justify-between">
-              <span className="text-[10px] font-black uppercase tracking-[1.6px]">01 / Need a hand?</span>
-              <span className="text-4xl transition-transform group-hover:rotate-12">✳</span>
+          <div className="home-hero-art" aria-label="Errandas campus errands and delivery brand illustration">
+            <div className="home-art-topline"><span>THE CAMPUS CONNECTOR</span><span>01 / 03</span></div>
+            <div className="home-art-logo-wrap">
+              <img src="/errandas-logo.svg" alt="Errandas — campus errands, taskers and vendors" />
             </div>
-            <div className="relative z-10">
-              <h2 className="max-w-[400px] text-3xl font-black leading-[.95] tracking-[-.06em] sm:text-4xl">Stay in bed. Send an errand.</h2>
-              <span className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide">Post what you need <ArrowUpRight size={16} /></span>
+            <div className="home-art-route">
+              <span className="home-route-pin"><MapPin size={21} fill="currentColor" /></span>
+              <span className="home-route-line" />
+              <span className="home-route-bag">↗</span>
+              <div><strong>From your hostel</strong><small>to whatever needs doing.</small></div>
             </div>
-            <span className="absolute -bottom-9 right-5 text-[130px] font-black leading-none text-[#351B2B]/10">01</span>
+            <span className="home-art-sticker">LESS RUNNING AROUND.<br />MORE GETTING DONE.</span>
+          </div>
+
+          <a href="/signup" className="home-feature-card home-feature-card--orange">
+            <span>01 / NEED A HAND?</span>
+            <strong>Stay in.<br />Send an errand.</strong>
+            <small>Find a nearby student to help <ArrowUpRight size={15} /></small>
+            <span className="home-feature-symbol">↗</span>
           </a>
-
-          <div className="grid min-h-[205px] grid-cols-2 gap-3 lg:col-span-5">
-            <a href="/signup" className="group flex flex-col justify-between rounded-[28px] bg-[#E7B6C2] p-5 text-[#351B2B] transition hover:-translate-y-1 sm:p-6">
-              <span className="text-[10px] font-black uppercase tracking-[1.3px]">02 / Make money</span>
-              <div>
-                <span className="mb-3 block text-3xl">₦</span>
-                <h2 className="text-xl font-black leading-[.95] tracking-[-.05em] sm:text-2xl">Your free time has value.</h2>
-                <span className="mt-4 inline-flex items-center gap-1 text-[10px] font-black uppercase">Become a tasker <ArrowUpRight size={14} /></span>
-              </div>
-            </a>
-            <a href="/marketplace" className="group flex flex-col justify-between rounded-[28px] bg-[#D8DDAF] p-5 text-[#273022] transition hover:-translate-y-1 sm:p-6">
-              <span className="text-[10px] font-black uppercase tracking-[1.3px]">03 / Find your plug</span>
-              <div>
-                <span className="mb-3 block text-3xl">✳</span>
-                <h2 className="text-xl font-black leading-[.95] tracking-[-.05em] sm:text-2xl">Campus businesses, in one spot.</h2>
-                <span className="mt-4 inline-flex items-center gap-1 text-[10px] font-black uppercase">Explore vendors <ArrowUpRight size={14} /></span>
-              </div>
-            </a>
-          </div>
+          <a href="/signup" className="home-feature-card home-feature-card--blue">
+            <span>02 / WANT TO EARN?</span>
+            <strong>Your free time<br />has value.</strong>
+            <small>Become a tasker <ArrowUpRight size={15} /></small>
+            <span className="home-feature-symbol">₦</span>
+          </a>
+          <a href="/marketplace" className="home-feature-card home-feature-card--light">
+            <span>03 / FIND YOUR PLUG</span>
+            <strong>Campus businesses.<br />All in one place.</strong>
+            <small>Explore vendors <ArrowUpRight size={15} /></small>
+            <span className="home-feature-symbol">✳</span>
+          </a>
         </div>
 
         <div className="mt-3 rounded-[24px] border border-[#E3D8D0] bg-[#FFFCF8] p-4 shadow-[0_12px_35px_rgba(53,27,43,.06)] dark:border-[#493743] dark:bg-[#241B22] sm:p-5">
