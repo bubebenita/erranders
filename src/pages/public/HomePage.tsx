@@ -801,19 +801,19 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#DFE2D9] bg-[#F5F5F0]">
+      <footer className="home-footer border-t border-[var(--brand-deep)] bg-[var(--brand-fill)] text-[#F7F1E8]">
         <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center lg:px-12">
           <div>
             <a href="/" className="inline-flex items-center" aria-label="Errandas home">
-              <img src="/errandas-logo.svg" alt="Errandas" className="brand-logo h-10 w-auto max-w-[180px]" />
+              <img src="/errandas-logo.svg" alt="Errandas" className="home-footer-logo h-10 w-auto max-w-[180px]" />
             </a>
-            <p className="mt-2 text-xs text-[#858C83]">
+            <p className="mt-2 text-xs text-[#E2D5DC]">
               Making campus life a little easier.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-6 text-xs font-medium text-[#737B73]">
-            <a href="#services" className="hover:text-[#31545A]">
+          <div className="flex flex-wrap gap-6 text-xs font-medium text-[#F0E4E9]">
+            <a href="#services" className="transition hover:text-[#F28C45]">
               Services
             </a>
             <a href="#how-it-works" className="hover:text-[#31545A]">
@@ -830,7 +830,7 @@ export default function HomePage() {
 </a>
           </div>
 
-          <span className="text-xs text-[#969D94]">
+          <span className="text-xs text-[#D2C2CA]">
             © {new Date().getFullYear()} Errandas
           </span>
         </div>
