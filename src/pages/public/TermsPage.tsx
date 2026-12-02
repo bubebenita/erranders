@@ -11,7 +11,7 @@ const sections = [
   {
     title: '2. Eligibility and accounts',
     paragraphs: [
-      'Errandas is primarily intended for students. Selected services may also be made available to non-students, subject to eligibility and verification requirements. You must be at least 18 years old to independently create and operate an account.',
+      'Errandas is primarily intended for students. Selected services may also be made available to non-students, subject to eligibility and verification requirements. Users under 18 may use Errandas only where a parent or legal guardian has provided any consent required by applicable law and the platform onboarding process. A parent or guardian may be required to supervise or approve account activity and transactions. Errandas may restrict minors from particular tasks, transactions, communications or features, and may request age or guardian verification. The minimum age and safeguards for each feature remain subject to legal review before launch.',
       'You must provide accurate, complete and current information, use your own account, keep your login credentials secure and promptly notify Errandas if you suspect unauthorised access. You are responsible for activity carried out through your account, except where applicable law provides otherwise.',
     ],
   },
@@ -44,8 +44,8 @@ const sections = [
     title: '6. Budgets, payments and fees',
     paragraphs: [
       'Customers generally propose the amount they are willing to pay for an errand. Taskers may decide whether to accept an errand based on its budget and requirements. Any platform fee or payment-provider charge applicable to a transaction will be disclosed before the payment is confirmed.',
-      'Payments may be processed by third-party providers integrated with Errandas. Users must provide accurate payment information and comply with the provider’s applicable terms.',
-      'Where the platform offers a payment-holding or escrow-style arrangement, the payment flow, release conditions, fees and dispute procedure shown for that transaction will apply. Errandas will only describe a payment as escrow-protected where the actual payment arrangement supports that description.',
+      'Payments may be processed by third-party providers integrated with Errandas and, where enabled, may also be made directly between users. The payment method available for a transaction and any applicable charges must be disclosed or agreed before the transaction proceeds. Users must provide accurate payment information and comply with the provider’s applicable terms.',
+      'Only payments completed through an Errandas-supported payment flow are subject to the platform’s stated payment-holding, release and dispute procedures. Direct payments made outside that flow are not held by Errandas and are not covered by any Errandas escrow or payment-protection representation. Users choosing direct payment should understand that Errandas may have limited ability to reverse, recover or verify those funds. Errandas will only describe a transaction as escrow-protected where the actual payment arrangement supports that description.',
       'Errandas may delay or review a transaction where reasonably necessary to investigate suspected fraud, a disputed transaction, suspicious activity or a payment-provider restriction. Users must not bypass applicable platform payment requirements.',
     ],
   },
@@ -146,7 +146,7 @@ const sections = [
     title: '20. General provisions and contact',
     paragraphs: [
       'If any part of these Terms is found invalid or unenforceable, the remaining provisions continue to apply to the extent permitted by law. A failure to enforce a provision is not a waiver of the right to enforce it later. These Terms and the policies referenced in them govern your use of Errandas, subject to any separate written agreement that applies to a particular service.',
-      'For questions, complaints or reports about these Terms, contact Errandas through the support channel published on the website. The operator’s legal name and official support contact should be added here before public launch.',
+      'For questions, complaints or reports, use the support channel once it is made available in Errandas. No public support email has been provided yet. The operator’s legal name and a working support contact must be added before these Terms become effective.',
     ],
   },
 ]
@@ -168,10 +168,12 @@ export default function TermsPage() {
       <article className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">The rules of the platform</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Terms &amp; Conditions</h1>
-        <p className="mt-4 text-sm text-[var(--muted)]">Last updated: 2 December 2026</p>
+        <p className="mt-4 text-sm text-[var(--muted)]">Draft for review · Last updated: 2 December 2026</p>
         <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface-muted)] p-5 text-sm leading-7 text-[var(--ink)]">
           Errandas is built primarily for students, starting with the FUTO community. These Terms explain the responsibilities of customers, taskers and vendors when using the platform.
         </div>
+
+        <div className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm leading-7 text-[var(--ink)]"><strong>Draft notice:</strong> Errandas business registration is in progress. The operator’s full legal identity, effective date and a working support contact must be added before these Terms become effective. A Nigerian lawyer should review the final document, especially the provisions concerning users under 18 and payments made directly between users.</div>
 
         <nav aria-label="Terms sections" className="mt-10 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7">
           <h2 className="text-base font-semibold">On this page</h2>
@@ -198,7 +200,7 @@ export default function TermsPage() {
         </div>
 
         <div className="mt-14 border-t border-[var(--line)] pt-7 text-sm text-[var(--muted)]">
-          By creating an account or using Errandas, you confirm that you have read and agree to these Terms, subject to rights that cannot be waived under applicable law.
+          This draft is published for review only. Do not treat it as the final effective Terms & Conditions until Errandas has supplied its legal operator details, a working support contact and an effective date, and completed legal review.
         </div>
       </article>
 
