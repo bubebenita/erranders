@@ -11,7 +11,7 @@ const sections = [
   {
     title: '2. Eligibility and accounts',
     paragraphs: [
-      'Errandas is primarily intended for students. Selected services may also be made available to non-students, subject to eligibility and verification requirements. You must be at least 18 years old to independently create and operate an account.',
+      'Errandas is primarily intended for students. Selected services may also be made available to non-students, subject to eligibility and verification requirements. Users under 18 may use Errandas only where a parent or legal guardian has provided any consent required by applicable law and the platform onboarding process. A parent or guardian may be required to supervise or approve account activity and transactions. Errandas may restrict minors from particular tasks, transactions, communications or features, and may request age or guardian verification. The minimum age and safeguards for each feature remain subject to legal review before launch.',
       'You must provide accurate, complete and current information, use your own account, keep your login credentials secure and promptly notify Errandas if you suspect unauthorised access. You are responsible for activity carried out through your account, except where applicable law provides otherwise.',
     ],
   },
@@ -44,8 +44,8 @@ const sections = [
     title: '6. Budgets, payments and fees',
     paragraphs: [
       'Customers generally propose the amount they are willing to pay for an errand. Taskers may decide whether to accept an errand based on its budget and requirements. Any platform fee or payment-provider charge applicable to a transaction will be disclosed before the payment is confirmed.',
-      'Payments may be processed by third-party providers integrated with Errandas. Users must provide accurate payment information and comply with the provider’s applicable terms.',
-      'Where the platform offers a payment-holding or escrow-style arrangement, the payment flow, release conditions, fees and dispute procedure shown for that transaction will apply. Errandas will only describe a payment as escrow-protected where the actual payment arrangement supports that description.',
+      'Payments may be processed by third-party providers integrated with Errandas and, where enabled, may also be made directly between users. The payment method available for a transaction and any applicable charges must be disclosed or agreed before the transaction proceeds. Users must provide accurate payment information and comply with the provider’s applicable terms.',
+      'Only payments completed through an Errandas-supported payment flow are subject to the platform’s stated payment-holding, release and dispute procedures. Direct payments made outside that flow are not held by Errandas and are not covered by any Errandas escrow or payment-protection representation. Users choosing direct payment should understand that Errandas may have limited ability to reverse, recover or verify those funds. Errandas will only describe a transaction as escrow-protected where the actual payment arrangement supports that description.',
       'Errandas may delay or review a transaction where reasonably necessary to investigate suspected fraud, a disputed transaction, suspicious activity or a payment-provider restriction. Users must not bypass applicable platform payment requirements.',
     ],
   },
