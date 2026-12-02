@@ -4,6 +4,7 @@
 :root {
   color-scheme: light;
   --brand: #351B2B;
+  --brand-fill: #351B2B;
   --brand-deep: #241820;
   --accent: #F28C45;
   --canvas: #F7F1E8;
@@ -20,6 +21,7 @@
 html[data-theme="dark"] {
   color-scheme: dark;
   --brand: #E5B6C3;
+  --brand-fill: #593044;
   --brand-deep: #F7EAEF;
   --accent: #F49A5C;
   --canvas: #171216;
@@ -73,7 +75,7 @@ button:not(:disabled) { -webkit-tap-highlight-color: transparent; }
 
 /* Keep existing screens compatible while moving their old teal/sage utilities
    onto the current Errandas brand. This avoids rewriting working page logic. */
-[class*="bg-[#31545A]"], [class*="bg-[#244248]"] { background-color: var(--brand) !important; }
+[class*="bg-[#31545A]"], [class*="bg-[#244248]"] { background-color: var(--brand-fill) !important; }
 [class*="text-[#31545A]"], [class*="text-[#244248]"] { color: var(--brand) !important; }
 [class*="border-[#31545A]"] { border-color: var(--brand) !important; }
 [class*="bg-[#B6C98A]"], [class*="bg-[#C8D7A5]"] { background-color: var(--accent) !important; }
