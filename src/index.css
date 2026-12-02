@@ -164,3 +164,12 @@ html[data-theme="dark"] .workspace-bottom-nav__link.is-active {
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Keep the Errandas wordmark and app mark visible on dark plum surfaces. */
+html[data-theme="dark"] .brand-logo {
+  content: url("/errandas-logo-dark.svg");
+}
+html[data-theme="dark"] .brand-mark {
+  content: url("/errandas-mark-dark.svg");
+}
