@@ -582,3 +582,126 @@ html[data-theme="dark"] .home-page .service-card--rose p,
 html[data-theme="dark"] .home-page .service-card--cream p,
 html[data-theme="dark"] .home-page .service-card--yellow p,
 html[data-theme="dark"] .home-page .service-card--green p { color: #C9D1E8 !important; }
+
+
+/* Original Errandas identity: plum, orange and warm cream. */
+.home-page {
+  --home-navy:#351B2B;
+  --home-deep:#241820;
+  --home-orange:#F28C45;
+  --home-canvas:#F7F1E8;
+  --home-white:#FFFFFF;
+  --home-muted:#74666D;
+  --home-line:#EADFD7;
+  background:#F7F1E8 !important;
+  color:#351B2B !important;
+}
+.home-page > header {
+  background:#F7F1E8 !important;
+  border-color:#EADFD7 !important;
+  box-shadow:0 5px 22px rgba(53,27,43,.07) !important;
+}
+.home-page > header nav,
+.home-page > header nav a,
+.home-page > header a[href="/login"],
+.home-page > header button { color:#351B2B !important; }
+.home-page > header button { border-color:#EADFD7 !important; }
+.home-page > header a[href="/signup"] {
+  color:#241820 !important;
+  background:#F28C45 !important;
+}
+.home-page > header nav a:hover,
+.home-page > header a[href="/login"]:hover { color:#D96B2B !important; }
+.home-page .home-hero-copy {
+  background:#351B2B !important;
+  color:#FFFFFF !important;
+}
+.home-page .home-hero-art {
+  background:#F7F1E8 !important;
+  border:1px solid #EADFD7 !important;
+  color:#351B2B !important;
+}
+.home-page .home-art-topline { color:#74666D !important; }
+.home-page .home-art-sticker {
+  background:#351B2B !important;
+  border-color:#F28C45 !important;
+  color:#FFFFFF !important;
+}
+.home-page .home-feature-card--orange {
+  background:#F28C45 !important;
+  color:#241820 !important;
+  border-color:#F28C45 !important;
+}
+.home-page .home-feature-card--blue {
+  background:#351B2B !important;
+  color:#FFFFFF !important;
+  border-color:#351B2B !important;
+}
+.home-page .home-feature-card--light {
+  background:#FFFFFF !important;
+  color:#351B2B !important;
+  border-color:#EADFD7 !important;
+}
+.home-page #services,
+.home-page #locations { background:#F7F1E8 !important; }
+.home-page #marketplace { background:#FFFFFF !important; }
+.home-page #how-it-works {
+  background:#241820 !important;
+  color:#FFFFFF !important;
+}
+.home-page #how-it-works article {
+  background:#351B2B !important;
+  color:#FFFFFF !important;
+  border:1px solid #654052 !important;
+}
+.home-page .service-card--orange,
+.home-page .service-card--plum,
+.home-page .service-card--rose,
+.home-page .service-card--cream,
+.home-page .service-card--yellow,
+.home-page .service-card--green {
+  background:#FFFFFF !important;
+  color:#351B2B !important;
+  border:1px solid #EADFD7 !important;
+  border-top:4px solid #F28C45 !important;
+  box-shadow:0 6px 20px rgba(53,27,43,.055);
+}
+.home-page .service-card--orange h3,
+.home-page .service-card--plum h3,
+.home-page .service-card--rose h3,
+.home-page .service-card--cream h3,
+.home-page .service-card--yellow h3,
+.home-page .service-card--green h3 { color:#351B2B !important; }
+.home-page .service-card--orange p,
+.home-page .service-card--plum p,
+.home-page .service-card--rose p,
+.home-page .service-card--cream p,
+.home-page .service-card--yellow p,
+.home-page .service-card--green p { color:#74666D !important; }
+.home-page .business-type-card {
+  min-height:104px;
+  border-color:#EADFD7 !important;
+  background:#F7F1E8 !important;
+  color:#351B2B !important;
+  box-shadow:0 4px 14px rgba(53,27,43,.035);
+}
+.home-page .business-type-card h4 { color:#351B2B !important; }
+.home-page .business-type-card span,
+.home-page .business-type-card svg { color:#D96B2B !important; }
+.home-page .business-type-card:hover {
+  border-color:#F28C45 !important;
+  background:#FFFFFF !important;
+  box-shadow:0 10px 24px rgba(53,27,43,.08);
+}
+.home-page .home-footer { background:#241820 !important; }
+html[data-theme="dark"] .home-page > header { background:#241820 !important; }
+html[data-theme="dark"] .home-page .business-type-card {
+  background:#351B2B !important;
+  border-color:#654052 !important;
+  color:#FFFFFF !important;
+}
+html[data-theme="dark"] .home-page .business-type-card h4 { color:#FFFFFF !important; }
+html[data-theme="dark"] .home-page .home-hero-art {
+  background:#351B2B !important;
+  border-color:#654052 !important;
+}
