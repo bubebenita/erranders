@@ -8,6 +8,7 @@ const TermsPage = lazy(() => import('./pages/public/TermsPage'))
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
 const SignupPage = lazy(() => import('./pages/auth/SignupPage'))
 const AdminLoginPage = lazy(() => import('./pages/auth/AdminLoginPage'))
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'))
 
 const CustomerDashboard = lazy(() => import('./pages/dashboards/CustomerDashboard'))
 const TaskerDashboard = lazy(() => import('./pages/dashboards/TaskerDashboard'))
@@ -124,6 +125,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/marketplace" element={<MarketplacePage />} />
           <Route path="/business/:id" element={<BusinessStorefrontPage />} />
 
