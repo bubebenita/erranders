@@ -12,23 +12,19 @@ export default function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { user } = useAuth()
 
+  // Fail closed: browser-stored demo roles are never sufficient for admin access.
+  // Re-enable this route only after Supabase session + server-side admin authorization
+  // are implemented and verified.
+  if (allowedRole === 'admin') {
+    return <Navigate to="/admin/login" replace />
+  }
+
   if (!user) {
-    return (
-      <Navigate
-        to={allowedRole === 'admin' ? '/admin/login' : '/login'}
-        replace
-      />
-    )
+    return <Navigate to="/login" replace />
   }
 
   const roles = user.roles || [user.role]
   if (!roles.includes(allowedRole)) {
-    // Keep an existing customer/tasker/business session from silently
-    // redirecting an attempted admin visit back to its previous workspace.
-    if (allowedRole === 'admin') {
-      return <Navigate to="/admin/login" replace />
-    }
-
     return <Navigate to={getDashboardPath(user.role)} replace />
   }
 
