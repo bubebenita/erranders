@@ -180,9 +180,6 @@ main[data-theme-scope="home"] .home-footer {
   border-color: #593B4C !important;
   color: #F7F1E8 !important;
 }
-main[data-theme-scope="home"] .home-footer-logo {
-  content: url("/errandas-logo-dark.svg");
-}
 main[data-theme-scope="home"] .home-footer a {
   color: #F0E4E9;
 }
