@@ -45,9 +45,20 @@ function App() {
 
   useEffect(() => {
     const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
-    if (!isAdmin) return
 
-    document.title = 'Errandas Admin'
+    document.title = isAdmin ? 'Errandas Admin' : 'erranders'
+
+    const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (iconLink) iconLink.href = isAdmin ? '/admin-icon.svg' : '/favicon.svg'
+
+    if (!isAdmin) {
+      document.querySelector('link[rel="manifest"]')?.remove()
+      document.querySelector('link[rel="apple-touch-icon"]')?.remove()
+      document.querySelector('meta[name="apple-mobile-web-app-title"]')?.remove()
+      document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.remove()
+      document.querySelector('meta[name="theme-color"]')?.remove()
+      return
+    }
 
     let manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
     if (!manifestLink) {
@@ -57,14 +68,7 @@ function App() {
     }
     manifestLink.href = '/admin.webmanifest'
 
-    let iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
-    if (!iconLink) {
-      iconLink = document.createElement('link')
-      iconLink.rel = 'icon'
-      document.head.appendChild(iconLink)
-    }
-    iconLink.href = '/admin-icon.svg'
-    iconLink.type = 'image/svg+xml'
+    if (iconLink) iconLink.type = 'image/svg+xml'
 
     let touchIconLink = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')
     if (!touchIconLink) {
