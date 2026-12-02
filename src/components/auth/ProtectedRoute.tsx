@@ -7,24 +7,16 @@ interface ProtectedRouteProps {
   allowedRole: UserRole
 }
 
-export default function ProtectedRoute({
-  allowedRole,
-}: ProtectedRouteProps) {
-  const { user } = useAuth()
+export default function ProtectedRoute({ allowedRole }: ProtectedRouteProps) {
+  const { user, loading } = useAuth()
 
-  // Fail closed: browser-stored demo roles are never sufficient for admin access.
-  // Re-enable this route only after Supabase session + server-side admin authorization
-  // are implemented and verified.
-  if (allowedRole === 'admin') {
-    return <Navigate to="/admin/login" replace />
+  if (loading) {
+    return <div className="flex min-h-screen items-center justify-center text-sm text-[#31545A]" role="status">Checking your session…</div>
   }
 
-  if (!user) {
-    return <Navigate to="/login" replace />
-  }
+  if (!user) return <Navigate to={allowedRole === 'admin' ? '/admin/login' : '/login'} replace />
 
-  const roles = user.roles || [user.role]
-  if (!roles.includes(allowedRole)) {
+  if (!user.roles.includes(allowedRole)) {
     return <Navigate to={getDashboardPath(user.role)} replace />
   }
 
