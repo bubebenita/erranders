@@ -332,7 +332,7 @@ export default function HomePage() {
           </a>
         </div>
 
-        <div className="mt-3 rounded-[24px] border border-[#DCE2EF] bg-[#FFFFFF] p-4 shadow-[0_12px_35px_rgba(53,27,43,.06)] dark:border-[#303C68] dark:bg-[#151E43] sm:p-5">
+        <div className="mt-3 rounded-[24px] border border-[#DCE2EF] bg-[#FFFFFF] p-4 shadow-[0_12px_35px_rgba(16,26,69,.08)] dark:border-[#303C68] dark:bg-[#151E43] sm:p-5">
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -343,7 +343,7 @@ export default function HomePage() {
             <div>
               <label htmlFor="service-search" className="mb-2 block text-[11px] font-extrabold uppercase tracking-[1.5px] text-[#66708C] dark:text-[#B6C0DD]">What are we sorting today?</label>
               <div className="flex items-center gap-3 rounded-2xl border border-[#DCE2EF] bg-[#F7F8FC] px-4 py-3.5 dark:border-[#303C68] dark:bg-[#0C1230]">
-                <Search size={18} className="shrink-0 text-[#C64B16]" />
+                <Search size={18} className="shrink-0 text-[#101A45]" />
                 <input
                   id="service-search"
                   value={search}
@@ -532,7 +532,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="how-it-works" className="scroll-mt-24 bg-[#DCE4F8] py-20 text-[#101A45] sm:py-24">
+      <section id="how-it-works" className="scroll-mt-24 bg-[#101A45] py-20 text-[#FFFFFF] sm:py-24">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
             <div>
