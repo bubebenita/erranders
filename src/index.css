@@ -173,3 +173,26 @@ html[data-theme="dark"] .brand-logo {
 html[data-theme="dark"] .brand-mark {
   content: url("/errandas-mark-dark.svg");
 }
+
+/* Homepage footer is a distinct brand anchor in both themes. */
+main[data-theme-scope="home"] .home-footer {
+  background: #351B2B !important;
+  border-color: #593B4C !important;
+  color: #F7F1E8 !important;
+}
+main[data-theme-scope="home"] .home-footer-logo {
+  content: url("/errandas-logo-dark.svg");
+}
+main[data-theme-scope="home"] .home-footer a {
+  color: #F0E4E9;
+}
+main[data-theme-scope="home"] .home-footer a:hover {
+  color: #F28C45;
+}
+html[data-theme="dark"] main[data-theme-scope="home"] .home-footer {
+  background: #241820 !important;
+  border-color: #493743 !important;
+}
+html[data-theme="dark"] main[data-theme-scope="home"] .home-footer a {
+  color: #F0E4E9;
+}
