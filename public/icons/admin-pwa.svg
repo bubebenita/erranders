@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Errandas Admin</title>
+  <rect width="512" height="512" rx="112" fill="#351B2B"/>
+  <path d="M256 58 405 112v119c0 101-62 177-149 223-87-46-149-122-149-223V112L256 58Z" fill="#F7F1E8"/>
+  <path d="M256 105 361 143v87c0 74-42 134-105 173-63-39-105-99-105-173v-87l105-38Z" fill="#351B2B"/>
+  <path d="M204 250h111l-23 22h-111l23-22Zm-3 48h88l-23 22h-88l23-22Z" fill="#F28C45"/>
+  <path d="M294 179h-69c-14 0-23 9-27 22l-30 122h63l12-28h-29l8-27h48l13-31h-51l7-24h36l19-34Z" fill="#F7F1E8"/>
+  <circle cx="324" cy="292" r="33" fill="#F28C45"/>
+  <circle cx="324" cy="292" r="11" fill="#351B2B"/>
+</svg>

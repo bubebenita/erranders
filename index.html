@@ -4,10 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link id="app-manifest" rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Errandas is your campus marketplace. Run errands, earn money and grow your business." />
     <meta name="theme-color" content="#351B2B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Errandas" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // Select the install identity before the browser processes the manifest.
+      if (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/")) {
+        document.getElementById("app-manifest").setAttribute("href", "/admin/manifest.webmanifest");
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", "Errandas Admin");
+      }
+    </script>
     <script>
       try {
         const savedTheme = localStorage.getItem("erranders-theme");
@@ -16,10 +27,6 @@
         document.documentElement.dataset.theme = "light";
       }
     </script>
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Errandas" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Errandas — Ask. Order. Earn.</title>
   </head>
   <body>

@@ -1,0 +1,22 @@
+{
+  "id": "/admin-app",
+  "name": "Errandas Admin",
+  "short_name": "Errandas Admin",
+  "description": "Errandas platform administration workspace.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F7F1E8",
+  "theme_color": "#351B2B",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/admin-pwa.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
