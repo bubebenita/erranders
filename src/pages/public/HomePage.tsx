@@ -825,6 +825,9 @@ export default function HomePage() {
             <a href="/login" className="hover:text-[#31545A]">
               Log in
             </a>
+            <a href="/terms" className="transition hover:text-[#F28C45]">
+              Terms &amp; Conditions
+            </a>
             <a href="#marketplace" onClick={() => setMenuOpen(false)}>
   Marketplace
 </a>
