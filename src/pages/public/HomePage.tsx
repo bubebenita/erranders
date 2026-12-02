@@ -5,14 +5,12 @@ import {
   Bike,
   CheckCircle2,
   ChevronDown,
-  Clock3,
   GraduationCap,
   MapPin,
   Menu,
   PackageCheck,
   Search,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   Store,
   Users,
@@ -258,7 +256,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCategories.map((category, index) => (
+            {filteredCategories.map((category) => (
               <button key={category.number} type="button" onClick={() => { setSelectedCategory(category.name); setSearch(""); }} className="group flex min-h-[230px] flex-col rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-left transition duration-200 hover:-translate-y-1 hover:border-[var(--accent)] hover:shadow-[var(--shadow-card)] sm:p-8">
                 <div className="flex items-start justify-between">
                   <span className="text-xs font-bold tracking-widest text-[var(--muted)]">{category.number}</span>
