@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 
 import HomePage from './pages/public/HomePage'
@@ -40,6 +41,64 @@ import {
 import ProtectedRoute from './components/auth/ProtectedRoute'
 
 function App() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+    if (!isAdmin) return
+
+    document.title = 'Errandas Admin'
+
+    let manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+    if (!manifestLink) {
+      manifestLink = document.createElement('link')
+      manifestLink.rel = 'manifest'
+      document.head.appendChild(manifestLink)
+    }
+    manifestLink.href = '/admin.webmanifest'
+
+    let iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (!iconLink) {
+      iconLink = document.createElement('link')
+      iconLink.rel = 'icon'
+      document.head.appendChild(iconLink)
+    }
+    iconLink.href = '/admin-icon.svg'
+    iconLink.type = 'image/svg+xml'
+
+    let touchIconLink = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')
+    if (!touchIconLink) {
+      touchIconLink = document.createElement('link')
+      touchIconLink.rel = 'apple-touch-icon'
+      document.head.appendChild(touchIconLink)
+    }
+    touchIconLink.href = '/admin-icon.svg'
+
+    let appTitle = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]')
+    if (!appTitle) {
+      appTitle = document.createElement('meta')
+      appTitle.name = 'apple-mobile-web-app-title'
+      document.head.appendChild(appTitle)
+    }
+    appTitle.content = 'Errandas Admin'
+
+    let capable = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-capable"]')
+    if (!capable) {
+      capable = document.createElement('meta')
+      capable.name = 'apple-mobile-web-app-capable'
+      document.head.appendChild(capable)
+    }
+    capable.content = 'yes'
+
+    let theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!theme) {
+      theme = document.createElement('meta')
+      theme.name = 'theme-color'
+      document.head.appendChild(theme)
+    }
+    theme.content = '#102A56'
+  }, [pathname])
+
   return (
     <AuthProvider>
       <Routes>
