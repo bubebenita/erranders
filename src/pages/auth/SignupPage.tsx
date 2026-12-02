@@ -8,7 +8,7 @@ import type { UserRole } from '../../types/auth'
 type PublicRole = Exclude<UserRole, 'admin'>
 
 export default function SignupPage() {
-  const { register } = useAuth()
+  const { register, resendConfirmation } = useAuth()
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -19,6 +19,7 @@ export default function SignupPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [resending, setResending] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -37,11 +38,25 @@ export default function SignupPage() {
         : []
       const hasSession = await register(name, email, password, role, additionalRoles)
       if (hasSession) navigate(getDashboardPath(role))
-      else setMessage('Account created. Check your email to confirm your address, then sign in.')
+      else setMessage('Account created. We sent a confirmation link to your email. Open that link to verify your address, then sign in here.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const handleResend = async () => {
+    setError('')
+    setMessage('')
+    setResending(true)
+    try {
+      await resendConfirmation(email)
+      setMessage('A new confirmation email has been requested. Check your inbox and spam folder.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend the confirmation email.')
+    } finally {
+      setResending(false)
     }
   }
 
@@ -95,7 +110,14 @@ export default function SignupPage() {
             )}
 
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-            {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+            {message && (
+              <div role="status" className="space-y-2 rounded-lg bg-[#F0F4EC] p-3 text-sm text-[#31545A]">
+                <p>{message}</p>
+                <button type="button" onClick={handleResend} disabled={resending || !email.trim()} className="font-semibold underline disabled:opacity-50">
+                  {resending ? 'Requesting email…' : 'Resend confirmation email'}
+                </button>
+              </div>
+            )}
 
             <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#31545A] py-4 text-sm font-semibold text-white transition hover:bg-[#244248] disabled:cursor-not-allowed disabled:opacity-60">
               {submitting ? 'Creating account…' : 'Create account'} <ArrowRight size={17} />
