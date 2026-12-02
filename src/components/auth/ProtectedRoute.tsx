@@ -7,10 +7,18 @@ interface ProtectedRouteProps {
   allowedRole: UserRole
 }
 
-export default function ProtectedRoute({
-  allowedRole,
-}: ProtectedRouteProps) {
-  const { user } = useAuth()
+export default function ProtectedRoute({ allowedRole }: ProtectedRouteProps) {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F5F5F0] px-5">
+        <p role="status" className="text-sm font-medium text-[#737B73]">
+          Checking your session…
+        </p>
+      </main>
+    )
+  }
 
   if (!user) {
     return (

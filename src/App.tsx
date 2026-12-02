@@ -2,9 +2,12 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 
 import HomePage from './pages/public/HomePage'
+import TermsPage from './pages/public/TermsPage'
 import LoginPage from './pages/auth/LoginPage'
 import SignupPage from './pages/auth/SignupPage'
 import AdminLoginPage from './pages/auth/AdminLoginPage'
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 
 import CustomerDashboard from './pages/dashboards/CustomerDashboard'
 import TaskerDashboard from './pages/dashboards/TaskerDashboard'
@@ -43,15 +46,16 @@ function App() {
   return (
     <AuthProvider>
       <Routes>
-        {/* Public routes */}
         <Route path="/" element={<HomePage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/business/:id" element={<BusinessStorefrontPage />} />
 
-        {/* Customer workspace */}
         <Route element={<ProtectedRoute allowedRole="customer" />}>
           <Route path="/dashboard" element={<CustomerDashboard />} />
           <Route path="/dashboard/errands" element={<CustomerErrandsPage />} />
@@ -61,7 +65,6 @@ function App() {
           <Route path="/dashboard/profile" element={<ProfilePage role="customer" />} />
         </Route>
 
-        {/* Tasker workspace */}
         <Route element={<ProtectedRoute allowedRole="tasker" />}>
           <Route path="/tasker/dashboard" element={<TaskerDashboard />} />
           <Route path="/tasker/opportunities" element={<TaskerOpportunitiesPage />} />
@@ -72,7 +75,6 @@ function App() {
           <Route path="/tasker/profile" element={<ProfilePage role="tasker" />} />
         </Route>
 
-        {/* Business workspace */}
         <Route element={<ProtectedRoute allowedRole="business" />}>
           <Route path="/business/dashboard" element={<BusinessDashboard />} />
           <Route path="/business/verification" element={<BusinessVerificationApplicationPage />} />
@@ -82,7 +84,6 @@ function App() {
           <Route path="/business/profile" element={<ProfilePage role="business" />} />
         </Route>
 
-        {/* Admin workspace */}
         <Route element={<ProtectedRoute allowedRole="admin" />}>
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/taskers" element={<TaskerVerification />} />
@@ -92,7 +93,6 @@ function App() {
           <Route path="/admin/settings" element={<AdminSettings />} />
         </Route>
 
-        {/* Unknown routes */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>

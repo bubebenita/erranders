@@ -61,40 +61,26 @@ const roleLabels = {
   admin: 'Administration',
 }
 
-const dashboardPaths = [
-  '/dashboard',
-  '/tasker/dashboard',
-  '/business/dashboard',
-  '/admin',
-]
+const dashboardPaths = ['/dashboard', '/tasker/dashboard', '/business/dashboard', '/admin']
 
 export default function DashboardSidebar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
     if (!mobileOpen) return
-
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileOpen(false)
-      }
+      if (event.key === 'Escape') setMobileOpen(false)
     }
-
     window.addEventListener('keydown', handleEscape)
-
-    return () => {
-      window.removeEventListener('keydown', handleEscape)
-    }
+    return () => window.removeEventListener('keydown', handleEscape)
   }, [mobileOpen])
 
   if (!user) return null
 
   const isAdmin = user.role === 'admin'
   const links = navigation[user.role]
-
   const theme = isAdmin
     ? {
         sidebar: 'bg-[#102A56] border-[#1E3A66]',
@@ -123,15 +109,18 @@ export default function DashboardSidebar() {
         mobileButton: 'border-[#DFE2D9] text-[#31545A]',
       }
 
-  const handleLogout = () => {
-    logout()
-    setMobileOpen(false)
-    navigate(isAdmin ? '/admin/login' : '/login')
+  const handleLogout = async () => {
+    try {
+      await logout()
+      setMobileOpen(false)
+      navigate(isAdmin ? '/admin/login' : '/login', { replace: true })
+    } catch (error) {
+      console.error('Unable to sign out:', error)
+    }
   }
 
   return (
     <>
-      {/* Mobile navigation button */}
       <button
         type="button"
         onClick={() => setMobileOpen(!mobileOpen)}
@@ -143,7 +132,6 @@ export default function DashboardSidebar() {
         {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
 
-      {/* Mobile overlay */}
       {mobileOpen && (
         <button
           type="button"
@@ -153,84 +141,44 @@ export default function DashboardSidebar() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         id="dashboard-sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r transition-transform duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0 ${theme.sidebar} ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r transition-transform duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0 ${theme.sidebar} ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        {/* Brand */}
         <div className={`border-b px-6 py-7 ${theme.divider}`}>
-          <NavLink
-            to="/"
-            onClick={() => setMobileOpen(false)}
-            className={`text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}
-          >
-            erranders
-            <span className={theme.brandAccent}>.</span>
+          <NavLink to="/" onClick={() => setMobileOpen(false)} className={`text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}>
+            errandas<span className={theme.brandAccent}>.</span>
           </NavLink>
-
-          <p className={`mt-2 text-xs font-medium tracking-wide ${theme.muted}`}>
-            {roleLabels[user.role]}
-          </p>
+          <p className={`mt-2 text-xs font-medium tracking-wide ${theme.muted}`}>{roleLabels[user.role]}</p>
         </div>
 
-        {/* Navigation links */}
-        <nav
-          aria-label="Dashboard navigation"
-          className="flex-1 space-y-1 overflow-y-auto px-4 py-6"
-        >
+        <nav aria-label="Dashboard navigation" className="flex-1 space-y-1 overflow-y-auto px-4 py-6">
           {links.map(({ label, path, icon: Icon }) => (
             <NavLink
               key={path}
               to={path}
               end={dashboardPaths.includes(path)}
               onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? theme.active
-                    : theme.inactive
-                }`
-              }
+              className={({ isActive }) => `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${isActive ? theme.active : theme.inactive}`}
             >
-              <Icon
-                size={19}
-                strokeWidth={1.8}
-                className="shrink-0 transition-transform group-hover:scale-105"
-              />
-
+              <Icon size={19} strokeWidth={1.8} className="shrink-0 transition-transform group-hover:scale-105" />
               <span>{label}</span>
             </NavLink>
           ))}
         </nav>
 
-        {/* User profile and logout */}
         <div className={`border-t p-4 ${theme.divider}`}>
           <div className={`mb-4 flex items-center gap-3 rounded-xl p-3 ${theme.profile}`}>
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${theme.avatar}`}
-            >
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${theme.avatar}`}>
               {user.name.charAt(0).toUpperCase()}
             </div>
-
             <div className="min-w-0">
-              <p className={`truncate text-sm font-semibold ${isAdmin ? 'text-white' : 'text-[#252925]'}`}>
-                {user.name}
-              </p>
-
-              <p className={`truncate text-xs ${theme.muted}`}>
-                {user.email}
-              </p>
+              <p className={`truncate text-sm font-semibold ${isAdmin ? 'text-white' : 'text-[#252925]'}`}>{user.name}</p>
+              <p className={`truncate text-xs ${theme.muted}`}>{user.email}</p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${theme.logout}`}
-          >
+          <button type="button" onClick={handleLogout} className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${theme.logout}`}>
             <LogOut size={18} strokeWidth={1.8} />
             Sign out
           </button>
