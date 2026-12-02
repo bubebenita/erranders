@@ -173,7 +173,9 @@ export default function TermsPage() {
           Errandas is built primarily for students, starting with the FUTO community. These Terms explain the responsibilities of customers, taskers and vendors when using the platform.<br />
         </div>
 
-        <div className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm leading-7 text-[var(--ink)]"><strong>Draft notice:</strong> Errandas business registration is in progress. The operator’s full legal identity, effective date and a working support contact must be added before these Terms become effective. A Nigerian lawyer should review the final document, especially the provisions concerning users under 18 and payments made directly between users.</div>\n\n        <nav aria-label="Terms sections" className="mt-10 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7">
+        <div className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm leading-7 text-[var(--ink)]"><strong>Draft notice:</strong> Errandas business registration is in progress. The operator’s full legal identity, effective date and a working support contact must be added before these Terms become effective. A Nigerian lawyer should review the final document, especially the provisions concerning users under 18 and payments made directly between users.</div>
+
+        <nav aria-label="Terms sections" className="mt-10 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7">
           <h2 className="text-base font-semibold">On this page</h2>
           <ol className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             {sections.map((section, index) => (
