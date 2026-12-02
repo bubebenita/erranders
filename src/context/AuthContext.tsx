@@ -35,12 +35,6 @@ const demoAccounts: DemoUser[] = [
     email: 'business@erranders.demo',
     role: 'business',
   },
-  {
-    id: 'demo-admin',
-    name: 'Demo Administrator',
-    email: 'admin@erranders.demo',
-    role: 'admin',
-  },
 ]
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -62,6 +56,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user])
 
   const login = (email: string, role: UserRole) => {
+    if (role === 'admin') {
+      throw new Error('Administrator sign-in is temporarily unavailable.')
+    }
+
     const normalizedEmail = email.trim().toLowerCase()
     const account = demoAccounts.find((item) => item.email.toLowerCase() === normalizedEmail && item.role === role)
     if (account) { setUser({ ...account, roles: [account.role], role }); return }
@@ -123,6 +121,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const switchRole = (role: UserRole) => {
     if (!user) throw new Error('Sign in before switching workspaces.')
+    if (role === 'admin') {
+      throw new Error('Administrator access requires a verified administrator session.')
+    }
     const roles = user.roles || [user.role]
     if (!roles.includes(role)) throw new Error('This account does not have access to that workspace.')
     setUser({ ...user, role, roles })
