@@ -193,3 +193,59 @@ html[data-theme="dark"] main[data-theme-scope="home"] .home-footer {
 html[data-theme="dark"] main[data-theme-scope="home"] .home-footer a {
   color: #F0E4E9;
 }
+
+/* Student-maximalist homepage bento cards. Scoped to the public homepage. */
+.home-page .service-card--orange {
+  background: #F28C45;
+  color: #241820;
+}
+.home-page .service-card--plum {
+  background: #351B2B;
+  color: #F7F1E8;
+}
+.home-page .service-card--rose {
+  background: #E7B6C2;
+  color: #351B2B;
+}
+.home-page .service-card--cream {
+  background: #FFFCF8;
+  color: #351B2B;
+}
+.home-page .service-card--yellow {
+  background: #D8DDAF;
+  color: #273022;
+}
+.home-page .service-card--green {
+  background: #AEBE91;
+  color: #273022;
+}
+@media (min-width: 640px) {
+  .home-page .service-card--large,
+  .home-page .service-card--wide {
+    grid-column: span 2 / span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .home-page .service-card--large {
+    grid-column: span 8 / span 8;
+    min-height: 300px;
+  }
+  .home-page .service-card--wide {
+    grid-column: span 8 / span 8;
+  }
+}
+html[data-theme="dark"] .home-page .service-card--cream {
+  background: #30242D;
+  color: #F5EDF0;
+}
+html[data-theme="dark"] .home-page .service-card--orange {
+  background: #D97936;
+}
+html[data-theme="dark"] .home-page .service-card--yellow {
+  background: #39412F;
+  color: #F2F0E3;
+}
+html[data-theme="dark"] .home-page .service-card--green {
+  background: #34402E;
+  color: #F2F0E3;
+}
