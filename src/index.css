@@ -1,163 +1,195 @@
 @import "tailwindcss";
 
-/* =========================================
-   1. DESIGN TOKENS
-========================================= */
-
+/* Errandas foundation: warm editorial surfaces, plum identity, orange actions. */
 :root {
-  /* Main Erranders brand */
-  --color-petrol: #31545A;
-  --color-petrol-dark: #244248;
-  --color-sage: #B6C98A;
-  --color-off-white: #F5F5F0;
-  --color-charcoal: #252925;
-  --color-warm-grey: #DFE2D9;
-
-  /* Admin dashboard */
-  --color-admin-navy: #102A56;
-  --color-admin-blue: #315E9B;
-  --color-admin-blue-dark: #244A7D;
-  --color-admin-light: #EDF3FB;
-  --color-admin-background: #F4F7FC;
-  --color-admin-border: #DCE5F2;
-
-  /* Marketplace accent colours */
-  --color-market-orange: #F28A36;
-  --color-market-blue: #4779D8;
-  --color-market-yellow: #F2C94C;
-  --color-market-pink: #E9A6AD;
-
-  /* Neutral colours */
-  --color-white: #FFFFFF;
-  --color-text-primary: #252925;
-  --color-text-secondary: #6B746D;
-  --color-border: #E3E5DE;
-  --color-surface: #FFFFFF;
-
-  /* Typography */
-  --font-main: Inter, system-ui, -apple-system, sans-serif;
-
-  /* Effects */
-  --shadow-soft: 0 4px 20px rgba(37, 41, 37, 0.05);
-  --shadow-card: 0 8px 30px rgba(37, 41, 37, 0.07);
-
-  /* Layout */
-  --radius-card: 18px;
-  --radius-button: 10px;
+  color-scheme: light;
+  --brand: #351B2B;
+  --brand-fill: #351B2B;
+  --brand-deep: #241820;
+  --accent: #F28C45;
+  --canvas: #F7F1E8;
+  --surface: #FFFCF8;
+  --surface-muted: #EFE6DC;
+  --ink: #2D2429;
+  --muted: #766C70;
+  --line: #E3D8D0;
+  --focus: #C76D32;
+  --shadow-card: 0 8px 28px rgba(53, 27, 43, .07);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* =========================================
-   2. GLOBAL RESET
-========================================= */
-
-* {
-  box-sizing: border-box;
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #E5B6C3;
+  --brand-fill: #593044;
+  --brand-deep: #F7EAEF;
+  --accent: #F49A5C;
+  --canvas: #171216;
+  --surface: #241B22;
+  --surface-muted: #30242D;
+  --ink: #F5EDF0;
+  --muted: #B9AAB2;
+  --line: #493743;
+  --focus: #F4A36D;
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, .22);
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
-}
-
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 88px; }
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
-
-  font-family: var(--font-main);
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
   font-size: 15px;
   line-height: 1.6;
-
-  color: var(--color-text-primary);
-  background: var(--color-off-white);
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+}
+h1,h2,h3,h4,h5,h6 { margin-top: 0; line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+p { margin-top: 0; }
+button,input,select,textarea { font: inherit; }
+button { cursor: pointer; }
+a { text-decoration: none; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+::selection { color: #241820; background: #F6B17F; }
+input,select,textarea { min-width: 0; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,textarea {
+  border-radius: 12px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+input:focus,select:focus,textarea:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  outline: none;
+}
+button:disabled { cursor: not-allowed; }
+button:not(:disabled) { -webkit-tap-highlight-color: transparent; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--canvas); }
+::-webkit-scrollbar-thumb { background: #B9A9AE; border-radius: 20px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand); }
+
+/* Keep existing screens compatible while moving their old teal/sage utilities
+   onto the current Errandas brand. This avoids rewriting working page logic. */
+[class*="bg-[#31545A]"], [class*="bg-[#244248]"] { background-color: var(--brand-fill) !important; }
+[class*="text-[#31545A]"], [class*="text-[#244248]"] { color: var(--brand) !important; }
+[class*="border-[#31545A]"] { border-color: var(--brand) !important; }
+[class*="bg-[#B6C98A]"], [class*="bg-[#C8D7A5]"] { background-color: var(--accent) !important; }
+[class*="text-[#78916A]"], [class*="text-[#91A183]"], [class*="text-[#819084]"] { color: #A85D32 !important; }
+[class*="bg-[#F5F5F0]"], [class*="bg-[#FAFAF7]"], [class*="bg-[#F7F8F3]"] { background-color: var(--canvas) !important; }
+[class*="bg-[#ECEFE7]"], [class*="bg-[#E8EBE2]"], [class*="bg-[#F1F3EC]"] { background-color: var(--surface-muted) !important; }
+[class*="border-[#DFE2D9]"], [class*="border-[#DDE1D8]"], [class*="border-[#EEF0EA]"] { border-color: var(--line) !important; }
+[class*="text-[#252925]"], [class*="text-[#525C54]"] { color: var(--ink) !important; }
+[class*="text-[#737B73]"], [class*="text-[#788078]"], [class*="text-[#858C83]"], [class*="text-[#6B746D]"] { color: var(--muted) !important; }
+
+/* Admin keeps a restrained plum-neutral treatment rather than a separate blue product. */
+[data-theme-scope="admin"] { background-color: var(--canvas); color: var(--ink); }
+[data-theme-scope="workspace"] { background-color: var(--canvas); color: var(--ink); }
+
+/* Shared surfaces. */
+[data-theme-scope="workspace"] main [class*="rounded-xl"][class*="border"],
+[data-theme-scope="workspace"] main [class*="rounded-2xl"][class*="border"],
+[data-theme-scope="admin"] main [class*="rounded-xl"][class*="border"],
+[data-theme-scope="admin"] main [class*="rounded-2xl"][class*="border"] {
+  box-shadow: var(--shadow-card);
+}
+main[data-theme-scope="home"] { background-color: var(--canvas); color: var(--ink); }
+main[data-theme-scope="home"] > header { border-color: var(--line); box-shadow: 0 5px 24px rgba(53,27,43,.05); }
+main[data-theme-scope="home"] > section:first-of-type h1 { letter-spacing: -.065em; }
+main[data-theme-scope="home"] a[class*="bg-[#31545A]"],
+main[data-theme-scope="home"] button[class*="bg-[#31545A]"],
+[data-theme-scope="workspace"] main a[class*="bg-[#31545A]"],
+[data-theme-scope="workspace"] main button[class*="bg-[#31545A]"] {
+  box-shadow: 0 7px 18px rgba(53,27,43,.14);
+}
+[data-theme-scope="workspace"] aside nav a { border-radius: 12px; }
+[data-theme-scope="workspace"] aside nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Dark mode uses its own surfaces and readable text; avoid blanket inversion. */
+html[data-theme="dark"] body { background: var(--canvas); color: var(--ink); }
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] [class*="bg-[#FFFFFF]"],
+html[data-theme="dark"] [class*="bg-[#FFFCF8]"] { background-color: var(--surface) !important; }
+html[data-theme="dark"] [class*="bg-[#F5F5F0]"],
+html[data-theme="dark"] [class*="bg-[#FAFAF7]"],
+html[data-theme="dark"] [class*="bg-[#F7F8F3]"],
+html[data-theme="dark"] [class*="bg-[#F4F7FC]"] { background-color: var(--canvas) !important; }
+html[data-theme="dark"] [class*="bg-[#ECEFE7]"],
+html[data-theme="dark"] [class*="bg-[#E8EBE2]"],
+html[data-theme="dark"] [class*="bg-[#F1F3EC]"],
+html[data-theme="dark"] [class*="bg-[#EDF3FB]"] { background-color: var(--surface-muted) !important; }
+html[data-theme="dark"] [class*="border-[#DFE2D9]"],
+html[data-theme="dark"] [class*="border-[#DDE1D8]"],
+html[data-theme="dark"] [class*="border-[#EEF0EA]"],
+html[data-theme="dark"] [class*="border-[#DCE5F2]"] { border-color: var(--line) !important; }
+html[data-theme="dark"] [class*="text-[#252925]"],
+html[data-theme="dark"] [class*="text-[#525C54]"],
+html[data-theme="dark"] [class*="text-[#182D4C]"],
+html[data-theme="dark"] [class*="text-[#102A56]"] { color: var(--ink) !important; }
+html[data-theme="dark"] [class*="text-[#737B73]"],
+html[data-theme="dark"] [class*="text-[#788078]"],
+html[data-theme="dark"] [class*="text-[#858C83]"],
+html[data-theme="dark"] [class*="text-[#64748B]"],
+html[data-theme="dark"] [class*="text-[#718096]"] { color: var(--muted) !important; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  color: var(--ink);
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: var(--muted); }
+html[data-theme="dark"] option { color: var(--ink); background: var(--surface); }
+html[data-theme="dark"] .workspace-bottom-nav {
+  color: var(--ink);
+  background: rgba(36,27,34,.97);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .workspace-bottom-nav__link { color: var(--muted); }
+html[data-theme="dark"] .workspace-bottom-nav__link.is-active {
+  color: var(--brand-deep);
+  background: var(--surface-muted);
 }
 
-/* =========================================
-   3. TYPOGRAPHY
-========================================= */
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin-top: 0;
-  font-family: var(--font-main);
-  line-height: 1.2;
-  letter-spacing: -0.035em;
+@media (max-width: 640px) {
+  main[data-theme-scope="home"] > section:first-of-type { min-height: auto; }
+  [data-theme-scope="workspace"] main,
+  [data-theme-scope="admin"] main { padding-bottom: 2rem; }
 }
-
-p {
-  margin-top: 0;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  text-decoration: none;
-}
-
-/* =========================================
-   4. ACCESSIBILITY
-========================================= */
-
-:focus-visible {
-  outline: 3px solid var(--color-sage);
-  outline-offset: 3px;
-}
-
-::selection {
-  background: var(--color-sage);
-  color: var(--color-charcoal);
-}
-
-/* =========================================
-   5. SCROLLBAR
-========================================= */
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-off-white);
-}
-
-::-webkit-scrollbar-thumb {
-  background: #B9C1B5;
-  border-radius: 20px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-petrol);
-}
-
-/* =========================================
-   6. REDUCED MOTION
-========================================= */
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* Keep the Errandas wordmark and app mark visible on dark plum surfaces. */
+html[data-theme="dark"] .brand-logo {
+  content: url("/errandas-logo-dark.svg");
+}
+html[data-theme="dark"] .brand-mark {
+  content: url("/errandas-mark-dark.svg");
+}
+
+/* Homepage footer is a distinct brand anchor in both themes. */
+main[data-theme-scope="home"] .home-footer {
+  background: #351B2B !important;
+  border-color: #593B4C !important;
+  color: #F7F1E8 !important;
+}
+main[data-theme-scope="home"] .home-footer a {
+  color: #F0E4E9;
+}
+main[data-theme-scope="home"] .home-footer a:hover {
+  color: #F28C45;
+}
+html[data-theme="dark"] main[data-theme-scope="home"] .home-footer {
+  background: #241820 !important;
+  border-color: #493743 !important;
+}
+html[data-theme="dark"] main[data-theme-scope="home"] .home-footer a {
+  color: #F0E4E9;
 }

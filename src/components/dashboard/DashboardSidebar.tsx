@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   ClipboardList,
   Search,
   MessageSquare,
   UserRound,
+  Users,
   Store,
   Settings,
   LogOut,
@@ -14,6 +15,7 @@ import {
   BriefcaseBusiness,
   ShieldCheck,
   Package,
+  ArrowRight,
 } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
@@ -49,6 +51,7 @@ const navigation = {
     { label: 'Tasker verification', path: '/admin/taskers', icon: ShieldCheck },
     { label: 'Task verification', path: '/admin/tasks', icon: ClipboardList },
     { label: 'Business verification', path: '/admin/businesses', icon: Store },
+    { label: 'Customer verification', path: '/admin/customers', icon: Users },
     { label: 'User management', path: '/admin/users', icon: UserRound },
     { label: 'Settings', path: '/admin/settings', icon: Settings },
   ],
@@ -69,8 +72,9 @@ const dashboardPaths = [
 ]
 
 export default function DashboardSidebar() {
-  const { user, logout } = useAuth()
+  const { user, logout, switchRole } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -92,8 +96,9 @@ export default function DashboardSidebar() {
 
   if (!user) return null
 
-  const isAdmin = user.role === 'admin'
-  const links = navigation[user.role]
+  const activeRole = location.pathname.startsWith('/tasker') ? 'tasker' : location.pathname.startsWith('/business') ? 'business' : location.pathname.startsWith('/admin') ? 'admin' : 'customer'
+  const isAdmin = activeRole === 'admin'
+  const links = navigation[activeRole]
 
   const theme = isAdmin
     ? {
@@ -131,17 +136,19 @@ export default function DashboardSidebar() {
 
   return (
     <>
-      {/* Mobile navigation button */}
-      <button
-        type="button"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
-        aria-expanded={mobileOpen}
-        aria-controls="dashboard-sidebar"
-        className={`fixed left-4 top-4 z-[60] rounded-xl border bg-white p-3 shadow-sm transition hover:bg-gray-50 md:hidden ${theme.mobileButton}`}
-      >
-        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
+      {/* Keep the menu trigger outside the drawer; the close control lives inside it. */}
+      {!mobileOpen && (
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open navigation"
+          aria-expanded={false}
+          aria-controls="dashboard-sidebar"
+          className={`fixed left-4 top-4 z-[60] rounded-xl border bg-white p-3 shadow-sm transition hover:bg-gray-50 md:hidden ${theme.mobileButton}`}
+        >
+          <Menu size={20} />
+        </button>
+      )}
 
       {/* Mobile overlay */}
       {mobileOpen && (
@@ -160,19 +167,30 @@ export default function DashboardSidebar() {
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Brand */}
-        <div className={`border-b px-6 py-7 ${theme.divider}`}>
-          <NavLink
-            to="/"
-            onClick={() => setMobileOpen(false)}
-            className={`text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}
-          >
-            erranders
-            <span className={theme.brandAccent}>.</span>
-          </NavLink>
+        {/* Brand and mobile close control */}
+        <div className={`border-b px-6 py-6 ${theme.divider}`}>
+          <div className="flex items-center justify-between gap-3">
+            <NavLink
+              to="/"
+              onClick={() => setMobileOpen(false)}
+              className={`flex min-w-0 items-center gap-3 text-[25px] font-bold tracking-[-1.2px] ${theme.brand}`}
+            >
+              <img src="/errandas-mark.svg" alt="" aria-hidden="true" className="brand-mark h-9 w-9 shrink-0" />
+              <span>errandas<span className={theme.brandAccent}>.</span></span>
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border md:hidden ${theme.mobileButton}`}
+            >
+              <X size={20} />
+            </button>
+          </div>
 
           <p className={`mt-2 text-xs font-medium tracking-wide ${theme.muted}`}>
-            {roleLabels[user.role]}
+            {roleLabels[activeRole]}
           </p>
         </div>
 
@@ -225,6 +243,17 @@ export default function DashboardSidebar() {
               </p>
             </div>
           </div>
+
+          {(user.roles || [user.role]).includes('customer') && (user.roles || [user.role]).includes('tasker') && (
+            <button
+              type="button"
+              onClick={() => { const nextRole = activeRole === 'tasker' ? 'customer' : 'tasker'; switchRole(nextRole); navigate(nextRole === 'tasker' ? '/tasker/dashboard' : '/dashboard'); setMobileOpen(false) }}
+              className="mb-2 flex w-full items-center justify-between rounded-xl border border-[#DFE2D9] px-4 py-3 text-xs font-semibold text-[#31545A] hover:bg-[#F5F5F0]"
+            >
+              Switch to {activeRole === 'tasker' ? 'customer' : 'tasker'} workspace
+              <ArrowRight size={15} />
+            </button>
+          )}
 
           <button
             type="button"

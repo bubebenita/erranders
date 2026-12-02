@@ -12,72 +12,27 @@ import {
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
 import { useAuth } from '../../context/AuthContext'
-const stats = [
-  {
-    label: 'Active jobs',
-    value: '03',
-    detail: 'Jobs currently assigned',
-    icon: BriefcaseBusiness,
-  },
-  {
-    label: 'Completed jobs',
-    value: '12',
-    detail: 'Successfully completed',
-    icon: CheckCircle2,
-  },
-  {
-    label: 'Total earnings',
-    value: '₦38,500',
-    detail: 'Demo earnings',
-    icon: Wallet,
-  },
-]
-
-const opportunities = [
-  {
-    id: 'OP-001',
-    title: 'Grocery pickup and delivery',
-    location: 'Eziobodo',
-    budget: '₦2,500',
-    category: 'Shopping',
-  },
-  {
-    id: 'OP-002',
-    title: 'Pick up a parcel',
-    location: 'NDDC Hostel',
-    budget: '₦1,500',
-    category: 'Delivery',
-  },
-  {
-    id: 'OP-003',
-    title: 'Laundry drop-off',
-    location: 'Hostel B',
-    budget: '₦2,000',
-    category: 'Laundry',
-  },
-]
-
-const recentJobs = [
-  {
-    title: 'Food delivery',
-    date: 'Today',
-    amount: '₦1,500',
-    status: 'In progress',
-  },
-  {
-    title: 'Document collection',
-    date: 'Yesterday',
-    amount: '₦2,000',
-    status: 'Completed',
-  },
-]
-
+import { STORAGE, formatNaira, getErrands, getTaskerTrust, readList, type TaskerServiceBooking } from '../../lib/erranders-demo'
 export default function TaskerDashboard() {
   const { user } = useAuth()
 
   const firstName = user?.name.split(' ')[0] || 'there'
-  const verificationStatus = localStorage.getItem('erranders-demo-tasker-verification-status') || 'Not submitted'
-  const isVerified = verificationStatus === 'Approved'
+  const trust = getTaskerTrust(user?.id || 'demo-tasker')
+  const verificationStatus = trust.studentStatus !== 'Pending' ? trust.studentStatus : localStorage.getItem('erranders-demo-tasker-verification-status') || 'Not submitted'
+  const isStudentApproved = verificationStatus === 'Approved'
+  const isVerified = trust.isVerifiedTasker
+  const taskerErrands = getErrands().filter((item) => item.assignedTaskerId === user?.id)
+  const serviceBookings = readList<TaskerServiceBooking>(STORAGE.serviceBookings).filter((item) => item.taskerId === user?.id)
+  const activeCount = taskerErrands.filter((item) => item.status === 'Assigned' || item.status === 'In progress' || item.status === 'Awaiting confirmation').length + serviceBookings.filter((item) => ['Accepted', 'In progress', 'Awaiting confirmation'].includes(item.status)).length
+  const earned = taskerErrands.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.price), 0) + serviceBookings.filter((item) => item.status === 'Completed').reduce((sum, item) => sum + (item.agreedPrice ?? item.proposedPrice), 0)
+  const stats = [
+    { label: 'Active jobs', value: String(activeCount).padStart(2, '0'), detail: 'Accepted jobs in progress', icon: BriefcaseBusiness },
+    { label: 'Completed jobs', value: String(trust.completedJobs).padStart(2, '0'), detail: 'Customer-confirmed deliveries', icon: CheckCircle2 },
+    { label: 'Total earnings', value: formatNaira(earned), detail: 'Demo completed task fees', icon: Wallet },
+  ]
+  const opportunities = getErrands().filter((item) => item.status === 'Open' && item.moderationStatus === 'Approved' && (!trust.serviceAreas.length || trust.serviceAreas.includes(item.serviceArea))).slice(0, 3).map((item) => ({ id: item.id, title: item.title, location: item.serviceArea, budget: formatNaira(item.price), category: item.category }))
+  const recentJobs = taskerErrands.slice(0, 3).map((item) => ({ title: item.title, date: new Date(item.createdAt).toLocaleDateString('en-NG'), amount: formatNaira(item.agreedPrice ?? item.price), status: item.status === 'Completed' ? 'Completed' : 'In progress' }))
+
 
   return (
     <DashboardLayout
@@ -97,7 +52,7 @@ export default function TaskerDashboard() {
 
             <p className="mt-2 max-w-md text-sm leading-6 text-white/75">
               Discover nearby errands, manage your jobs and grow your
-              earnings with Erranders.
+              earnings with Errandas.
             </p>
           </div>
 
@@ -137,8 +92,10 @@ export default function TaskerDashboard() {
 
               <p className="mt-1 text-sm text-[#858C83]">
                 {isVerified
-                  ? 'Your tasker profile has been approved.'
-                  : verificationStatus === 'Pending'
+                  ? 'Your special Verified Tasker badge is active. Customers can identify you as a trusted tasker.'
+                  : isStudentApproved
+                    ? 'Your student identity is approved. You can apply for errands; the special trust badge is awarded separately.'
+                    : verificationStatus === 'Pending'
                     ? 'Your student details are awaiting administrator review.'
                     : verificationStatus === 'Rejected'
                       ? 'Your application needs attention. Review the decision before reapplying.'
@@ -148,10 +105,11 @@ export default function TaskerDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className={"w-fit rounded-full px-3 py-1.5 text-xs font-semibold " + (isVerified ? 'bg-green-50 text-green-700' : verificationStatus === 'Pending' ? 'bg-amber-50 text-amber-700' : verificationStatus === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-[#F5EEDB] text-[#92712F]')}>
-              {isVerified ? 'Verified Tasker' : verificationStatus}
+            <span className={"w-fit rounded-full px-3 py-1.5 text-xs font-semibold " + (isVerified ? 'bg-[#EAF0F8] text-[#315C91]' : verificationStatus === 'Pending' ? 'bg-amber-50 text-amber-700' : verificationStatus === 'Rejected' ? 'bg-red-50 text-red-700' : 'bg-[#F5EEDB] text-[#92712F]')}>
+              {isVerified ? 'Verified Tasker' : verificationStatus === 'Approved' ? 'Student approved' : verificationStatus}
             </span>
-            {!isVerified && (
+            {isVerified && <span className="rounded-full border border-[#DCE5F2] bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#315C91]">Special trust badge · premium pricing eligible</span>}
+            {!isStudentApproved && (
               <Link to="/tasker/verification" className="text-sm font-semibold text-[#31545A] hover:underline">
                 {verificationStatus === 'Pending' ? 'View application' : 'Start verification'}
               </Link>

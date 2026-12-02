@@ -1,105 +1,209 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
   type ReactNode,
 } from 'react'
-
-import type {
-  AuthContextType,
-  DemoUser,
-  UserRole,
-} from '../types/auth'
+import type { AuthContextType, AppUser, UserRole } from '../types/auth'
+import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-const STORAGE_KEY = 'erranders-demo-user'
+const PUBLIC_ROLES: UserRole[] = ['customer', 'tasker', 'business']
 
-const demoAccounts: DemoUser[] = [
-  {
-    id: 'demo-customer',
-    name: 'Demo Customer',
-    email: 'customer@erranders.demo',
-    role: 'customer',
-  },
-  {
-    id: 'demo-tasker',
-    name: 'Demo Tasker',
-    email: 'tasker@erranders.demo',
-    role: 'tasker',
-  },
-  {
-    id: 'demo-business',
-    name: 'Demo Business',
-    email: 'business@erranders.demo',
-    role: 'business',
-  },
-  {
-    id: 'demo-admin',
-    name: 'Demo Administrator',
-    email: 'admin@erranders.demo',
-    role: 'admin',
-  },
-]
+function getPublicRoles(value: unknown): UserRole[] {
+  if (!Array.isArray(value)) return []
+  return value.filter((role): role is UserRole =>
+    typeof role === 'string' && PUBLIC_ROLES.includes(role as UserRole),
+  )
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<DemoUser | null>(() => {
-    try {
-      const savedUser = localStorage.getItem(STORAGE_KEY)
-      return savedUser ? JSON.parse(savedUser) as DemoUser : null
-    } catch {
-      return null
+  const [user, setUser] = useState<AppUser | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const loadAppUser = useCallback(async (authUser: {
+    id: string
+    email?: string
+    user_metadata?: Record<string, unknown>
+  }) => {
+    const metadata = authUser.user_metadata ?? {}
+    const [{ data: profile }, { data: adminRole, error: roleError }] = await Promise.all([
+      supabase.from('profiles').select('full_name').eq('id', authUser.id).maybeSingle(),
+      supabase.from('user_roles').select('role').eq('user_id', authUser.id).eq('role', 'admin').maybeSingle(),
+    ])
+
+    if (roleError) throw roleError
+
+    const publicRoles = getPublicRoles(metadata.account_roles)
+    const roles: UserRole[] = adminRole?.role === 'admin'
+      ? ['admin']
+      : publicRoles.length
+        ? publicRoles
+        : getPublicRoles([metadata.account_role])
+
+    if (roles.length === 0) {
+      throw new Error('Your account has no valid Errandas workspace. Contact support.')
     }
-  })
+
+    const preferredRole = metadata.account_role
+    const activeRole: UserRole = roles.includes('admin')
+      ? 'admin'
+      : roles.includes(preferredRole as UserRole)
+        ? preferredRole as UserRole
+        : roles[0]
+
+    setUser({
+      id: authUser.id,
+      name: profile?.full_name || String(metadata.full_name || ''),
+      email: authUser.email || '',
+      role: activeRole,
+      roles,
+    })
+  }, [])
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user))
-    } else {
-      localStorage.removeItem(STORAGE_KEY)
-    }
-  }, [user])
+    let active = true
 
-  const login = (email: string, role: UserRole) => {
-    const account = demoAccounts.find(
-      (item) =>
-        item.email.toLowerCase() === email.trim().toLowerCase() &&
-        item.role === role,
-    )
-
-    if (!account) {
-      throw new Error('Demo account not found. Check the email and role.')
+    const initialize = async () => {
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession()
+        if (error) throw error
+        if (session?.user && active) await loadAppUser(session.user)
+        else if (active) setUser(null)
+      } catch (error) {
+        console.error('Unable to restore Errandas session:', error)
+        if (active) setUser(null)
+      } finally {
+        if (active) setLoading(false)
+      }
     }
 
-    setUser(account)
+    void initialize()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return
+      if (!session?.user) {
+        setUser(null)
+        setLoading(false)
+        return
+      }
+      queueMicrotask(() => {
+        if (active) {
+          void loadAppUser(session.user).catch((error: unknown) => {
+            console.error('Unable to load Errandas account:', error)
+            if (active) setUser(null)
+          }).finally(() => {
+            if (active) setLoading(false)
+          })
+        }
+      })
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [loadAppUser])
+
+  const login: AuthContextType['login'] = async (email, password, role) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    })
+    if (error) throw error
+    if (!data.user) throw new Error('Sign in did not return a user account.')
+
+    const metadata = data.user.user_metadata ?? {}
+    const [{ data: profile }, { data: adminRole, error: roleError }] = await Promise.all([
+      supabase.from('profiles').select('full_name').eq('id', data.user.id).maybeSingle(),
+      supabase.from('user_roles').select('role').eq('user_id', data.user.id).eq('role', 'admin').maybeSingle(),
+    ])
+    if (roleError) {
+      await supabase.auth.signOut()
+      throw roleError
+    }
+
+    const publicRoles = getPublicRoles(metadata.account_roles)
+    const roles: UserRole[] = adminRole?.role === 'admin'
+      ? ['admin']
+      : publicRoles.length
+        ? publicRoles
+        : getPublicRoles([metadata.account_role])
+
+    if (!roles.includes(role)) {
+      await supabase.auth.signOut()
+      throw new Error('This account does not have access to the selected workspace.')
+    }
+
+    setUser({
+      id: data.user.id,
+      name: profile?.full_name || String(metadata.full_name || ''),
+      email: data.user.email || '',
+      role,
+      roles,
+    })
   }
 
-  const logout = () => {
+  const logout: AuthContextType['logout'] = async () => {
+    const { error } = await supabase.auth.signOut()
+    if (error) throw error
     setUser(null)
   }
 
-  const register = (name: string, email: string, role: UserRole) => {
-    if (role === 'admin') {
-      throw new Error('Administrator accounts cannot be registered.')
+  const register: AuthContextType['register'] = async (name, email, password, role, additionalRoles = []) => {
+    if (!name.trim() || !email.trim() || !password) {
+      throw new Error('Please complete all required fields.')
+    }
+    if (password.length < 8) {
+      throw new Error('Your password must be at least 8 characters.')
     }
 
-    if (!name.trim() || !email.trim()) {
-      throw new Error('Please provide your name and email.')
-    }
-
-    const newUser: DemoUser = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
+    const roles = Array.from(new Set([role, ...additionalRoles])).filter((item) =>
+      PUBLIC_ROLES.includes(item),
+    )
+    const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
-      role,
-    }
+      password,
+      options: {
+        data: {
+          full_name: name.trim(),
+          account_role: role,
+          account_roles: roles,
+        },
+        emailRedirectTo: window.location.origin,
+      },
+    })
 
-    setUser(newUser)
+    if (error) throw error
+    if (data.session?.user) {
+      await loadAppUser(data.session.user)
+      return true
+    }
+    return false
+  }
+
+  const resendConfirmation: AuthContextType['resendConfirmation'] = async (email) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+      options: { emailRedirectTo: window.location.origin },
+    })
+    if (error) throw error
+  }
+
+  const switchRole: AuthContextType['switchRole'] = (role) => {
+    if (!user) throw new Error('Sign in before switching workspaces.')
+    if (!user.roles.includes(role)) {
+      throw new Error('This account does not have access to that workspace.')
+    }
+    setUser({ ...user, role })
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, register }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, register, resendConfirmation, switchRole }}>
       {children}
     </AuthContext.Provider>
   )
@@ -107,10 +211,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error('useAuth must be used inside AuthProvider')
-  }
-
+  if (!context) throw new Error('useAuth must be used inside AuthProvider')
   return context
 }

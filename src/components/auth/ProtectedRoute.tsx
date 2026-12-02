@@ -7,21 +7,16 @@ interface ProtectedRouteProps {
   allowedRole: UserRole
 }
 
-export default function ProtectedRoute({
-  allowedRole,
-}: ProtectedRouteProps) {
-  const { user } = useAuth()
+export default function ProtectedRoute({ allowedRole }: ProtectedRouteProps) {
+  const { user, loading } = useAuth()
 
-  if (!user) {
-    return (
-      <Navigate
-        to={allowedRole === 'admin' ? '/admin/login' : '/login'}
-        replace
-      />
-    )
+  if (loading) {
+    return <div className="flex min-h-screen items-center justify-center text-sm text-[#31545A]" role="status">Checking your session…</div>
   }
 
-  if (user.role !== allowedRole) {
+  if (!user) return <Navigate to={allowedRole === 'admin' ? '/admin/login' : '/login'} replace />
+
+  if (!user.roles.includes(allowedRole)) {
     return <Navigate to={getDashboardPath(user.role)} replace />
   }
 

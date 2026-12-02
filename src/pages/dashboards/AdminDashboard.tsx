@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -63,6 +64,13 @@ const verificationQueues = [
     icon: Building2,
     href: '/admin/businesses',
   },
+  {
+    title: 'Customer verification',
+    description: 'Approve newly registered customer accounts.',
+    pending: 0,
+    icon: Users,
+    href: '/admin/customers',
+  },
 ]
 
 const recentActivity = [
@@ -115,13 +123,23 @@ const managementLinks = [
 
 export default function AdminDashboard() {
   const { user } = useAuth()
+  const [pendingCustomers, setPendingCustomers] = useState(0)
+
+  useEffect(() => {
+    try {
+      const records = JSON.parse(localStorage.getItem('erranders-customer-verification') || '[]') as Array<{ verificationStatus?: string }>
+      setPendingCustomers(records.filter((record) => record.verificationStatus === 'Pending').length)
+    } catch {
+      setPendingCustomers(0)
+    }
+  }, [])
 
   const firstName = user?.name.split(' ')[0] || 'Administrator'
 
   return (
     <DashboardLayout
       title="Admin overview"
-      description="Monitor and manage the Erranders platform."
+      description="Monitor and manage the Errandas platform."
     >
       <div className="space-y-8">
 
@@ -139,7 +157,7 @@ export default function AdminDashboard() {
               </h2>
 
               <p className="mt-2 max-w-lg text-sm leading-6 text-blue-100/80">
-                Here's what's happening across the Erranders platform.
+                Here's what's happening across the Errandas platform.
                 Monitor activity, review submissions and manage operations.
               </p>
             </div>
@@ -214,7 +232,7 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
             {verificationQueues.map(
               ({ title, description, pending, icon: Icon, href }) => (
                 <div
@@ -227,7 +245,7 @@ export default function AdminDashboard() {
                     </div>
 
                     <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-                      {pending} pending
+                      {(title === 'Customer verification' ? pendingCustomers : pending)} pending
                     </span>
                   </div>
 

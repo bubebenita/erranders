@@ -12,21 +12,46 @@ import {
 import { Link } from 'react-router-dom'
 
 import DashboardLayout from '../../components/dashboard/DashboardLayout'
+import { STORAGE, getBusinesses, readList, saveBusinesses, writeList } from '../../lib/erranders-demo'
 
-type Status = 'Pending' | 'Approved' | 'Rejected'
+type Status = 'Pending' | 'Approved' | 'Rejected' | 'Needs information' | 'Appeal pending'
 type BusinessType = 'Product Vendor' | 'Service Provider' | 'Hybrid'
 
+interface BusinessReviewEvent { action: string; note: string; actor: string; at: string }
+
 interface Business {
+  reviewNote?: string
+  appealNote?: string
+  reviewHistory?: BusinessReviewEvent[]
   id: number
+  userId?: string
   name: string
   owner: string
+  ownerLegalName?: string
   email: string
+  phone?: string
+  registrationType?: string
+  registrationNumber?: string
+  identityDocumentType?: string
+  identityDocumentDataUrl?: string
+  businessEvidenceDataUrl?: string
+  addressProofDataUrl?: string
+  declarationsConfirmed?: boolean
+  guarantorFullName?: string
+  guarantorPhone?: string
+  guarantorAddress?: string
+  guarantorRelationship?: string
+  guarantorIdentityType?: string
+  guarantorIdentityDataUrl?: string
+  guarantorConsentConfirmed?: boolean
   type: BusinessType
   description: string
   location: string
   coverage: string[]
   submitted: string
   status: Status
+  featured?: boolean
+  promotionRequested?: boolean
 }
 
 const initialBusinesses: Business[] = [
@@ -86,10 +111,11 @@ const businessVerificationStatusKey = 'erranders-demo-business-verification-stat
 function getInitialBusinesses(): Business[] {
   try {
     const saved = localStorage.getItem(businessApplicationKey)
-    if (!saved) return initialBusinesses
-    const application = JSON.parse(saved) as Business
-    if (!application || typeof application.id !== 'number') return initialBusinesses
-    return [...initialBusinesses.filter((item) => item.id !== application.id), application]
+    const legacy = saved ? [JSON.parse(saved) as Business] : []
+    const submitted = readList<Business>(STORAGE.businessApplications)
+    const unique = new Map([...legacy, ...submitted].map((item) => [item.id, item]))
+    const demo = initialBusinesses.filter((item) => !Array.from(unique.values()).some((savedItem) => savedItem.id === item.id))
+    return [...demo, ...Array.from(unique.values())].map((item) => ({ ...item, featured: item.userId ? getBusinesses().find((record) => record.ownerId === item.userId)?.featured || false : false, promotionRequested: item.userId ? getBusinesses().find((record) => record.ownerId === item.userId)?.promotionRequested || false : false }))
   } catch {
     return initialBusinesses
   }
@@ -99,6 +125,8 @@ const statusStyles: Record<Status, string> = {
   Pending: 'bg-amber-50 text-amber-700',
   Approved: 'bg-green-50 text-green-700',
   Rejected: 'bg-red-50 text-red-700',
+  'Needs information': 'bg-orange-50 text-orange-700',
+  'Appeal pending': 'bg-purple-50 text-purple-700',
 }
 
 export default function BusinessVerification() {
@@ -107,31 +135,63 @@ export default function BusinessVerification() {
   const [search, setSearch] = useState('')
   const [selectedBusiness, setSelectedBusiness] =
     useState<Business | null>(null)
+  const [reviewChecks, setReviewChecks] = useState<string[]>([])
+  const [reviewNote, setReviewNote] = useState('')
 
-  const updateStatus = (id: number, status: Status) => {
-    setBusinesses((current) =>
-      current.map((business) =>
-        business.id === id ? { ...business, status } : business,
-      ),
-    )
+  const toggleFeatured = (business: Business) => {
+    if (!business.userId || business.status !== 'Approved') return
+    const records = getBusinesses()
+    const current = records.find((item) => item.ownerId === business.userId)
+    if (!current) return
+    const nextFeatured = !current.featured
+    saveBusinesses(records.map((item) => item.ownerId === business.userId ? { ...item, featured: nextFeatured, promotionRequested: false } : item))
+    setBusinesses((items) => items.map((item) => item.id === business.id ? { ...item, featured: nextFeatured, promotionRequested: false } : item))
+    setSelectedBusiness({ ...business, featured: nextFeatured, promotionRequested: false })
+  }
 
+  const updateStatus = (id: number, status: Status, note = '') => {
+    const now = new Date().toISOString()
+    let updatedApplication: Business | undefined
     try {
-      const saved = localStorage.getItem(businessApplicationKey)
-      if (saved) {
-        const submittedApplication = JSON.parse(saved) as Business
-        if (submittedApplication.id === id) {
-          localStorage.setItem(
-            businessApplicationKey,
-            JSON.stringify({ ...submittedApplication, status }),
-          )
+      const applications = readList<Business>(STORAGE.businessApplications)
+      const current = applications.find((item) => item.id === id)
+      if (current) {
+        updatedApplication = {
+          ...current,
+          status,
+          reviewNote: note || current.reviewNote,
+          reviewHistory: [...(current.reviewHistory || []), {
+            action: status === 'Approved' ? 'Approved' : status === 'Rejected' ? 'Rejected' : status === 'Needs information' ? 'More information requested' : status === 'Appeal pending' ? 'Appeal received for review' : 'Status updated',
+            note: note || (status === 'Approved' ? 'Application approved.' : 'Application status updated.'),
+            actor: 'Errandas admin',
+            at: now,
+          }],
+        }
+        writeList(STORAGE.businessApplications, applications.map((item) => item.id === id ? updatedApplication! : item))
+        const saved = localStorage.getItem(businessApplicationKey)
+        if (saved) {
+          const legacy = JSON.parse(saved) as Business
+          if (legacy.id === id) localStorage.setItem(businessApplicationKey, JSON.stringify(updatedApplication))
+        }
+        if (current.userId) {
           localStorage.setItem(businessVerificationStatusKey, status)
+          const records = getBusinesses()
+          saveBusinesses(records.map((record) => record.ownerId === current.userId ? {
+            ...record,
+            reviewStatus: status === 'Approved' ? 'Approved' : status === 'Rejected' ? 'Rejected' : 'Pending',
+            verified: status === 'Approved',
+            featured: status === 'Rejected' || status === 'Needs information' ? false : record.featured,
+            promotionRequested: status === 'Rejected' || status === 'Needs information' ? false : record.promotionRequested,
+          } : record))
         }
       }
     } catch {
       // Keep the current admin session usable if demo storage is unavailable.
     }
-
+    setBusinesses((items) => items.map((business) => business.id === id ? { ...business, status, reviewNote: note || business.reviewNote, reviewHistory: updatedApplication?.reviewHistory || business.reviewHistory } : business))
     setSelectedBusiness(null)
+    setReviewNote('')
+    setReviewChecks([])
   }
 
   const filteredBusinesses = businesses.filter((business) => {
@@ -154,12 +214,14 @@ export default function BusinessVerification() {
     Pending: businesses.filter((item) => item.status === 'Pending').length,
     Approved: businesses.filter((item) => item.status === 'Approved').length,
     Rejected: businesses.filter((item) => item.status === 'Rejected').length,
+    'Needs information': businesses.filter((item) => item.status === 'Needs information').length,
+    'Appeal pending': businesses.filter((item) => item.status === 'Appeal pending').length,
   }
 
   return (
     <DashboardLayout
       title="Business verification"
-      description="Review businesses applying to join the Erranders marketplace."
+      description="Review businesses applying to join the Errandas marketplace."
     >
       <div className="space-y-7">
         <Link
@@ -171,8 +233,7 @@ export default function BusinessVerification() {
         </Link>
 
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
-          <strong>Demo mode:</strong> These are sample business applications.
-          Approval changes are temporary and reset when the page refreshes.
+          <strong>Demo mode:</strong> New business applications are reviewed here. Approval publishes the business storefront and awards its Verified Business status.
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -220,7 +281,7 @@ export default function BusinessVerification() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {(['All', 'Pending', 'Approved', 'Rejected'] as const).map(
+            {(['All', 'Pending', 'Needs information', 'Appeal pending', 'Approved', 'Rejected'] as const).map(
               (filter) => (
                 <button
                   key={filter}
@@ -282,12 +343,14 @@ export default function BusinessVerification() {
                             Verified Business
                           </span>
                         )}
+                        {business.featured && <span className="rounded-full bg-[#EAF0F8] px-2.5 py-1 text-[11px] font-semibold text-[#315C91]">Featured promotion</span>}
+                        {business.promotionRequested && !business.featured && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">Promotion requested</span>}
                       </div>
                     </div>
                   </div>
 
                   <button
-                    onClick={() => setSelectedBusiness(business)}
+                    onClick={() => { setSelectedBusiness(business); setReviewChecks([]); setReviewNote(business.reviewNote || '') }}
                     className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE5F2] px-4 py-2.5 text-sm font-semibold text-[#315C91] transition hover:bg-[#F4F7FC]"
                   >
                     <Eye size={16} />
@@ -334,9 +397,19 @@ export default function BusinessVerification() {
               </div>
 
               <div className="mt-6 space-y-4">
+                {selectedBusiness.reviewNote && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3"><p className="text-xs font-semibold text-amber-900">Latest admin note</p><p className="mt-1 whitespace-pre-wrap text-sm text-amber-800">{selectedBusiness.reviewNote}</p></div>}
+                {selectedBusiness.appealNote && <div className="rounded-xl border border-purple-200 bg-purple-50 p-3"><p className="text-xs font-semibold text-purple-900">Owner appeal</p><p className="mt-1 whitespace-pre-wrap text-sm text-purple-800">{selectedBusiness.appealNote}</p></div>}
                 <Detail label="Business name" value={selectedBusiness.name} />
-                <Detail label="Owner" value={selectedBusiness.owner} />
+                <Detail label="Account name" value={selectedBusiness.owner} />
+                <Detail label="Owner's legal name" value={selectedBusiness.ownerLegalName || 'Not supplied'} />
                 <Detail label="Email" value={selectedBusiness.email} />
+                <Detail label="Phone" value={selectedBusiness.phone || 'Not supplied'} />
+                <Detail label="Registration" value={selectedBusiness.registrationType || 'Not supplied'} />
+                {selectedBusiness.registrationNumber && <Detail label="CAC registration number" value={selectedBusiness.registrationNumber} />}
+                <Detail label="Guarantor" value={selectedBusiness.guarantorFullName || 'Not supplied'} />
+                <Detail label="Guarantor phone" value={selectedBusiness.guarantorPhone || 'Not supplied'} />
+                <Detail label="Relationship to owner" value={selectedBusiness.guarantorRelationship || 'Not supplied'} />
+                <Detail label="Guarantor address" value={selectedBusiness.guarantorAddress || 'Not supplied'} />
                 <Detail label="Business type" value={selectedBusiness.type} />
                 <Detail
                   label="Description"
@@ -351,6 +424,17 @@ export default function BusinessVerification() {
                   value={selectedBusiness.submitted}
                 />
 
+                <div className="rounded-xl border border-[#DCE5F2] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Submitted evidence</p>
+                  <div className="mt-3 space-y-3 text-sm">
+                    <EvidenceLink label={selectedBusiness.identityDocumentType || 'Owner identity document'} value={selectedBusiness.identityDocumentDataUrl} />
+                    <EvidenceLink label="Business operation evidence" value={selectedBusiness.businessEvidenceDataUrl} />
+                    <EvidenceLink label="Business address evidence" value={selectedBusiness.addressProofDataUrl} />
+                    <EvidenceLink label={selectedBusiness.guarantorIdentityType || 'Guarantor identity document'} value={selectedBusiness.guarantorIdentityDataUrl} />
+                  </div>
+                  <p className="mt-3 text-xs text-gray-500">Owner declaration confirmed: {selectedBusiness.declarationsConfirmed ? 'Yes' : 'No'}</p>
+                  <p className="mt-1 text-xs text-gray-500">Guarantor consent confirmed: {selectedBusiness.guarantorConsentConfirmed ? 'Yes' : 'No'}</p>
+                </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
                     Service coverage
@@ -368,31 +452,64 @@ export default function BusinessVerification() {
                 </div>
               </div>
 
-              {selectedBusiness.status === 'Pending' ? (
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              {(selectedBusiness.status === 'Pending' || selectedBusiness.status === 'Appeal pending') ? (
+                <>
+                <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-sm font-semibold text-amber-900">Mandatory manual review</p>
+                  <p className="mt-1 text-xs leading-5 text-amber-800">Open each submitted file and independently confirm that it is genuine, readable and consistent with the application. Tick each check only after completing it.</p>
+                  <div className="mt-3 space-y-3 text-sm text-amber-950">
+                    {[
+                      ['identity', 'Owner identity matches the applicant and account details'],
+                      ['business', 'Business evidence supports that the business genuinely operates'],
+                      ['address', 'Address evidence and contact details are consistent with the claimed location'],
+                      ['guarantor', 'Guarantor identity, contact details and relationship have been checked and the guarantor has been contacted or independently confirmed'],
+                    ].map(([key, label]) => <label key={key} className="flex items-start gap-2"><input type="checkbox" checked={reviewChecks.includes(key)} onChange={(event) => setReviewChecks((current) => event.target.checked ? [...current, key] : current.filter((item) => item !== key))} className="mt-0.5 h-4 w-4 accent-[#31545A]" /><span>{label}</span></label>)}
+                  </div>
+                </div>
+                <label className="mt-4 block text-sm font-semibold text-gray-700">Review note / reason<textarea value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} rows={3} maxLength={1000} placeholder="Explain the decision or specify exactly what evidence is missing." className="mt-2 w-full rounded-lg border border-gray-200 p-3 text-sm font-normal" /></label>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <button
                     onClick={() =>
-                      updateStatus(selectedBusiness.id, 'Approved')
+                      updateStatus(selectedBusiness.id, 'Approved', reviewNote.trim() || 'All required checks completed. Application approved.')
                     }
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                    disabled={reviewChecks.length !== 4 || !selectedBusiness.identityDocumentDataUrl || !selectedBusiness.businessEvidenceDataUrl || !selectedBusiness.addressProofDataUrl || !selectedBusiness.declarationsConfirmed || !selectedBusiness.guarantorFullName || !selectedBusiness.guarantorPhone || !selectedBusiness.guarantorAddress || !selectedBusiness.guarantorRelationship || !selectedBusiness.guarantorIdentityDataUrl || !selectedBusiness.guarantorConsentConfirmed}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <CheckCircle2 size={17} />
                     Approve business
                   </button>
 
                   <button
-                    onClick={() =>
-                      updateStatus(selectedBusiness.id, 'Rejected')
-                    }
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                    onClick={() => updateStatus(selectedBusiness.id, 'Needs information', reviewNote.trim())}
+                    disabled={!reviewNote.trim()}
+                    className="rounded-lg bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900 disabled:opacity-40"
+                  >
+                    Request more information
+                  </button>
+                  <button
+                    onClick={() => updateStatus(selectedBusiness.id, 'Rejected', reviewNote.trim())}
+                    disabled={!reviewNote.trim()}
+                    className="flex items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-40"
                   >
                     <XCircle size={17} />
                     Reject
                   </button>
                 </div>
+                </>
               ) : (
                 <div className="mt-7 rounded-lg bg-[#F4F7FC] p-4 text-sm text-gray-600">
-                  This business has already been {selectedBusiness.status.toLowerCase()}.
+                  This business is currently {selectedBusiness.status.toLowerCase().replaceAll('_', ' ')}.
+                </div>
+              )}
+              {selectedBusiness.reviewHistory && selectedBusiness.reviewHistory.length > 0 && <section className="mt-6 border-t border-gray-100 pt-4"><h3 className="text-sm font-semibold text-[#102A56]">Audit history</h3><ol className="mt-3 space-y-3">{selectedBusiness.reviewHistory.slice().reverse().map((event, index) => <li key={index} className="border-l-2 border-[#B6C98A] pl-3"><p className="text-sm font-semibold text-gray-800">{event.action}</p><p className="mt-1 whitespace-pre-wrap text-xs text-gray-600">{event.note}</p><p className="mt-1 text-[11px] text-gray-400">{event.actor} · {new Date(event.at).toLocaleString()}</p></li>)}</ol></section>}
+
+              {selectedBusiness.status === 'Approved' && selectedBusiness.userId && (
+                <div className="mt-4 rounded-xl border border-[#DCE5F2] p-4">
+                  <p className="font-semibold text-[#102A56]">Featured promotion</p>
+                  <p className="mt-1 text-xs leading-5 text-gray-500">Featured businesses can appear in the rotating homepage promotion carousel. Approval is controlled by you.</p>
+                  <button type="button" onClick={() => toggleFeatured(selectedBusiness)} className="mt-3 w-full rounded-lg bg-[#102A56] px-4 py-3 text-sm font-semibold text-white">
+                    {selectedBusiness.featured ? 'Remove from featured carousel' : 'Approve featured placement'}
+                  </button>
                 </div>
               )}
             </div>
@@ -401,6 +518,11 @@ export default function BusinessVerification() {
       </div>
     </DashboardLayout>
   )
+}
+
+function EvidenceLink({ label, value }: { label: string; value?: string }) {
+  if (!value) return <p className="text-xs text-red-600">{label}: Not provided</p>
+  return <a href={value} target="_blank" rel="noreferrer" className="inline-flex font-semibold text-[#315C91] underline underline-offset-2">{label} — open attachment</a>
 }
 
 function StatCard({

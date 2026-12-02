@@ -11,6 +11,9 @@ import {
   Store,
   X,
 } from "lucide-react";
+import { getBusinesses } from "../../lib/erranders-demo";
+import ThemeToggle from "../../components/ThemeToggle";
+
 const zones = [
   "All FUTO areas",
   "Umuchima",
@@ -86,7 +89,7 @@ const steps = [
   },
 ];
 
-const featuredBusinesses = [
+const defaultFeaturedBusinesses = [
   {
     id: "campus-bites",
     name: "Campus Bites",
@@ -124,16 +127,24 @@ const businessCategories = [
 
 export default function HomePage() {
   const [activeBusiness, setActiveBusiness] = useState(0);
+  const [featuredEnabled] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('erranders-admin-settings') || '{}').featuredCarousel !== false; } catch { return true; }
+  });
+  const [carouselSeconds] = useState(() => {
+    try { return Number(JSON.parse(localStorage.getItem('erranders-admin-settings') || '{}').carouselInterval) || 5; } catch { return 5; }
+  });
+  const featuredBusinesses = useMemo(() => {
+    const approved = getBusinesses().filter((business) => business.reviewStatus === 'Approved' && business.featured);
+    return approved.length ? approved.map((business) => ({ id: business.id, name: business.name, category: business.category, description: business.description, location: business.onlineOnly ? 'Online' : business.primaryLocation, initials: business.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2) })) : defaultFeaturedBusinesses;
+  }, []);
 
-useEffect(() => {
-  const interval = window.setInterval(() => {
-    setActiveBusiness((current) =>
-      (current + 1) % featuredBusinesses.length
-    );
-  }, 5000);
-
-  return () => window.clearInterval(interval);
-}, []);
+  useEffect(() => {
+    if (!featuredEnabled || featuredBusinesses.length < 2) return;
+    const interval = window.setInterval(() => {
+      setActiveBusiness((current) => (current + 1) % featuredBusinesses.length);
+    }, carouselSeconds * 1000);
+    return () => window.clearInterval(interval);
+  }, [featuredBusinesses.length, featuredEnabled, carouselSeconds]);
   const [search, setSearch] = useState("");
   const [selectedZone, setSelectedZone] = useState("All FUTO areas");
   const [selectedCategory, setSelectedCategory] = useState("All services");
@@ -163,18 +174,12 @@ useEffect(() => {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F5F0] text-[#252925]">
+    <main data-theme-scope="home" className="min-h-screen bg-[#F5F5F0] text-[#252925]">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#DFE2D9] bg-[#F5F5F0]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <a href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#31545A] text-lg font-bold text-white">
-              e.
-            </span>
-
-            <span className="text-[22px] font-bold tracking-[-1.2px]">
-              erranders<span className="text-[#78916A]">.</span>
-            </span>
+          <a href="/" className="flex items-center" aria-label="Errandas home">
+            <img src="/errandas-logo.svg" alt="Errandas" className="brand-logo h-11 w-auto max-w-[190px]" />
           </a>
 
           <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#626A63] md:flex">
@@ -193,6 +198,7 @@ useEffect(() => {
           </nav>
 
           <div className="hidden items-center gap-5 md:flex">
+            <ThemeToggle />
             <a
               href="/login"
               className="text-[13px] font-semibold transition hover:text-[#78916A]"
@@ -208,6 +214,7 @@ useEffect(() => {
             </a>
           </div>
 
+          <div className="flex items-center gap-2 md:hidden"><ThemeToggle />
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -215,7 +222,7 @@ useEffect(() => {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
             {menuOpen ? <X size={23} /> : <Menu size={23} />}
-          </button>
+          </button></div>
         </div>
 
         {menuOpen && (
@@ -534,60 +541,61 @@ useEffect(() => {
       </a>
     </div>
 
-    {/* Featured business carousel */}
-    <div className="mt-12 overflow-hidden rounded-2xl bg-[#31545A] p-7 text-white sm:p-10">
-      <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
-
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-[#D5E2B8]">
-            <Sparkles size={14} />
-            Featured business
-          </span>
-
-          <h3 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {featuredBusinesses[activeBusiness].name}
-          </h3>
-
-          <p className="mt-3 text-sm text-white/75">
-            {featuredBusinesses[activeBusiness].description}
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-4 text-xs text-white/65">
-            <span>{featuredBusinesses[activeBusiness].category}</span>
-            <span>
-              <MapPin size={13} className="mr-1 inline" />
-              {featuredBusinesses[activeBusiness].location}
-            </span>
+    {featuredEnabled && (
+          <div className="mt-12 overflow-hidden rounded-2xl bg-[#31545A] p-7 text-white sm:p-10">
+            <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+      
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-[#D5E2B8]">
+                  <Sparkles size={14} />
+                  Featured business
+                </span>
+      
+                <h3 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
+                  {featuredBusinesses[activeBusiness].name}
+                </h3>
+      
+                <p className="mt-3 text-sm text-white/75">
+                  {featuredBusinesses[activeBusiness].description}
+                </p>
+      
+                <div className="mt-5 flex flex-wrap gap-4 text-xs text-white/65">
+                  <span>{featuredBusinesses[activeBusiness].category}</span>
+                  <span>
+                    <MapPin size={13} className="mr-1 inline" />
+                    {featuredBusinesses[activeBusiness].location}
+                  </span>
+                </div>
+      
+                <a
+                  href={"/business/" + featuredBusinesses[activeBusiness].id}
+                  className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#C8D7A5]"
+                >
+                  Discover business
+                  <ArrowRight size={16} />
+                </a>
+              </div>
+      
+              <div className="flex gap-2 md:flex-col">
+                {featuredBusinesses.map((business, index) => (
+                  <button
+                    key={business.name}
+                    type="button"
+                    onClick={() => setActiveBusiness(index)}
+                    aria-label={`Show ${business.name}`}
+                    aria-pressed={activeBusiness === index}
+                    className={`h-2 rounded-full transition-all md:h-10 md:w-2 ${
+                      activeBusiness === index
+                        ? "w-10 bg-[#B6C98A]"
+                        : "w-2 bg-white/30"
+                    }`}
+                  />
+                ))}
+              </div>
+      
+            </div>
           </div>
-
-          <a
-            href={"/business/" + featuredBusinesses[activeBusiness].id}
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#B6C98A] px-5 py-3 text-sm font-semibold text-[#252925] transition hover:bg-[#C8D7A5]"
-          >
-            Discover business
-            <ArrowRight size={16} />
-          </a>
-        </div>
-
-        <div className="flex gap-2 md:flex-col">
-          {featuredBusinesses.map((business, index) => (
-            <button
-              key={business.name}
-              type="button"
-              onClick={() => setActiveBusiness(index)}
-              aria-label={`Show ${business.name}`}
-              aria-pressed={activeBusiness === index}
-              className={`h-2 rounded-full transition-all md:h-10 md:w-2 ${
-                activeBusiness === index
-                  ? "w-10 bg-[#B6C98A]"
-                  : "w-2 bg-white/30"
-              }`}
-            />
-          ))}
-        </div>
-
-      </div>
-    </div>
+    )}
 
     {/* Business categories */}
     <div className="mt-14">
@@ -631,7 +639,7 @@ useEffect(() => {
         </p>
 
         <h3 className="mt-3 text-2xl font-semibold tracking-tight">
-          Have a business? Bring it to Erranders.
+          Have a business? Bring it to Errandas.
         </h3>
 
         <p className="mt-3 max-w-[500px] text-sm leading-7 text-[#737B73]">
@@ -665,7 +673,7 @@ useEffect(() => {
             </h2>
 
             <p className="mt-6 max-w-[410px] text-sm leading-7 text-[#737B73]">
-              Erranders connects students who need things done with other
+              Errandas connects students who need things done with other
               students willing to do them. You can request an errand, browse
               available services or earn by becoming a tasker.
             </p>
@@ -674,7 +682,7 @@ useEffect(() => {
               href="/signup"
               className="mt-8 inline-flex items-center gap-3 border-b border-[#31545A] pb-2 text-sm font-semibold text-[#31545A]"
             >
-              Join Erranders
+              Join Errandas
               <ArrowUpRight size={17} />
             </a>
           </div>
@@ -718,7 +726,7 @@ useEffect(() => {
             </h2>
 
             <p className="mt-5 max-w-[530px] text-sm leading-7 text-[#D2DEDA]">
-              Apply to become an Erranders tasker. Choose the areas you can
+              Apply to become an Errandas tasker. Choose the areas you can
               cover, receive errand requests and earn for helping other
               students.
             </p>
@@ -750,7 +758,7 @@ useEffect(() => {
             </h2>
 
             <p className="mt-4 text-sm leading-7 text-[#737B73]">
-              Erranders is being built around the places students live, study
+              Errandas is being built around the places students live, study
               and move through every day.
             </p>
           </div>
@@ -793,19 +801,19 @@ useEffect(() => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#DFE2D9] bg-[#F5F5F0]">
+      <footer className="home-footer border-t border-[var(--brand-deep)] bg-[var(--brand-fill)] text-[#F7F1E8]">
         <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center lg:px-12">
           <div>
-            <a href="/" className="text-xl font-bold tracking-[-1px]">
-              erranders<span className="text-[#78916A]">.</span>
+            <a href="/" className="inline-flex items-center" aria-label="Errandas home">
+              <img src="/errandas-logo-dark.svg" alt="Errandas" className="h-10 w-auto max-w-[180px]" />
             </a>
-            <p className="mt-2 text-xs text-[#858C83]">
+            <p className="mt-2 text-xs text-[#E2D5DC]">
               Making campus life a little easier.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-6 text-xs font-medium text-[#737B73]">
-            <a href="#services" className="hover:text-[#31545A]">
+          <div className="flex flex-wrap gap-6 text-xs font-medium text-[#F0E4E9]">
+            <a href="#services" className="transition hover:text-[#F28C45]">
               Services
             </a>
             <a href="#how-it-works" className="hover:text-[#31545A]">
@@ -817,13 +825,16 @@ useEffect(() => {
             <a href="/login" className="hover:text-[#31545A]">
               Log in
             </a>
+            <a href="/terms" className="transition hover:text-[#F28C45]">
+              Terms &amp; Conditions
+            </a>
             <a href="#marketplace" onClick={() => setMenuOpen(false)}>
   Marketplace
 </a>
           </div>
 
-          <span className="text-xs text-[#969D94]">
-            © {new Date().getFullYear()} Erranders
+          <span className="text-xs text-[#D2C2CA]">
+            © {new Date().getFullYear()} Errandas
           </span>
         </div>
       </footer>

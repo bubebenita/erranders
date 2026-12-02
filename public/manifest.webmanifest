@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Errandas",
+  "short_name": "Errandas",
+  "description": "Ask, order and earn with your campus marketplace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F1E8",
+  "theme_color": "#351B2B",
+  "categories": ["lifestyle", "shopping", "social"],
+  "icons": [
+    { "src": "/icons/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/errandas-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

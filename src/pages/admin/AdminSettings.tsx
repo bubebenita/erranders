@@ -21,18 +21,20 @@ interface PlatformSettings {
   carouselInterval: number
   maxFeaturedBusinesses: number
   productListingsVisible: boolean
+  commissionRate: number
 }
 
 const STORAGE_KEY = 'erranders-admin-settings'
 
 const defaultSettings: PlatformSettings = {
-  appName: 'Erranders',
+  appName: 'Errandas',
   supportEmail: 'support@erranders.com',
   supportPhone: '',
   featuredCarousel: true,
   carouselInterval: 5,
   maxFeaturedBusinesses: 5,
   productListingsVisible: true,
+  commissionRate: 5,
 }
 
 function Toggle({
@@ -153,7 +155,9 @@ export default function AdminSettings() {
 
   const handleSave = () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+      const safeSettings = { ...settings, commissionRate: Number.isFinite(settings.commissionRate) ? Math.min(100, Math.max(0, settings.commissionRate)) : defaultSettings.commissionRate }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeSettings))
+      setSettings(safeSettings)
       setSaved(true)
     } catch {
       setSaved(false)
@@ -189,7 +193,7 @@ export default function AdminSettings() {
               </h2>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100">
-                Manage how Erranders operates, how businesses appear
+                Manage how Errandas operates, how businesses appear
                 in the marketplace and how platform policies are
                 presented.
               </p>
@@ -201,7 +205,7 @@ export default function AdminSettings() {
         <Section
           icon={Globe}
           title="Platform Information"
-          description="Basic information displayed across Erranders."
+          description="Basic information displayed across Errandas."
         >
           <div className="grid gap-5 pt-4 sm:grid-cols-2">
             <div>
@@ -379,6 +383,24 @@ export default function AdminSettings() {
               Required
             </div>
           </SettingCard>
+          <SettingCard
+            title="Special Verified Tasker badge"
+            description="This is a separate manual trust badge. Admins award it after reviewing delivery history and customer feedback; student identity approval alone does not grant it."
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#315E9B]">
+              <LockKeyhole size={16} />
+              Admin awarded
+            </div>
+          </SettingCard>
+          <SettingCard
+            title="Verified Tasker premium offers"
+            description="Only taskers with the special badge can quote above a customer's proposed task fee. Customers always choose which offer to accept."
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#315E9B]">
+              <LockKeyhole size={16} />
+              Badge required
+            </div>
+          </SettingCard>
 
           <SettingCard
             title="Business verification"
@@ -399,19 +421,36 @@ export default function AdminSettings() {
         >
           <SettingCard
             title="Platform commission"
-            description="Commission charged on eligible completed errand payments."
+            description="Customer-paid commission on accepted errands and tasker-service bookings. Enter a percentage from 0 to 100."
           >
-            <div className="rounded-xl bg-[#EDF3FB] px-4 py-3">
-              <p className="text-lg font-bold text-[#315E9B]">5%</p>
-              <p className="text-xs text-[#718096]">
-                For errands of ₦1,000 and above
+            <div className="space-y-2">
+              <div className="relative">
+                <input
+                  id="commissionRate"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  inputMode="decimal"
+                  value={settings.commissionRate}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    updateSetting('commissionRate', value === '' ? 0 : Math.min(100, Math.max(0, Number(value))))
+                  }}
+                  className={inputClass + ' pr-10'}
+                  aria-describedby="commissionRateHelp"
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#315E9B]">%</span>
+              </div>
+              <p id="commissionRateHelp" className="text-xs text-[#718096]">
+                Current rate · applies to agreed prices of ₦1,000 and above
               </p>
             </div>
           </SettingCard>
 
           <SettingCard
             title="Errands below ₦1,000"
-            description="No platform commission is charged on errands below this threshold."
+            description="No platform commission is charged below this threshold. The tasker receives the full agreed fee."
           >
             <span className="font-semibold text-[#182D4C]">
               0% commission
@@ -419,8 +458,14 @@ export default function AdminSettings() {
           </SettingCard>
 
           <SettingCard
+            title="Customer payment deadline"
+            description="The customer has 15 minutes after accepting a tasker offer to pay the platform commission."
+          >
+            <span className="font-semibold text-[#182D4C]">15 minutes</span>
+          </SettingCard>
+          <SettingCard
             title="Payment processing fees"
-            description="Paystack processing fees are absorbed by Erranders."
+            description="Paystack processing fees are absorbed by Errandas."
           >
             <span className="font-semibold text-[#182D4C]">
               Platform responsibility
