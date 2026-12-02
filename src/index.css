@@ -1003,3 +1003,39 @@ html[data-theme="dark"] .home-page #locations span {
   .home-page .home-feature-card { grid-column: span 12; min-height: 170px; }
   .home-page .service-card { min-height: 220px; }
 }
+
+
+/* Keep the mobile theme and navigation controls visually consistent. */
+.home-page > header button[aria-label="Switch to dark mode"],
+.home-page > header button[aria-label="Switch to light mode"],
+.home-page > header button[aria-label="Open menu"],
+.home-page > header button[aria-label="Close menu"] {
+  display: inline-flex !important;
+  width: 40px !important;
+  height: 40px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  border: 2px solid var(--home-orange) !important;
+  border-radius: 12px !important;
+  background: var(--home-orange) !important;
+  color: var(--home-navy) !important;
+  box-shadow: 3px 3px 0 var(--home-blue) !important;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease !important;
+}
+.home-page > header button[aria-label="Switch to dark mode"]:hover,
+.home-page > header button[aria-label="Switch to light mode"]:hover,
+.home-page > header button[aria-label="Open menu"]:hover,
+.home-page > header button[aria-label="Close menu"]:hover {
+  background: #FF7A2B !important;
+  color: var(--home-navy) !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--home-blue) !important;
+}
+.home-page > header button[aria-label="Switch to dark mode"]:focus-visible,
+.home-page > header button[aria-label="Switch to light mode"]:focus-visible,
+.home-page > header button[aria-label="Open menu"]:focus-visible,
+.home-page > header button[aria-label="Close menu"]:focus-visible {
+  outline: 3px solid #FFFFFF !important;
+  outline-offset: 3px !important;
+}
