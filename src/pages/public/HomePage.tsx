@@ -179,7 +179,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 border-b border-[#DFE2D9] bg-[#F5F5F0]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="/" className="flex items-center" aria-label="Errandas home">
-            <img src="/errandas-logo.svg" alt="Errandas" className="h-11 w-auto max-w-[190px]" />
+            <img src="/errandas-logo.svg" alt="Errandas" className="brand-logo h-11 w-auto max-w-[190px]" />
           </a>
 
           <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#626A63] md:flex">
