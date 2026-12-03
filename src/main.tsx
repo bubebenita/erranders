@@ -10,7 +10,7 @@ if (isAdminBuild) {
   document.title = 'Errandas Admin'
 
   const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
-  if (favicon) favicon.href = '/admin-shield.svg'
+  if (favicon) favicon.href = '/admin-shield.png'
 
   const manifest = document.createElement('link')
   manifest.rel = 'manifest'
@@ -19,7 +19,7 @@ if (isAdminBuild) {
 
   const appleIcon = document.createElement('link')
   appleIcon.rel = 'apple-touch-icon'
-  appleIcon.href = '/admin-shield.svg'
+  appleIcon.href = '/admin-shield.png'
   appleIcon.sizes = '180x180'
   document.head.appendChild(appleIcon)
 
