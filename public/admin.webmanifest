@@ -1,0 +1,18 @@
+{
+  "name": "Errandas Admin",
+  "short_name": "Errandas Admin",
+  "description": "Errandas administrator workspace",
+  "start_url": "/admin/login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FC",
+  "theme_color": "#102A56",
+  "icons": [
+    {
+      "src": "/admin-shield.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
