@@ -9,6 +9,12 @@
   "theme_color": "#102A56",
   "icons": [
     {
+      "src": "/admin-shield.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/admin-shield.svg",
       "sizes": "any",
       "type": "image/svg+xml",
