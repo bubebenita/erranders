@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import { AuthProvider } from './context/AuthContext'
 
 import HomePage from './pages/public/HomePage'
@@ -43,6 +44,17 @@ import {
 import ProtectedRoute from './components/auth/ProtectedRoute'
 
 function App() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (favicon) {
+      favicon.href = pathname.startsWith('/admin')
+        ? '/admin-shield.svg'
+        : '/favicon.svg'
+    }
+  }, [pathname])
+
   return (
     <AuthProvider>
       <Routes>
